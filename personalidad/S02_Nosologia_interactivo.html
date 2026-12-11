@@ -1,0 +1,2133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nosología y diagnóstico · Personalidad y sus trastornos</title>
+<meta name="description" content="Criterios, dimensiones y el problema del límite">
+<style>
+:root { --acento: #7d8ef0; --acento-2: #c98a4e; }
+/* ============================================================
+   Aula UAD · motor de reactivos
+   Papel, tinta y rizoma. Sin tarjetas SaaS, sin adornos mudos.
+   ============================================================ */
+:root {
+  --papel: #f5f2e9;
+  --papel-hondo: #ece8dc;
+  --tinta: #151b23;
+  --tinta-suave: #4d5663;
+  --tinta-tenue: #7a8290;
+  --linea: rgba(21, 27, 35, 0.16);
+  --linea-fuerte: rgba(21, 27, 35, 0.34);
+  --noche: #0c131c;
+  --noche-2: #111a25;
+  --acierto: #1c6b48;
+  --acierto-fondo: rgba(28, 107, 72, 0.1);
+  --yerro: #a4232b;
+  --yerro-fondo: rgba(164, 35, 43, 0.09);
+  --acento: #2b3a8f;
+  --acento-2: #7a4b12;
+  --serif: "Palatino Linotype", "P052", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: "Segoe UI", Inter, "Noto Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "JetBrains Mono", "Roboto Mono", "Cascadia Mono", Consolas, monospace;
+  --sombra: 0 1px 0 rgba(255, 255, 255, 0.5), 0 18px 40px -24px rgba(0, 0, 0, 0.55);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--noche);
+  color: var(--tinta);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+[hidden] { display: none !important; }
+
+#fondo {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(1200px 700px at 78% -10%, color-mix(in srgb, var(--acento) 22%, transparent), transparent 62%),
+    radial-gradient(900px 600px at 8% 108%, color-mix(in srgb, var(--acento-2) 16%, transparent), transparent 60%),
+    linear-gradient(160deg, var(--noche), var(--noche-2) 58%, #0a1118);
+}
+
+#fondo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(245, 242, 233, 0.13) 0.6px, transparent 0.6px);
+  background-size: 22px 22px;
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+#rizoma {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.5;
+}
+
+/* ---------- barra superior ---------- */
+#barra {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 12px clamp(16px, 3vw, 38px);
+  color: var(--papel);
+  background: rgba(12, 19, 28, 0.82);
+  border-bottom: 1px solid rgba(245, 242, 233, 0.14);
+  backdrop-filter: blur(10px);
+}
+
+.marca {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+
+.marca strong {
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 17px;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.marca span {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(245, 242, 233, 0.62);
+  white-space: nowrap;
+}
+
+.barra-centro {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.barra-titulo {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: rgba(245, 242, 233, 0.72);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pista {
+  display: flex;
+  gap: 4px;
+  height: 4px;
+}
+
+.pista i {
+  display: block;
+  flex: 1;
+  background: rgba(245, 242, 233, 0.17);
+  transition: background 0.35s ease;
+}
+
+.pista i.hecho { background: var(--acento); }
+.pista i.actual { background: var(--papel); }
+
+.barra-datos {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dato {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  line-height: 1.05;
+}
+
+.dato b {
+  font-family: var(--mono);
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--papel);
+  font-variant-numeric: tabular-nums;
+}
+
+.dato small {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(245, 242, 233, 0.55);
+}
+
+.racha {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  padding: 5px 8px;
+  border: 1px solid rgba(245, 242, 233, 0.25);
+  color: rgba(245, 242, 233, 0.8);
+  opacity: 0;
+  transform: translateY(-2px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.racha.viva {
+  opacity: 1;
+  transform: none;
+  border-color: color-mix(in srgb, var(--acento) 70%, var(--papel));
+  color: var(--papel);
+}
+
+/* anillo de tiempo */
+#anillo {
+  width: 52px;
+  height: 52px;
+  position: relative;
+  flex: none;
+}
+
+#anillo svg { transform: rotate(-90deg); display: block; }
+#anillo .aro { fill: none; stroke: rgba(245, 242, 233, 0.16); stroke-width: 3; }
+#anillo .arco {
+  fill: none;
+  stroke: var(--acento);
+  stroke-width: 3;
+  stroke-linecap: butt;
+  transition: stroke 0.3s ease;
+}
+#anillo.urgente .arco { stroke: #e0523c; }
+
+#anillo b {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--mono);
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--papel);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- lienzo ---------- */
+#lienzo {
+  position: relative;
+  z-index: 2;
+  width: min(1240px, 100% - clamp(24px, 5vw, 72px));
+  margin: clamp(22px, 4vh, 46px) auto 60px;
+}
+
+.vista { animation: entrar 0.42s cubic-bezier(0.22, 0.7, 0.3, 1) both; }
+
+@keyframes entrar {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------- portada ---------- */
+.portada {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.65fr);
+  gap: clamp(28px, 5vw, 72px);
+  align-items: end;
+  padding: clamp(18px, 4vh, 46px) 0 10px;
+}
+
+.ceja {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: color-mix(in srgb, var(--acento) 60%, var(--papel));
+  margin: 0 0 18px;
+}
+
+.portada h1 {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(40px, 6.4vw, 84px);
+  line-height: 1.02;
+  letter-spacing: -0.018em;
+  color: var(--papel);
+  margin: 0 0 20px;
+  max-width: 18ch;
+  text-wrap: balance;
+}
+
+.portada .sumario {
+  font-size: clamp(15px, 1.5vw, 18px);
+  line-height: 1.55;
+  color: rgba(245, 242, 233, 0.72);
+  max-width: 58ch;
+  margin: 0 0 26px;
+}
+
+.portada .firma {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 22px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(245, 242, 233, 0.5);
+}
+
+.portada .firma a {
+  color: rgba(245, 242, 233, 0.72);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(245, 242, 233, 0.28);
+  padding-bottom: 2px;
+}
+.portada .firma a:hover { color: var(--papel); border-color: var(--papel); }
+
+.modos {
+  display: grid;
+  gap: 10px;
+  align-content: end;
+}
+
+.modo {
+  position: relative;
+  display: grid;
+  grid-template-columns: 38px 1fr auto;
+  gap: 14px;
+  align-items: center;
+  padding: 16px 18px;
+  text-align: left;
+  background: rgba(245, 242, 233, 0.045);
+  border: 1px solid rgba(245, 242, 233, 0.16);
+  border-radius: 2px;
+  color: var(--papel);
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+}
+
+.modo:hover,
+.modo:focus-visible {
+  background: rgba(245, 242, 233, 0.09);
+  border-color: color-mix(in srgb, var(--acento) 65%, var(--papel));
+  transform: translateX(3px);
+  outline: none;
+}
+
+.modo .num {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: color-mix(in srgb, var(--acento) 55%, var(--papel));
+  border-right: 1px solid rgba(245, 242, 233, 0.18);
+  padding-right: 12px;
+}
+
+.modo strong {
+  display: block;
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 21px;
+  line-height: 1.15;
+}
+
+.modo small {
+  display: block;
+  font-size: 12.5px;
+  color: rgba(245, 242, 233, 0.58);
+  margin-top: 3px;
+}
+
+.modo .flecha {
+  font-family: var(--mono);
+  font-size: 15px;
+  color: rgba(245, 242, 233, 0.45);
+}
+
+.ajustes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px 22px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(245, 242, 233, 0.14);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(245, 242, 233, 0.55);
+}
+
+.ajustes label { display: flex; align-items: center; gap: 8px; }
+
+.ajustes select {
+  font-family: var(--mono);
+  font-size: 11px;
+  background: transparent;
+  color: var(--papel);
+  border: 1px solid rgba(245, 242, 233, 0.28);
+  border-radius: 2px;
+  padding: 5px 7px;
+}
+
+.ajustes select option { color: var(--tinta); background: var(--papel); }
+
+.ajustes input[type="checkbox"] {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border: 1px solid rgba(245, 242, 233, 0.4);
+  border-radius: 2px;
+  display: grid;
+  place-items: center;
+  margin: 0;
+}
+.ajustes input[type="checkbox"]:checked {
+  background: var(--acento);
+  border-color: var(--acento);
+}
+.ajustes input[type="checkbox"]:checked::after {
+  content: "";
+  width: 7px;
+  height: 4px;
+  border-left: 1.5px solid var(--papel);
+  border-bottom: 1.5px solid var(--papel);
+  transform: rotate(-45deg) translateY(-1px);
+}
+
+.teclas {
+  margin-top: 14px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  color: rgba(245, 242, 233, 0.38);
+}
+.teclas kbd {
+  font-family: var(--mono);
+  border: 1px solid rgba(245, 242, 233, 0.24);
+  border-radius: 2px;
+  padding: 1px 5px;
+  margin: 0 1px;
+  color: rgba(245, 242, 233, 0.6);
+}
+
+/* ---------- escenario de papel ---------- */
+.escenario {
+  position: relative;
+  background: var(--papel);
+  border: 1px solid rgba(21, 27, 35, 0.5);
+  box-shadow: var(--sombra);
+  padding: clamp(26px, 4vw, 56px) clamp(24px, 4.5vw, 64px) clamp(30px, 4vw, 52px);
+}
+
+.escenario::before,
+.escenario::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border-color: var(--linea-fuerte);
+  border-style: solid;
+  pointer-events: none;
+}
+.escenario::before {
+  top: 9px; left: 9px;
+  border-width: 1px 0 0 1px;
+}
+.escenario::after {
+  bottom: 9px; right: 9px;
+  border-width: 0 1px 1px 0;
+}
+
+.acto-marca {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.acto-marca span {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--tinta-tenue);
+  white-space: nowrap;
+}
+
+.acto-marca i {
+  flex: 1;
+  height: 1px;
+  background: var(--linea);
+}
+
+.pregunta-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--acento);
+  margin-bottom: 10px;
+}
+
+.pregunta {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(26px, 3.1vw, 42px);
+  line-height: 1.18;
+  letter-spacing: -0.008em;
+  color: var(--tinta);
+  max-width: 30ch;
+  margin: 0 0 clamp(24px, 4vh, 40px);
+  text-wrap: balance;
+  min-height: 2.4em;
+}
+
+.opciones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 14px;
+  max-width: 1000px;
+}
+
+.opcion {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 14px;
+  align-items: start;
+  text-align: left;
+  padding: 15px 18px 16px 16px;
+  background: rgba(21, 27, 35, 0.028);
+  border: 1px solid var(--linea);
+  border-radius: 2px;
+  color: var(--tinta);
+  transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
+  min-height: 70px;
+}
+
+.opcion:hover:not(:disabled),
+.opcion:focus-visible:not(:disabled) {
+  border-color: var(--acento);
+  background: color-mix(in srgb, var(--acento) 6%, transparent);
+  transform: translateY(-1px);
+  outline: none;
+}
+
+.opcion .letra {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--acento);
+  border: 1px solid color-mix(in srgb, var(--acento) 45%, transparent);
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  margin-top: 1px;
+}
+
+.opcion .texto {
+  font-size: clamp(14.5px, 1.25vw, 17px);
+  line-height: 1.42;
+  padding-top: 3px;
+}
+
+.opcion:disabled { cursor: default; }
+
+.opcion.elegida { border-color: var(--acento); background: color-mix(in srgb, var(--acento) 9%, transparent); }
+
+.opcion.correcta {
+  border-color: var(--acierto);
+  background: var(--acierto-fondo);
+}
+.opcion.correcta .letra { color: var(--acierto); border-color: var(--acierto); }
+
+.opcion.incorrecta {
+  border-color: var(--yerro);
+  background: var(--yerro-fondo);
+}
+.opcion.incorrecta .letra { color: var(--yerro); border-color: var(--yerro); }
+
+.opcion.apagada { opacity: 0.46; }
+
+.marca-veredicto {
+  grid-column: 1 / -1;
+  display: block;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  margin-top: 2px;
+  padding-left: 48px;
+}
+
+.opcion.correcta .marca-veredicto { color: var(--acierto); }
+.opcion.incorrecta .marca-veredicto { color: var(--yerro); }
+
+.pie-pregunta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-top: 26px;
+  padding-top: 14px;
+  border-top: 1px solid var(--linea);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.07em;
+  color: var(--tinta-tenue);
+  text-transform: uppercase;
+}
+
+.pie-pregunta .dificultad b { color: var(--tinta-suave); font-weight: 600; }
+
+/* ---------- intermedio de acto ---------- */
+.acto-pleno {
+  padding: clamp(40px, 9vh, 110px) 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 30px;
+  align-items: center;
+}
+
+.acto-pleno .romano {
+  font-family: var(--serif);
+  font-size: clamp(90px, 16vw, 220px);
+  line-height: 0.8;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--acento) 55%, var(--papel));
+  opacity: 0.55;
+  letter-spacing: -0.03em;
+}
+
+.acto-pleno h2 {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(30px, 4.6vw, 62px);
+  line-height: 1.06;
+  color: var(--papel);
+  margin: 0 0 14px;
+  max-width: 22ch;
+  text-wrap: balance;
+}
+
+.acto-pleno p {
+  font-size: 15px;
+  line-height: 1.55;
+  color: rgba(245, 242, 233, 0.62);
+  max-width: 52ch;
+  margin: 0 0 24px;
+}
+
+.continuar {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--papel);
+  background: transparent;
+  border: 1px solid rgba(245, 242, 233, 0.4);
+  border-radius: 2px;
+  padding: 11px 16px;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.continuar:hover, .continuar:focus-visible {
+  background: color-mix(in srgb, var(--acento) 28%, transparent);
+  border-color: var(--acento);
+  outline: none;
+}
+
+/* ---------- viñeta ---------- */
+.caso {
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.caso-encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 18px;
+  border-bottom: 1px solid var(--linea);
+  padding-bottom: 12px;
+  margin-bottom: 22px;
+}
+
+.caso-encabezado span {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--acento);
+}
+
+.caso-encabezado small {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--tinta-tenue);
+  letter-spacing: 0.08em;
+}
+
+.caso h2 {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(25px, 3vw, 38px);
+  line-height: 1.15;
+  margin: 0 0 18px;
+  color: var(--tinta);
+}
+
+.caso .relato {
+  font-size: clamp(16px, 1.45vw, 19px);
+  line-height: 1.62;
+  color: var(--tinta-suave);
+  max-width: 68ch;
+  margin: 0 0 26px;
+  border-left: 2px solid color-mix(in srgb, var(--acento) 45%, transparent);
+  padding-left: 22px;
+}
+
+.caso .relato strong { color: var(--tinta); font-weight: 600; }
+
+/* ---------- retroalimentación ---------- */
+#retro {
+  position: fixed;
+  z-index: 40;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: min(1240px, 100% - clamp(24px, 5vw, 72px));
+  max-height: 48vh;
+  overflow: auto;
+  background: var(--papel);
+  border: 1px solid rgba(21, 27, 35, 0.5);
+  border-bottom: 0;
+  box-shadow: 0 -18px 50px -30px rgba(0, 0, 0, 0.7);
+  animation: subir 0.32s cubic-bezier(0.22, 0.7, 0.3, 1) both;
+}
+
+@keyframes subir {
+  from { transform: translate(-50%, 18px); opacity: 0; }
+  to { transform: translate(-50%, 0); opacity: 1; }
+}
+
+.retro-cuerpo {
+  display: grid;
+  grid-template-columns: 190px minmax(0, 1fr) auto;
+  gap: clamp(18px, 3vw, 40px);
+  padding: 20px clamp(22px, 3.4vw, 44px) 22px;
+  border-left: 4px solid var(--acento);
+}
+
+#retro.bien .retro-cuerpo { border-left-color: var(--acierto); }
+#retro.mal .retro-cuerpo { border-left-color: var(--yerro); }
+
+.retro-veredicto {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.retro-veredicto b {
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+#retro.bien .retro-veredicto b { color: var(--acierto); }
+#retro.mal .retro-veredicto b { color: var(--yerro); }
+
+.retro-veredicto span {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tinta-tenue);
+}
+
+.retro-texto {
+  font-size: 14.5px;
+  line-height: 1.52;
+  color: var(--tinta-suave);
+  max-width: 72ch;
+}
+
+.retro-texto p { margin: 0 0 9px; }
+
+.retro-texto .perla {
+  font-size: 13.5px;
+  color: var(--tinta);
+  padding: 8px 12px;
+  background: color-mix(in srgb, var(--acento) 6%, transparent);
+  border-left: 2px solid color-mix(in srgb, var(--acento) 55%, transparent);
+}
+
+.retro-texto .ref {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  color: var(--tinta-tenue);
+  line-height: 1.45;
+}
+
+.retro-acciones {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 10px;
+}
+
+.ganancia {
+  font-family: var(--mono);
+  font-size: 15px;
+  color: var(--acierto);
+  font-variant-numeric: tabular-nums;
+}
+
+#retro.mal .ganancia { color: var(--tinta-tenue); }
+
+.boton {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 11px 18px;
+  border: 1px solid var(--tinta);
+  background: var(--tinta);
+  color: var(--papel);
+  border-radius: 2px;
+  transition: background 0.18s ease, color 0.18s ease;
+  white-space: nowrap;
+}
+.boton:hover, .boton:focus-visible {
+  background: transparent;
+  color: var(--tinta);
+  outline: none;
+}
+
+.boton.secundario {
+  background: transparent;
+  color: var(--tinta);
+  border-color: var(--linea-fuerte);
+}
+.boton.secundario:hover, .boton.secundario:focus-visible {
+  border-color: var(--tinta);
+  background: rgba(21, 27, 35, 0.05);
+}
+
+.boton.claro {
+  background: transparent;
+  color: var(--papel);
+  border-color: rgba(245, 242, 233, 0.45);
+}
+.boton.claro:hover, .boton.claro:focus-visible {
+  background: var(--papel);
+  color: var(--tinta);
+}
+
+/* ---------- resultados ---------- */
+.resultado {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 0.7fr);
+  gap: clamp(26px, 5vw, 64px);
+  align-items: start;
+  padding-top: 10px;
+}
+
+.resultado .cifra {
+  font-family: var(--serif);
+  font-size: clamp(84px, 13vw, 168px);
+  line-height: 0.85;
+  letter-spacing: -0.04em;
+  color: var(--papel);
+  margin: 0 0 8px;
+}
+
+.resultado .cifra small {
+  font-family: var(--mono);
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  color: rgba(245, 242, 233, 0.5);
+  margin-left: 12px;
+}
+
+.resultado h2 {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(24px, 3vw, 38px);
+  line-height: 1.14;
+  color: var(--papel);
+  margin: 0 0 12px;
+  max-width: 20ch;
+}
+
+.resultado .diagnostico {
+  font-size: 15px;
+  line-height: 1.55;
+  color: rgba(245, 242, 233, 0.66);
+  max-width: 48ch;
+  margin: 0 0 26px;
+}
+
+.acciones-resultado {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.acciones-resultado .boton { border-color: rgba(245, 242, 233, 0.45); }
+.acciones-resultado .boton.principal {
+  background: var(--papel);
+  color: var(--tinta);
+}
+.acciones-resultado .boton.principal:hover {
+  background: transparent;
+  color: var(--papel);
+}
+
+.actos-resultado {
+  border-top: 1px solid rgba(245, 242, 233, 0.18);
+}
+
+.acto-fila {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 16px;
+  padding: 13px 0;
+  border-bottom: 1px solid rgba(245, 242, 233, 0.12);
+}
+
+.acto-fila span {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(245, 242, 233, 0.6);
+}
+
+.acto-fila b {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--papel);
+  font-variant-numeric: tabular-nums;
+}
+
+.acto-fila .barra {
+  grid-column: 1 / -1;
+  height: 3px;
+  background: rgba(245, 242, 233, 0.14);
+}
+
+.acto-fila .barra i {
+  display: block;
+  height: 100%;
+  background: var(--acento);
+  width: 0;
+  transition: width 0.8s cubic-bezier(0.22, 0.7, 0.3, 1);
+}
+
+.nota-mejor {
+  margin-top: 18px;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(245, 242, 233, 0.42);
+}
+
+/* ---------- repaso ---------- */
+.repaso-cabeza {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+.repaso-cabeza h2 {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: clamp(28px, 4vw, 46px);
+  color: var(--papel);
+  margin: 0;
+}
+
+.repaso-lista {
+  display: grid;
+  gap: 10px;
+}
+
+.repaso-item {
+  background: var(--papel);
+  border: 1px solid rgba(21, 27, 35, 0.4);
+  padding: 18px 22px 20px;
+  border-left: 4px solid var(--acierto);
+}
+
+.repaso-item.mal { border-left-color: var(--yerro); }
+
+.repaso-item .meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tinta-tenue);
+  margin-bottom: 8px;
+}
+
+.repaso-item .meta .tipo { color: var(--acento); }
+
+.repaso-item h3 {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 20px;
+  line-height: 1.25;
+  margin: 0 0 10px;
+  color: var(--tinta);
+}
+
+.repaso-item .tu,
+.repaso-item .si {
+  font-size: 13.5px;
+  line-height: 1.45;
+  margin: 0 0 5px;
+  color: var(--tinta-suave);
+}
+.repaso-item .tu b { color: var(--yerro); font-weight: 600; }
+.repaso-item .tu.bien b { color: var(--acierto); }
+.repaso-item .si b { color: var(--acierto); font-weight: 600; }
+
+.repaso-item .porque {
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--tinta-suave);
+  border-top: 1px solid var(--linea);
+  margin-top: 10px;
+  padding-top: 9px;
+}
+
+.repaso-item .porque em {
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: 10px;
+  color: var(--tinta-tenue);
+  display: block;
+  margin-top: 4px;
+}
+
+/* ---------- aviso inferior ---------- */
+#aviso {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  transform: translateX(-50%);
+  z-index: 60;
+  background: var(--tinta);
+  color: var(--papel);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  padding: 9px 14px;
+  border-radius: 2px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+#aviso.vivo { opacity: 1; }
+
+/* ---------- adaptaciones ---------- */
+@media (min-width: 981px) {
+  #vista-intro, #vista-acto, #vista-caso, #vista-resultado {
+    min-height: calc(100vh - 190px);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  #vista-intro .portada, #vista-acto .acto-pleno, #vista-resultado .resultado { width: 100%; }
+  #vista-acto .acto-pleno { padding: 0; }
+  #vista-pregunta .escenario {
+    min-height: min(64vh, 620px);
+    display: flex;
+    flex-direction: column;
+  }
+  #vista-pregunta .pie-pregunta { margin-top: auto; }
+}
+
+@media (max-width: 980px) {
+  .portada { grid-template-columns: 1fr; align-items: start; }
+  .portada h1 { max-width: 24ch; }
+  .resultado { grid-template-columns: 1fr; }
+  .opciones { grid-template-columns: 1fr; }
+  .retro-cuerpo { grid-template-columns: 1fr; gap: 12px; }
+  .retro-acciones { flex-direction: row; align-items: center; justify-content: space-between; }
+  #retro { max-height: 58vh; }
+  .acto-pleno { grid-template-columns: 1fr; }
+  .acto-pleno .romano { font-size: 90px; }
+}
+
+@media (max-width: 640px) {
+  #barra { gap: 10px; padding: 10px 14px; }
+  .marca span { display: none; }
+  .barra-titulo { display: none; }
+  #lienzo { width: calc(100% - 28px); margin-top: 18px; }
+  .escenario { padding: 22px 18px 24px; }
+  .pregunta { font-size: 24px; min-height: 0; }
+  .opcion { grid-template-columns: 28px 1fr; gap: 10px; padding: 12px 12px 13px; min-height: 0; }
+  .opcion .letra { width: 24px; height: 24px; font-size: 11px; }
+  #anillo { width: 42px; height: 42px; }
+  #anillo b { font-size: 12px; }
+  .dato b { font-size: 14px; }
+  .pie-pregunta { flex-direction: column; align-items: flex-start; gap: 6px; }
+  #retro { width: calc(100% - 20px); }
+  .retro-cuerpo { padding: 16px 16px 18px; }
+  .resultado .cifra { font-size: 80px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+</style>
+</head>
+<body>
+<div id="fondo" aria-hidden="true"><canvas id="rizoma"></canvas></div>
+
+<header id="barra">
+  <div class="marca">
+    <strong>Aula UAD</strong>
+    <span>Psiquiatría y Salud Mental</span>
+  </div>
+  <div class="barra-centro">
+    <div class="barra-titulo" id="barra-titulo">Nosología y diagnóstico</div>
+    <div class="pista" id="pista" aria-hidden="true"></div>
+  </div>
+  <div class="barra-datos" id="barra-datos" hidden>
+    <div class="racha" id="racha">Racha ×0</div>
+    <div class="dato"><b id="dato-puntos">0</b><small>puntos</small></div>
+    <div id="anillo" aria-label="Tiempo restante">
+      <svg width="52" height="52" viewBox="0 0 52 52">
+        <circle class="aro" cx="26" cy="26" r="22"></circle>
+        <circle class="arco" id="arco" cx="26" cy="26" r="22" stroke-dasharray="138.23" stroke-dashoffset="0"></circle>
+      </svg>
+      <b id="reloj">—</b>
+    </div>
+  </div>
+</header>
+
+<main id="lienzo">
+  <section id="vista-intro" class="vista">
+    <div class="portada">
+      <div>
+        <p class="ceja">Personalidad y sus trastornos · Clase C02</p>
+        <h1>Nosología y diagnóstico</h1>
+        <p class="sumario">Criterios, dimensiones y el problema del límite</p>
+        <div class="firma">
+          <span>Sánchez Ceniceros, L. M. · 2026</span>
+          <span id="firma-decks"></span>
+          <a href="../../00_Indice_interactivo.html">Índice del tema</a>
+        </div>
+      </div>
+      <div class="modos" id="modos">
+        <button class="modo" data-modo="ronda">
+          <span class="num">01</span>
+          <span><strong>Ronda completa</strong><small>Todas las preguntas, con tiempo y puntaje</small></span>
+          <span class="flecha">→</span>
+        </button>
+        <button class="modo" data-modo="rapido">
+          <span class="num">02</span>
+          <span><strong>Examen rápido</strong><small>Diez reactivos al azar, sin aviso de acto</small></span>
+          <span class="flecha">→</span>
+        </button>
+        <button class="modo" data-modo="repaso">
+          <span class="num">03</span>
+          <span><strong>Repaso sin reloj</strong><small>Todas, con calma y retroalimentación inmediata</small></span>
+          <span class="flecha">→</span>
+        </button>
+        <div class="ajustes">
+          <label>Ritmo
+            <select id="ritmo">
+              <option value="15">15 s</option>
+              <option value="25" selected>25 s</option>
+              <option value="40">40 s</option>
+              <option value="0">Sin límite</option>
+            </select>
+          </label>
+          <label><input type="checkbox" id="barajar"> Barajar opciones</label>
+        </div>
+        <p class="teclas"><kbd>1</kbd>–<kbd>4</kbd> responder · <kbd>Enter</kbd> continuar · <kbd>R</kbd> repetir</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="vista-acto" class="vista" hidden>
+    <div class="acto-pleno">
+      <div>
+        <p class="ceja" id="acto-ceja">Acto</p>
+        <h2 id="acto-titulo"></h2>
+        <p id="acto-desc"></p>
+        <button class="continuar" id="btn-acto">Entrar al acto <span aria-hidden="true">→</span></button>
+      </div>
+      <div class="romano" id="acto-romano" aria-hidden="true">I</div>
+    </div>
+  </section>
+
+  <section id="vista-caso" class="vista" hidden>
+    <div class="escenario caso">
+      <div class="caso-encabezado">
+        <span>Viñeta clínica</span>
+        <small id="caso-meta"></small>
+      </div>
+      <h2 id="caso-titulo"></h2>
+      <p class="relato" id="caso-texto"></p>
+      <button class="boton" id="btn-caso">Leer y responder</button>
+    </div>
+  </section>
+
+  <section id="vista-pregunta" class="vista" hidden>
+    <div class="escenario">
+      <div class="acto-marca">
+        <span id="preg-acto">Acto</span>
+        <i></i>
+        <span id="preg-ronda"></span>
+      </div>
+      <div class="pregunta-num" id="preg-num"></div>
+      <h2 class="pregunta" id="preg-texto"></h2>
+      <div class="opciones" id="opciones" role="group" aria-labelledby="preg-texto"></div>
+      <div class="pie-pregunta">
+        <span class="dificultad">Dificultad <b id="preg-dificultad"></b></span>
+        <span id="preg-tipo"></span>
+        <span>Teclas 1–4</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="vista-resultado" class="vista" hidden>
+    <div class="resultado">
+      <div>
+        <p class="ceja">Resultado de la ronda</p>
+        <div class="cifra"><span id="res-aciertos">0</span><small id="res-total">/ 0</small></div>
+        <h2 id="res-titulo"></h2>
+        <p class="diagnostico" id="res-texto"></p>
+        <div class="acciones-resultado">
+          <button class="boton principal" id="btn-otra">Otra ronda</button>
+          <button class="boton" id="btn-revisar">Revisar respuestas</button>
+          <button class="boton" id="btn-inicio">Volver al inicio</button>
+        </div>
+        <p class="nota-mejor" id="res-mejor"></p>
+      </div>
+      <div>
+        <p class="ceja" style="color: rgba(245,242,233,.5)">Precisión por acto</p>
+        <div class="actos-resultado" id="res-actos"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="vista-repaso" class="vista" hidden>
+    <div class="repaso-cabeza">
+      <div>
+        <p class="ceja">Revisión</p>
+        <h2>Lo que respondiste</h2>
+      </div>
+      <button class="boton claro" id="btn-volver">Volver al resultado</button>
+    </div>
+    <div class="repaso-lista" id="repaso-lista"></div>
+  </section>
+</main>
+
+<aside id="retro" hidden aria-live="polite">
+  <div class="retro-cuerpo">
+    <div class="retro-veredicto">
+      <b id="retro-titulo">Correcta</b>
+      <span id="retro-sub">Respuesta</span>
+    </div>
+    <div class="retro-texto">
+      <p id="retro-just"></p>
+      <p class="perla" id="retro-perla"></p>
+      <p class="ref" id="retro-ref"></p>
+    </div>
+    <div class="retro-acciones">
+      <span class="ganancia" id="retro-ganancia"></span>
+      <button class="boton" id="btn-siguiente">Siguiente</button>
+    </div>
+  </div>
+</aside>
+
+<div id="aviso" role="status"></div>
+
+<script>
+window.BANCO = {"tema":{"id":"perso","curso":"Medicina","materia":"Personalidad y sus trastornos","asignatura":"Psiquiatría y Salud Mental","anio":2026,"autor":"Sánchez Ceniceros, L. M.","color":"#7d8ef0","color2":"#c98a4e","descripcion":"Tres clases sobre el carácter, sus formas clínicas y el cuidado de quien vive en el límite."},"clase":{"id":"perso-c02","clase":"C02","titulo":"Nosología y diagnóstico","subtitulo":"Criterios, dimensiones y el problema del límite","descripcion":"Criterios, dimensiones y el problema del límite","actos":["I. Criterios generales y semiología descriptiva","II. Clústeres clásicos y fenomenología del límite","III. Clúster C y crisis del modelo categorial","IV. Modelos dimensionales: AMPD y CIE-11","V. Diagnóstico diferencial e instrumentos de evaluación"],"casos":{"C1":{"texto":"Una mujer de 24 años, empleada en una maquiladora de Saltillo, acude a consulta externa tras abandonar abruptamente su empleo. Su madre refiere que la paciente suele entusiasmarse con sus supervisores, pero ante cualquier observación técnica reacciona con cólera desmedida, acusándolos de confabularse para humillarla. En la entrevista, la joven afirma con vehemencia que carece de fallas personales y que el entorno laboral es hostil. Al revisar su trayectoria, destacan compras compulsivas en línea y conducción temeraria nocturna que duran pocas horas, detonadas por discusiones de pareja y seguidas de sensación de vacío y llanto desconsolado. Niega euforia sostenida, disminución de la necesidad de dormir o consumo de sustancias.","titulo":"Quiebre ocupacional y reactividad afectiva en el adulto joven"},"C2":{"texto":"Un varón de 31 años, diseñador gráfico en Torreón, es canalizado al servicio de psiquiatría tras consultar múltiples facultativos por inestabilidad anímica recurrente y aislamiento social paulatino. En su expediente constan diagnósticos previos de fobia social, depresión atípica y trastorno distímico, prescritos sin respuesta satisfactoria. El paciente refiere que no tiene claridad sobre sus metas profesionales, modifica sus proyectos de vida según las expectativas de sus conocidos y experimenta angustia intensa ante la posibilidad de distanciamiento de su pareja. En la consulta se muestra cooperador pero profundamente inseguro, dependiente de la aprobación del médico, reconociendo dificultades severas para intimar de forma recíproca y un autoconcepto subordinado a la mirada externa. Niega alucinaciones, ánimo eufórico autónomo o alteraciones en la senso-percepción.","titulo":"Solapamiento diagnóstico y difusión de la identidad en consulta"}},"preguntas":[{"acto":0,"caso_id":null,"concepto":"evaluacion-estabilidad-criterio-general","correcta":3,"dificultad":"baja","justificacion":"El patrón de personalidad exige estabilidad longitudinal desde la adolescencia. Los síntomas circunscritos a un episodio afectivo agudo no constituyen rasgos de carácter premórbidos.","opciones":["Prescribir psicoterapia dinámica intensiva para modificar los rasgos disfuncionales consolidados del carácter","Establecer formalmente el diagnóstico de personalidad por evitación debido a la inhibición observada","Atribuir la sintomatología a una alteración estructural premórbida no identificada con anterioridad","Postergar el diagnóstico de personalidad hasta que remita el episodio afectivo agudo"],"perla":"No se diagnostica personalidad durante la tormenta de un episodio afectivo agudo.","pregunta":"En la consulta externa de Durango, se atiende a una paciente durante su primer episodio depresivo mayor grave. Manifiesta inhibición social y dudas sobre su valor desde hace tres semanas, sin disfunción previa. Conforme a los criterios diagnósticos generales, ¿qué conducta clínica procede?","referencia":"American Psychiatric Association. (2022); Tyrer, P., et al. (2015)","ronda":1,"tipo":"aplicacion","id":"Perso-C02-Q01"},{"acto":0,"caso_id":null,"concepto":"manifestacion-semiologica-egosintonia","correcta":2,"dificultad":"baja","justificacion":"La egosintonía integra el rasgo al yo como algo natural e incuestionable. La vivencia de extrañeza define la egodistonía y las imposiciones corresponden a vivencias psicóticas.","opciones":["Experimentar las conductas personales como elementos extraños e intolerables que motivan la consulta","Percibir las propias acciones como imposiciones externas originadas por fuerzas ajenas al individuo","Vivenciar los rasgos caracterológicos como componentes naturales y congruentes con el propio self","Atribuir el sufrimiento emocional a fallas biológicas identificables mediante estudios de neuroimagen funcional"],"perla":"Lo egosintónico no se cuestiona: el paciente sufre por el entorno, no por su carácter.","pregunta":"En la semiología psiquiátrica de los trastornos de la personalidad, la egosintonía condiciona la percepción del paciente sobre sus dificultades. ¿Cómo se manifiesta clínicamente este fenómeno durante la entrevista médica?","referencia":"Kernberg, O. F. (1984); American Psychiatric Association. (2022)","ronda":1,"tipo":"concepto","id":"Perso-C02-Q02"},{"acto":0,"caso_id":null,"concepto":"identificacion-atribucion-aloplastica","correcta":0,"dificultad":"baja","justificacion":"La aloplastia sitúa afuera el origen y la solución del conflicto personal. La asunción de responsabilidad y la autoplastia modifican al sujeto, no al ambiente exterior.","opciones":["Atribución aloplástica que responsabiliza al entorno social por las dificultades personales","Asumir la responsabilidad personal ante los conflictos derivados de las conductas propias cotidianas","Introspección autoplástica orientada a modificar las actitudes propias frente a las demandas ambientales","Conversión funcional somatosensorial de los afectos displacenteros hacia quejas corporales inespecíficas"],"perla":"La aloplastia culpa al mundo; la autoplastia interroga y transforma al propio sujeto.","pregunta":"Durante la exploración psicopatológica, el médico identifica que un paciente atribuye sistemáticamente sus dificultades laborales a las actitudes ajenas. ¿Qué concepto describe esta modalidad de adaptación?","referencia":"Kernberg, O. F. (1984); American Psychiatric Association. (2022)","ronda":1,"tipo":"concepto","id":"Perso-C02-Q03"},{"acto":0,"caso_id":null,"concepto":"diferencial-acting-out-elaboracion","correcta":1,"dificultad":"baja","justificacion":"El paso al acto descarga la angustia directamente en la conducta motora sin mediación verbal. La reflexión, la sublimación y la represión implican procesamiento simbólico previo.","opciones":["Reflexión pausada sobre las emociones experimentadas antes de implementar una conducta interpersonal","Descarga motora inmediata del afecto intolerable sin procesamiento simbólico ni reflexión previa","Sublimación de los impulsos agresivos mediante actividades comunitarias culturalmente aceptadas y productivas","Represión neurótica deliberada de fantasías hostiles para conservar la armonía en el entorno familiar"],"perla":"El paso al acto descarga el afecto en el cuerpo antes de que la mente pueda pensarlo.","pregunta":"Al analizar la dinámica de crisis en urgencias psiquiátricas, el equipo distingue entre el paso al acto y la elaboración mental del sufrimiento. ¿Qué rasgo conductual define específicamente al paso al acto?","referencia":"Kernberg, O. F. (1984); Leichsenring, F., et al. (2024)","ronda":1,"tipo":"diferencial","id":"Perso-C02-Q04"},{"acto":1,"caso_id":"C1","concepto":"reconocimiento-reactividad-afectiva-limite","correcta":0,"dificultad":"baja","justificacion":"La paciente muestra inestabilidad afectiva reactiva que dura horas tras fricciones de pareja. Las fases bipolares duran semanas con autonomía y la apatía no genera picos de cólera.","opciones":["Inestabilidad afectiva marcada debida a una notable reactividad del estado de ánimo","Fluctuaciones tímicas de polaridad maníaca autónomas que persisten semanas sin cambios ambientales","Disminución primaria de la necesidad biológica de sueño acompañada por aceleración del pensamiento","Apatía emocional persistente y desinterés generalizado sin respuesta afectiva ante contingencias sociales"],"perla":"La reactividad límite dura horas y tiene gatillo vincular; la hipomanía cicla días sin él.","pregunta":"A partir de la viñeta clínica de la paciente de Saltillo, ¿qué manifestación psicopatológica del estado de ánimo se evidencia en sus oscilaciones conductuales ante desacuerdos de pareja?","referencia":"American Psychiatric Association. (2022); Trull, T. J., et al. (2008)","ronda":2,"tipo":"caso","id":"Perso-C02-Q05"},{"acto":1,"caso_id":"C1","concepto":"caracterizacion-mecanismo-aloplastico-caso","correcta":3,"dificultad":"baja","justificacion":"Afirmar que no hay fallas propias y culpar al entorno refleja adaptación aloplástica. La egodistonía y la autoplastia buscan corregir al yo, y no existe delirio encapsulado.","opciones":["Egodistonía que moviliza a la paciente a corregir voluntariamente sus desajustes conductuales","Introspección reflexiva autoplástica orientada a reparar los vínculos dañados con figuras de autoridad","Delirio persecutorio sistematizado con convicción inquebrantable característico de la esquizofrenia paranoide activa","Mecanismo aloplástico que externaliza la causa del conflicto laboral hacia las personas circundantes"],"perla":"En la aloplastia, el sujeto se siente impecable y el mundo se percibe hostil.","pregunta":"En la entrevista clínica, la paciente afirma no tener fallas y sostiene que el entorno laboral es hostil. ¿Qué fenómeno semiológico explica este estilo de afrontamiento interpersonal?","referencia":"Kernberg, O. F. (1984); American Psychiatric Association. (2022)","ronda":2,"tipo":"caso","id":"Perso-C02-Q06"},{"acto":1,"caso_id":"C1","concepto":"criterio-impulsividad-autodano-caso","correcta":0,"dificultad":"media","justificacion":"Las compras compulsivas y el manejo temerario cumplen el criterio de impulsividad en dos áreas dañinas. No son conductas planificadas antisociales ni rituales compulsivos del TOC.","opciones":["Impulsividad en al menos dos áreas que son potencialmente dañinas para sí misma","Compulsiones motoras estereotipadas destinadas a neutralizar obsesiones egodistónicas recurrentes sobre catástrofes inminentes","Conductas delictivas planificadas meticulosamente para obtener beneficios económicos materiales de manera ilegítima","Desinhibición psicomotora desorganizada secundaria al consumo agudo de sustancias psicotrópicas o psicoactivas estimulantes"],"perla":"La impulsividad límite es reactiva y busca mitigar el dolor; no calcula beneficios.","pregunta":"Al examinar la historia de la trabajadora de la maquiladora, el médico registra compras compulsivas y conducción temeraria nocturna. ¿Qué criterio diagnóstico del clúster B cumplen estas conductas?","referencia":"American Psychiatric Association. (2022); Crowell, S. E., et al. (2009)","ronda":2,"tipo":"caso","id":"Perso-C02-Q07"},{"acto":1,"caso_id":null,"concepto":"diferenciacion-esquizoide-evitativo-vincular","correcta":3,"dificultad":"media","justificacion":"El paciente esquizoide se aísla por desinterés intrínseco en los vínculos afectivos. En el trastorno evitativo existe un vivo deseo de intimidad bloqueado por el temor al rechazo.","opciones":["Inhibición conductual profunda secundaria a un cuadro afectivo mayor con anhedonia generalizada reactiva","Deseo ferviente de pertenencia vincular obstaculizado por el miedo intenso a la evaluación negativa","Suspicacia constante sobre intenciones malévolas ocultas en los comentarios emitidos por conocidos cercanos","Desinterés genuino por las relaciones interpersonales y ausencia de anhelo por intimar"],"perla":"El esquizoide vive cómodo en su burbuja; el evitativo sufre afuera anhelando entrar.","pregunta":"En la consulta externa de Hermosillo, un joven de 22 años acude por aislamiento social. Manifiesta que prefiere la soledad, no disfruta las reuniones y no experimenta tristeza ni anhelo de intimidad. ¿Qué rasgo confirma un trastorno esquizoide frente al evitativo?","referencia":"American Psychiatric Association. (2022); Tyrer, P., et al. (2015)","ronda":2,"tipo":"aplicacion","id":"Perso-C02-Q08"},{"acto":2,"caso_id":null,"concepto":"heterogeneidad-politetica-seccion-dos","correcta":0,"dificultad":"media","justificacion":"El modelo politético permite 256 combinaciones donde dos pacientes comparten un solo criterio de nueve. No representa una falla del entrevistador ni una enfermedad afectiva oculta.","opciones":["Heterogeneidad fenotípica extrema provocada por combinaciones del umbral politético","Inconsistencia de la entrevista diagnóstica que invalida el criterio clínico del médico evaluador","Necesidad obligada de clasificar a una de las pacientes dentro del espectro bipolar","Presencia enmascarada de sintomatología catatónica subaguda que confunde el diagnóstico nosológico basal"],"perla":"Misma etiqueta categorial no asegura perfiles clínicos semejantes ni igual tratamiento.","pregunta":"En sesión clínica en Culiacán, se evalúan dos pacientes límite: una con autolesión y vacío; otra con ira, relaciones inestables y paranoia transitoria, coincidiendo solo en el temor al abandono. ¿Qué limitación del modelo categorial ilustra este caso?","referencia":"Verheul, R., & Widiger, T. A. (2004); Tyrer, P., et al. (2015)","ronda":3,"tipo":"aplicacion","id":"Perso-C02-Q09"},{"acto":2,"caso_id":null,"concepto":"diferencial-dependencia-limite-dependiente","correcta":1,"dificultad":"media","justificacion":"El trastorno dependiente se somete dócilmente para asegurar el cuidado sin hostilidad ni autolesión. El trastorno límite reacciona con cólera, alternancia vincular y conductas de autodestrucción.","opciones":["Desregulación afectiva paroxística con estallidos de rabia desmedida hacia figuras de apego","Sumisión adaptativa orientada a conservar el cuidado ajeno sin desplegar hostilidad","Oscilación periódica entre idealización incondicional y desvalorización destructiva de la pareja","Uso repetido de amenazas suicidas como mecanismo coercitivo de proximidad interpersonal"],"perla":"El dependiente se apaga para ser cuidado; el límite incendia el vínculo si teme perderlo.","pregunta":"En consulta, una paciente muestra necesidad de que otros decidan por ella, es dócil e incapaz de discrepar por temor a perder apoyo, sin desplegar accesos de cólera ni conductas autolesivas. ¿Qué dato orienta a trastorno dependiente sobre límite?","referencia":"American Psychiatric Association. (2022); Gunderson, J. G., et al. (2018)","ronda":3,"tipo":"diferencial","id":"Perso-C02-Q10"},{"acto":2,"caso_id":null,"concepto":"planificacion-terapeutica-comorbilidad-crisis","correcta":1,"dificultad":"media","justificacion":"Las guías priorizan psicoterapia estructurada ambulatoria y plan de seguridad. Las benzodiacepinas elevan el riesgo de desinhibición y el internamiento involuntario carece de indicación basal.","opciones":["Prescribir benzodiacepinas de alta potencia a libre demanda para mitigar angustias futuras","Concertar un plan de seguridad explícito y vincular a psicoterapia estructurada ambulatoria","Indicar internamiento psiquiátrico involuntario prolongado para reestructurar de manera forzada el carácter","Instaurar simultáneamente cuatro psicofármacos para suprimir cada síntoma observado en consulta"],"perla":"El alta en crisis exige pacto de seguridad y puente a psicoterapia, no polifarmacia.","pregunta":"Una paciente con trastorno límite ingresa a urgencias de Saltillo por intoxicación alcohólica y amenazas autolesivas tras una ruptura de pareja. Una vez remitida la embriaguez y restablecida la calma, ¿cuál es la conducta terapéutica indicada al egreso?","referencia":"Leichsenring, F., et al. (2024); American Psychiatric Association. (2022)","ronda":3,"tipo":"tratamiento","id":"Perso-C02-Q11"},{"acto":3,"caso_id":"C2","concepto":"evaluacion-criterio-a-lpfs-caso","correcta":2,"dificultad":"media","justificacion":"La escala LPFS define el nivel 2 del self por identidad lábil subordinada a otros y metas guiadas por aprobación. La fragmentación delirante corresponde al nivel 4 extremo.","opciones":["Sentido de existencia fragmentado con convicciones delirantes inconmovibles sobre la propia corporalidad","Dirección propositiva plenamente consolidada y estándares internos inmutables impermeables a la retroalimentación social","Metas vitales subordinadas a la aprobación ajena e identidad dependiente del entorno","Incapacidad neurobiológica irreversible para experimentar sensaciones afectivas placenteras en cualquier contexto relacional"],"perla":"En el nivel 2 del LPFS, el self existe en función de la mirada y aprobación del otro.","pregunta":"A partir de la viñeta del diseñador de Torreón, el clínico valora el Criterio A del Modelo Alternativo del DSM-5-TR mediante la escala LPFS. ¿Qué hallazgo semiológico fundamenta un nivel 2 de deterioro moderado en el funcionamiento del self?","referencia":"Bender, D. S., et al. (2011); Sharp, C., & Wall, K. (2021)","ronda":4,"tipo":"caso","id":"Perso-C02-Q12"},{"acto":3,"caso_id":"C2","concepto":"clasificacion-dominio-rasgos-ampd-caso","correcta":2,"dificultad":"alta","justificacion":"El paciente manifiesta sumisión, angustia ante la separación e inseguridad de apego en afecto negativo. El engaño pertenece a antagonismo y las creencias bizarras a psicoticismo.","opciones":["Excentricidad conductual manifiesta, suspicacia extrema y percepciones corporales desreguladas de tono psicótico","Insensibilidad moral deliberada, hostilidad predatoria y búsqueda sistemática de provecho económico personal","Inseguridad por separación, sumisión interpersonal persistente y marcada propensión a la ansiedad vincular","Búsqueda desmedida de atención en redes, grandiosidad exhibicionista y convicción de superioridad jerárquica incuestionable"],"perla":"El afecto negativo agrupa el dolor del apego: inseguridad, sumisión y alarma de abandono.","pregunta":"Al examinar el Criterio B del Modelo Alternativo en el diseñador de Torreón, el equipo mapea su conducta hacia los dominios patológicos de la personalidad. ¿Qué facetas del dominio de afecto negativo se encuentran predominantemente alteradas?","referencia":"Krueger, R. F., et al. (2012); American Psychiatric Association. (2022)","ronda":4,"tipo":"caso","id":"Perso-C02-Q13"},{"acto":3,"caso_id":"C2","concepto":"formulacion-diagnostica-dimensional-cie11","correcta":0,"dificultad":"alta","justificacion":"La CIE-11 gradúa la gravedad en moderada por compromiso vincular con conservación laboral, agregando afectividad negativa. No hay conducta disocial ni desestructuración psicótica.","opciones":["Trastorno de la personalidad de grado moderado calificado con el dominio de afectividad negativa","Dificultad de la personalidad transitoria sin ningún calificador fenotípico de dominio de rasgos añadido","Trastorno disocial de la personalidad grave acompañado por un especificador de psicopatía delictiva","Esquizofrenia paranoide de curso continuo con deterioro cognitivo avanzado y desestructuración discursiva permanente"],"perla":"La CIE-11 gradúa primero la severidad y luego describe el estilo con rasgos.","pregunta":"El médico tratante debe formular el diagnóstico del diseñador de Torreón conforme a la taxonomía dimensional de la CIE-11. Considerando que conserva adaptación ocupacional técnica pero experimenta disfunción interpersonal y de autonomía, ¿cuál es la codificación adecuada?","referencia":"Reed, G. M., et al. (2019); Bach, B., & First, M. B. (2018)","ronda":4,"tipo":"aplicacion","id":"Perso-C02-Q14"},{"acto":4,"caso_id":null,"concepto":"temporalidad-diferencial-bipolar-reactividad","correcta":2,"dificultad":"alta","justificacion":"La reactividad afectiva del TLP dura horas y se desencadena por eventos interpersonales. La hipomanía exige al menos cuatro días de euforia continua autónoma sin necesidad de dormir.","opciones":["Elevación del estado de ánimo sostenida de forma ininterrumpida durante cuatro o más días continuos","Disminución de la necesidad de sueño con energía desbordante mantenida varias semanas consecutivas","Inestabilidad anímica dependiente de detonantes vinculares con fluctuaciones de pocas horas","Ciclado estacional autónomo con fases hipomaníacas primaverales regulares independientes del entorno relacional"],"perla":"La hipomanía dura días sostenidos; la reactividad límite cambia en horas por un vínculo.","pregunta":"En Monterrey se reevalúa a una mujer con supuesto trastorno bipolar II. Describe virajes en los que pasa de euforia ante elogios de su pareja a desesperanza tras un mensaje no contestado, durando pocas horas. ¿Qué rasgo confirma reactividad límite sobre hipomanía?","referencia":"Zimmerman, M., & Morgan, T. A. (2013); Paris, J., et al. (2007)","ronda":5,"tipo":"aplicacion","id":"Perso-C02-Q15"},{"acto":4,"caso_id":null,"concepto":"diferencial-micropsicosis-reactiva-esquizofrenia","correcta":1,"dificultad":"alta","justificacion":"La micropsicosis límite se revierte en horas al bajar la angustia, recuperando el juicio de realidad. El delirio esquizofrénico es persistente, encapsulado e incorregible.","opciones":["Convicción delirante inmodificable y encapsulada que persiste idéntica durante meses posteriores al internamiento hospitalario","Reversibilidad rápida del juicio de realidad al remitir la angustia interpersonal aguda","Presencia de fenómenos alucinatorios auditivos complejos continuos refractarios a cualquier medida de intervención psicosocial","Afecto aplanado persistente asociado a signos neurológicos blandos propios de una esquizofrenia de curso temprano"],"perla":"La micropsicosis se disuelve con la calma; el delirio psicótico resiste a los hechos.","pregunta":"En Chihuahua ingresa una joven tras un conflicto conyugal, acusando a enfermería de querer envenenarla. Cuatro horas después, contenida y en calma, reconoce con vergüenza que fue miedo al abandono. ¿Qué dato semiológico define una micropsicosis reactiva?","referencia":"Schroeder, K., et al. (2013); Glaser, J. P., et al. (2010)","ronda":5,"tipo":"diferencial","id":"Perso-C02-Q16"},{"acto":4,"caso_id":null,"concepto":"racionalidad-farmacologica-desescalada-tlp","correcta":3,"dificultad":"alta","justificacion":"La psicoterapia estructurada es el tratamiento de primera línea para la organización límite. La farmacoterapia es solo adyuvante acotada y debe desescalarse para evitar iatrogenia.","opciones":["Incrementar las dosis de los antipsicóticos prescritos hasta conseguir una sedación conductual completa","Mantener de forma indefinida el esquema prescrito agregando un estabilizador del ánimo sedativo","Reemplazar inmediatamente la totalidad del tratamiento farmacológico ambulatorio por terapia electroconvulsiva bilateral","Priorizar el inicio de psicoterapia estructurada focalizada y desescalar la polifarmacia prescrita"],"perla":"El fármaco no remienda la identidad; la psicoterapia estructurada es el eje del cambio.","pregunta":"En consulta externa se atiende a una paciente con sospecha de trastorno límite tratada con un antidepresivo, dos antipsicóticos y una benzodiacepina sin estabilidad identitaria. Conforme a las guías clínicas, ¿qué decisión terapéutica debe priorizarse?","referencia":"Leichsenring, F., et al. (2024); Bohus, M., et al. (2021)","ronda":5,"tipo":"tratamiento","id":"Perso-C02-Q17"}],"decks":["../../clase2-nosologia-diagnostico.html"]},"indice":"../../00_Indice_interactivo.html"};
+</script>
+<script>
+(() => {
+  "use strict";
+
+  const B = window.BANCO || {};
+  const T = B.tema || {};
+  const C = B.clase || {};
+  const PREGUNTAS = Array.isArray(C.preguntas) ? C.preguntas : [];
+  const ACTOS = Array.isArray(C.actos) ? C.actos : [];
+  const CASOS = normalizarCasos(C.casos);
+  const ROMANOS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
+  const LETRAS = ["A", "B", "C", "D"];
+  const TIPOS = {
+    caso: "Caso clínico",
+    concepto: "Concepto",
+    aplicacion: "Aplicación",
+    diferencial: "Diferencial",
+    tratamiento: "Tratamiento",
+  };
+  const CLAVE_MEJOR = `uad_quiz_mejor_${C.id || "clase"}`;
+
+  const $ = (sel, raiz = document) => raiz.querySelector(sel);
+  const $$ = (sel, raiz = document) => Array.from(raiz.querySelectorAll(sel));
+
+  const preferencias = {
+    ritmo: 25,
+    barajar: false,
+  };
+
+  let estado = null;
+
+  function normalizarCasos(casos) {
+    if (Array.isArray(casos)) {
+      const obj = {};
+      casos.forEach((c, i) => {
+        obj[c.id || `caso-${i + 1}`] = c;
+      });
+      return obj;
+    }
+    return casos && typeof casos === "object" ? casos : {};
+  }
+
+  function leerPreferencias() {
+    try {
+      const g = JSON.parse(localStorage.getItem("uad_quiz_prefs") || "{}");
+      if ([0, 15, 25, 40].includes(Number(g.ritmo))) preferencias.ritmo = Number(g.ritmo);
+      preferencias.barajar = Boolean(g.barajar);
+    } catch (_) {}
+  }
+
+  function guardarPreferencias() {
+    try {
+      localStorage.setItem("uad_quiz_prefs", JSON.stringify(preferencias));
+    } catch (_) {}
+  }
+
+  function barajarLista(lista) {
+    const a = lista.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function romanos(n) {
+    return ROMANOS[n - 1] || String(n);
+  }
+
+  function actoIdx(valor) {
+    const n = Number(valor);
+    if (!Number.isFinite(n)) return 0;
+    return Math.max(0, Math.min(Math.max(0, ACTOS.length - 1), Math.trunc(n)));
+  }
+
+  function tituloActo(n) {
+    const crudo = ACTOS[n] || `Acto ${romanos(n + 1)}`;
+    return crudo.replace(/^\s*(I|II|III|IV|V|VI|VII|VIII|IX|X)[\.\)\s\-–—]+/i, "").trim() || crudo;
+  }
+
+  function porcentaje(parte, total) {
+    return total ? Math.round((parte / total) * 100) : 0;
+  }
+
+  function ver(nombre) {
+    $$(".vista").forEach((v) => {
+      v.hidden = v.id !== `vista-${nombre}`;
+    });
+    estado && (estado.vista = nombre);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function mostrarRetro(mostrar) {
+    $("#retro").hidden = !mostrar;
+    if (mostrar) {
+      $("#retro").scrollTop = 0;
+    }
+  }
+
+  function aviso(texto) {
+    const el = $("#aviso");
+    el.textContent = texto;
+    el.classList.add("vivo");
+    clearTimeout(aviso._t);
+    aviso._t = setTimeout(() => el.classList.remove("vivo"), 2200);
+  }
+
+  /* ---------- rizoma de fondo ---------- */
+  function montarRizoma() {
+    const lienzo = $("#rizoma");
+    if (!lienzo) return;
+    const ctx = lienzo.getContext("2d");
+    const reducido = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const semilla = hash(`${T.id || ""}-${C.id || ""}`);
+    const azar = mulberry32(semilla);
+    let nodos = [];
+    let aristas = [];
+    let ancho = 0;
+    let alto = 0;
+    let t = 0;
+    let raf = null;
+
+    function hash(s) {
+      let h = 2166136261;
+      for (let i = 0; i < s.length; i++) {
+        h ^= s.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function mulberry32(a) {
+      return function () {
+        a |= 0;
+        a = (a + 0x6d2b79f5) | 0;
+        let x = Math.imul(a ^ (a >>> 15), 1 | a);
+        x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+        return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function medir() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      ancho = window.innerWidth;
+      alto = window.innerHeight;
+      lienzo.width = Math.floor(ancho * dpr);
+      lienzo.height = Math.floor(alto * dpr);
+      lienzo.style.width = `${ancho}px`;
+      lienzo.style.height = `${alto}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function sembrar() {
+      const n = Math.max(18, Math.min(34, Math.round((ancho * alto) / 52000)));
+      nodos = Array.from({ length: n }, () => ({
+        x: azar() * ancho,
+        y: azar() * alto,
+        vx: (azar() - 0.5) * 0.16,
+        vy: (azar() - 0.5) * 0.16,
+        r: 1 + azar() * 1.8,
+      }));
+      aristas = [];
+      nodos.forEach((a, i) => {
+        const cerca = nodos
+          .map((b, j) => ({ j, d: Math.hypot(a.x - b.x, a.y - b.y), i }))
+          .filter((o) => o.j !== i)
+          .sort((p, q) => p.d - q.d)
+          .slice(0, 2);
+        cerca.forEach((o) => {
+          const clave = i < o.j ? `${i}-${o.j}` : `${o.j}-${i}`;
+          if (!aristas.some((e) => e.clave === clave)) aristas.push({ a: i, b: o.j, clave });
+        });
+      });
+    }
+
+    function dibujar() {
+      ctx.clearRect(0, 0, ancho, alto);
+      ctx.strokeStyle = "rgba(245, 242, 233, 0.10)";
+      ctx.lineWidth = 0.7;
+      aristas.forEach((e) => {
+        const a = nodos[e.a];
+        const b = nodos[e.b];
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      });
+      nodos.forEach((nodo) => {
+        const pulso = 0.5 + 0.5 * Math.sin(t * 0.6 + nodo.x * 0.01);
+        ctx.fillStyle = `rgba(245, 242, 233, ${0.1 + pulso * 0.18})`;
+        ctx.beginPath();
+        ctx.arc(nodo.x, nodo.y, nodo.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    function paso() {
+      t += 0.008;
+      nodos.forEach((n) => {
+        n.x += n.vx;
+        n.y += n.vy;
+        if (n.x < -20) n.x = ancho + 20;
+        if (n.x > ancho + 20) n.x = -20;
+        if (n.y < -20) n.y = alto + 20;
+        if (n.y > alto + 20) n.y = -20;
+      });
+      dibujar();
+      raf = requestAnimationFrame(paso);
+    }
+
+    medir();
+    sembrar();
+    dibujar();
+    if (!reducido) raf = requestAnimationFrame(paso);
+    let temporizador = null;
+    window.addEventListener("resize", () => {
+      clearTimeout(temporizador);
+      temporizador = setTimeout(() => {
+        medir();
+        sembrar();
+        dibujar();
+      }, 160);
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        if (raf) cancelAnimationFrame(raf);
+        raf = null;
+      } else if (!reducido && !raf) {
+        raf = requestAnimationFrame(paso);
+      }
+    });
+  }
+
+  /* ---------- barra ---------- */
+  function pintarPista() {
+    const pista = $("#pista");
+    pista.innerHTML = "";
+    if (!estado || !estado.cola.length) return;
+    estado.cola.forEach((_, i) => {
+      const marca = document.createElement("i");
+      if (i < estado.i || (i === estado.i && estado.bloqueado)) marca.className = "hecho";
+      else if (i === estado.i) marca.className = "actual";
+      pista.appendChild(marca);
+    });
+  }
+
+  function actualizarBarra() {
+    $("#dato-puntos").textContent = (estado ? estado.puntos : 0).toLocaleString("es-MX");
+    const racha = $("#racha");
+    if (estado && estado.racha >= 2) {
+      racha.textContent = `Racha ×${estado.racha}`;
+      racha.classList.add("viva");
+    } else {
+      racha.classList.remove("viva");
+    }
+    pintarPista();
+  }
+
+  function mostrarDatos(mostrar) {
+    $("#barra-datos").hidden = !mostrar;
+    if (!mostrar) {
+      $("#anillo").hidden = true;
+      $("#racha").classList.remove("viva");
+    }
+  }
+
+  /* ---------- anillo ---------- */
+  const CIRCUNFERENCIA = 2 * Math.PI * 22;
+
+  function prepararAnillo(total) {
+    const anillo = $("#anillo");
+    const arco = $("#arco");
+    if (!total) {
+      anillo.hidden = true;
+      $("#reloj").textContent = "—";
+      return;
+    }
+    anillo.hidden = false;
+    anillo.classList.remove("urgente");
+    arco.style.strokeDasharray = String(CIRCUNFERENCIA);
+    arco.style.strokeDashoffset = "0";
+    $("#reloj").textContent = String(total);
+  }
+
+  function pintarReloj(restante, total) {
+    const arco = $("#arco");
+    const fraccion = Math.max(0, Math.min(1, restante / total));
+    arco.style.strokeDashoffset = String(CIRCUNFERENCIA * (1 - fraccion));
+    $("#reloj").textContent = String(Math.max(0, Math.ceil(restante)));
+    $("#anillo").classList.toggle("urgente", restante <= 5);
+  }
+
+  function detenerReloj() {
+    if (estado && estado.relojId) {
+      clearInterval(estado.relojId);
+      estado.relojId = null;
+    }
+  }
+
+  function arrancarReloj(duracion, alAgotar) {
+    detenerReloj();
+    if (!duracion) {
+      prepararAnillo(0);
+      return;
+    }
+    prepararAnillo(duracion);
+    const inicio = performance.now();
+    estado.relojId = setInterval(() => {
+      const restante = duracion - (performance.now() - inicio) / 1000;
+      pintarReloj(restante, duracion);
+      if (restante <= 0) {
+        detenerReloj();
+        alAgotar();
+      }
+    }, 100);
+  }
+
+  /* ---------- inicio ---------- */
+  function conectarIntro() {
+    $$(".modo").forEach((boton) => {
+      boton.addEventListener("click", () => iniciar(boton.dataset.modo));
+    });
+    const ritmo = $("#ritmo");
+    const barajar = $("#barajar");
+    ritmo.value = String(preferencias.ritmo);
+    barajar.checked = preferencias.barajar;
+    ritmo.addEventListener("change", () => {
+      preferencias.ritmo = Number(ritmo.value);
+      guardarPreferencias();
+    });
+    barajar.addEventListener("change", () => {
+      preferencias.barajar = barajar.checked;
+      guardarPreferencias();
+    });
+    pintarDecks();
+  }
+
+  function pintarDecks() {
+    const contenedor = $("#firma-decks");
+    const decks = Array.isArray(C.decks) ? C.decks : [];
+    if (!decks.length) {
+      contenedor.remove();
+      return;
+    }
+    decks.forEach((ruta, i) => {
+      if (i) contenedor.appendChild(document.createTextNode(" · "));
+      const a = document.createElement("a");
+      a.href = ruta;
+      a.textContent = decks.length > 1 ? `Deck ${i + 1}` : "Deck de la clase";
+      contenedor.appendChild(a);
+    });
+  }
+
+  /* ---------- preparación de la ronda ---------- */
+  function prepararCola(modo) {
+    let lista = PREGUNTAS.map((q, indice) => ({ q, indice }));
+    if (modo === "rapido") {
+      const porActo = new Map();
+      lista.forEach((item) => {
+        const n = actoIdx(item.q.acto);
+        if (!porActo.has(n)) porActo.set(n, []);
+        porActo.get(n).push(item);
+      });
+      const elegidas = [];
+      Array.from(porActo.keys())
+        .sort((a, b) => a - b)
+        .forEach((n) => {
+          elegidas.push(...barajarLista(porActo.get(n)).slice(0, 2));
+        });
+      lista = barajarLista(elegidas).slice(0, 10).sort((a, b) => (a.q.acto - b.q.acto) || (a.q.ronda - b.q.ronda));
+    } else {
+      lista.sort((a, b) => (a.q.acto - b.q.acto) || (a.q.ronda - b.q.ronda));
+    }
+    return lista.map(({ q }) => {
+      const opciones = q.opciones.map((texto, i) => ({ texto, correcta: i === Number(q.correcta) }));
+      return {
+        q,
+        opciones: preferencias.barajar ? barajarLista(opciones) : opciones,
+      };
+    });
+  }
+
+  function iniciar(modo) {
+    if (!PREGUNTAS.length) {
+      aviso("Esta clase aún no tiene reactivos.");
+      return;
+    }
+    detenerReloj();
+    const cola = prepararCola(modo);
+    estado = {
+      modo,
+      cola,
+      i: 0,
+      puntos: 0,
+      racha: 0,
+      mejorRacha: 0,
+      respuestas: [],
+      bloqueado: false,
+      actual: null,
+      actoVisto: null,
+      casosVistos: new Set(),
+      vista: "intro",
+      relojId: null,
+      ritmo: modo === "repaso" ? 0 : preferencias.ritmo,
+      restante: null,
+    };
+    mostrarDatos(true);
+    mostrarRetro(false);
+    $("#barra-titulo").textContent = `${C.clase ? `Clase ${C.clase} · ` : ""}${C.titulo || ""}`;
+    actualizarBarra();
+    estado.vista = "acto";
+    avanzar();
+    if (modo === "rapido") aviso("Examen rápido · 10 reactivos");
+  }
+
+  function avanzar() {
+    if (!estado) return;
+    if (estado.i >= estado.cola.length) {
+      terminar();
+      return;
+    }
+    const item = estado.cola[estado.i];
+    const nActo = actoIdx(item.q.acto);
+    if (estado.modo !== "rapido" && estado.actoVisto !== nActo) {
+      estado.actoVisto = nActo;
+      mostrarActo(nActo);
+      return;
+    }
+    if (item.q.caso_id && !estado.casosVistos.has(item.q.caso_id)) {
+      estado.casosVistos.add(item.q.caso_id);
+      mostrarCaso(item.q.caso_id);
+      return;
+    }
+    mostrarPregunta(item);
+  }
+
+  function mostrarActo(n) {
+    $("#acto-ceja").textContent = `Acto ${romanos(n + 1)} de ${ACTOS.length || 5}`;
+    $("#acto-titulo").textContent = tituloActo(n);
+    $("#acto-desc").hidden = true;
+    $("#acto-romano").textContent = romanos(n + 1);
+    ver("acto");
+    $("#btn-acto").focus({ preventScroll: true });
+  }
+
+  function mostrarCaso(id) {
+    const caso = CASOS[id];
+    if (!caso) {
+      avanzar();
+      return;
+    }
+    const total = Object.keys(CASOS).length;
+    const pos = Object.keys(CASOS).indexOf(id) + 1;
+    $("#caso-meta").textContent = `Caso ${pos} de ${total}`;
+    $("#caso-titulo").textContent = caso.titulo || "Viñeta clínica";
+    $("#caso-texto").textContent = caso.texto || "";
+    ver("caso");
+    $("#btn-caso").focus({ preventScroll: true });
+  }
+
+  function letraDe(indice) {
+    return LETRAS[indice] || "?";
+  }
+
+  function mostrarPregunta(item) {
+    estado.actual = item;
+    estado.bloqueado = false;
+    estado.restante = null;
+    const q = item.q;
+    const nActo = actoIdx(q.acto);
+    $("#preg-acto").textContent = `Acto ${romanos(nActo + 1)} · ${tituloActo(nActo)}`;
+    $("#preg-ronda").textContent = `Ronda ${q.ronda || 1}`;
+    $("#preg-num").textContent = `Reactivo ${estado.i + 1} de ${estado.cola.length}`;
+    $("#preg-texto").textContent = q.pregunta;
+    $("#preg-dificultad").textContent = q.dificultad || "media";
+    $("#preg-tipo").textContent = TIPOS[q.tipo] || q.tipo || "Concepto";
+
+    const caja = $("#opciones");
+    caja.innerHTML = "";
+    item.opciones.forEach((opcion, i) => {
+      const boton = document.createElement("button");
+      boton.className = "opcion";
+      boton.type = "button";
+      boton.dataset.idx = String(i);
+      boton.setAttribute("aria-label", `Opción ${letraDe(i)}: ${opcion.texto}`);
+
+      const letra = document.createElement("span");
+      letra.className = "letra";
+      letra.textContent = letraDe(i);
+
+      const texto = document.createElement("span");
+      texto.className = "texto";
+      texto.textContent = opcion.texto;
+
+      boton.append(letra, texto);
+      boton.addEventListener("click", () => responder(i));
+      caja.appendChild(boton);
+    });
+
+    mostrarRetro(false);
+    ver("pregunta");
+    actualizarBarra();
+    const primero = caja.querySelector("button");
+    if (primero) primero.focus({ preventScroll: true });
+    arrancarReloj(estado.ritmo, () => responder(-1));
+  }
+
+  /* ---------- responder ---------- */
+  function responder(elegida) {
+    if (!estado || estado.bloqueado || !estado.actual) return;
+    estado.bloqueado = true;
+    const item = estado.actual;
+    const q = item.q;
+    const correcta = item.opciones.findIndex((o) => o.correcta);
+    if (correcta < 0) return;
+    const acierto = elegida === correcta;
+    const total = estado.ritmo;
+    detenerReloj();
+
+    let base = 0;
+    if (acierto) {
+      if (total) {
+        const reloj = Number($("#reloj").textContent) || 0;
+        base = Math.round(1000 * Math.max(0, Math.min(1, reloj / total)));
+      } else {
+        base = 1000;
+      }
+    }
+    const bonus = acierto ? Math.min(estado.racha, 4) * 50 : 0;
+    const ganancia = base + bonus;
+    estado.puntos += ganancia;
+    if (acierto) {
+      estado.racha += 1;
+      estado.mejorRacha = Math.max(estado.mejorRacha, estado.racha);
+    } else {
+      estado.racha = 0;
+    }
+
+    estado.respuestas.push({
+      q,
+      elegida,
+      correcta,
+      acierto,
+      puntos: ganancia,
+      opciones: item.opciones.map((o) => o.texto),
+      correctaTexto: item.opciones[correcta].texto,
+    });
+
+    $$("#opciones .opcion").forEach((boton, i) => {
+      boton.disabled = true;
+      if (i === correcta) {
+        boton.classList.add("correcta");
+        boton.appendChild(etiqueta("Correcta"));
+      } else if (i === elegida) {
+        boton.classList.add("incorrecta");
+        boton.appendChild(etiqueta("Tu respuesta"));
+      } else {
+        boton.classList.add("apagada");
+      }
+    });
+
+    const retro = $("#retro");
+    retro.classList.remove("bien", "mal");
+    if (acierto) {
+      retro.classList.add("bien");
+      $("#retro-titulo").textContent = "Correcta";
+      $("#retro-sub").textContent = `Respuesta ${letraDe(correcta)} · ${TIPOS[q.tipo] || q.tipo}`;
+    } else if (elegida < 0) {
+      retro.classList.add("mal");
+      $("#retro-titulo").textContent = "Tiempo";
+      $("#retro-sub").textContent = `La correcta era ${letraDe(correcta)}`;
+    } else {
+      retro.classList.add("mal");
+      $("#retro-titulo").textContent = "Incorrecta";
+      $("#retro-sub").textContent = `La correcta era ${letraDe(correcta)}`;
+    }
+
+    $("#retro-just").textContent = q.justificacion || "";
+    const perla = $("#retro-perla");
+    perla.textContent = q.perla ? `Perla · ${q.perla}` : "";
+    perla.hidden = !q.perla;
+    $("#retro-ref").textContent = q.referencia ? `Fuente · ${q.referencia}` : "";
+    $("#retro-ganancia").textContent = ganancia ? `+${ganancia} pts` : elegida < 0 ? "Sin puntos" : "+0 pts";
+    $("#btn-siguiente").textContent = estado.i + 1 >= estado.cola.length ? "Ver resultado" : "Siguiente";
+    mostrarRetro(true);
+    actualizarBarra();
+    $("#btn-siguiente").focus({ preventScroll: true });
+  }
+
+  function etiqueta(texto) {
+    const span = document.createElement("span");
+    span.className = "marca-veredicto";
+    span.textContent = texto;
+    return span;
+  }
+
+  function siguiente() {
+    if (!estado || !estado.bloqueado) return;
+    mostrarRetro(false);
+    estado.i += 1;
+    avanzar();
+  }
+
+  /* ---------- resultados ---------- */
+  function terminar() {
+    detenerReloj();
+    mostrarRetro(false);
+    mostrarDatos(false);
+    const total = estado.respuestas.length;
+    const aciertos = estado.respuestas.filter((r) => r.acierto).length;
+    const precision = porcentaje(aciertos, total);
+    $("#res-aciertos").textContent = String(aciertos);
+    $("#res-total").textContent = `/ ${total}`;
+    const titulo = $("#res-titulo");
+    const texto = $("#res-texto");
+    if (precision >= 90) {
+      titulo.textContent = "Dominio clínico";
+      texto.textContent = "Respondiste con precisión y sostuviste el ritmo. Vuelve al texto solo para fijar los matices que separan conceptos vecinos.";
+    } else if (precision >= 75) {
+      titulo.textContent = "Base sólida";
+      texto.textContent = "Tienes el mapa general. Revisa las preguntas falladas: ahí suele estar la diferencia entre reconocer un término y saber usarlo.";
+    } else if (precision >= 60) {
+      titulo.textContent = "Zona de estudio";
+      texto.textContent = "Hay nociones claras y otras que aún dependen del texto. Revisa la retroalimentación y vuelve a la clase antes de repetir la ronda.";
+    } else {
+      titulo.textContent = "Hay que volver al texto";
+      texto.textContent = "La ronda muestra vacíos, no un veredicto. Lee de nuevo la clase, detente en las viñetas y regresa cuando puedas explicar cada opción.";
+    }
+
+    const caja = $("#res-actos");
+    caja.innerHTML = "";
+    const porActo = new Map();
+    estado.respuestas.forEach((r) => {
+      const n = actoIdx(r.q.acto);
+      if (!porActo.has(n)) porActo.set(n, { bien: 0, total: 0 });
+      const d = porActo.get(n);
+      d.total += 1;
+      if (r.acierto) d.bien += 1;
+    });
+    Array.from(porActo.keys())
+      .sort((a, b) => a - b)
+      .forEach((n) => {
+        const d = porActo.get(n);
+        const fila = document.createElement("div");
+        fila.className = "acto-fila";
+        const nombre = document.createElement("span");
+        nombre.textContent = `Acto ${romanos(n + 1)} · ${tituloActo(n)}`;
+        const cifra = document.createElement("b");
+        cifra.textContent = `${d.bien}/${d.total}`;
+        const barra = document.createElement("div");
+        barra.className = "barra";
+        const relleno = document.createElement("i");
+        barra.appendChild(relleno);
+        fila.append(nombre, cifra, barra);
+        caja.appendChild(fila);
+        setTimeout(() => {
+          relleno.style.width = `${porcentaje(d.bien, d.total)}%`;
+        }, 40);
+      });
+
+    const mejor = leerMejor();
+    const nota = $("#res-mejor");
+    if (estado.modo === "ronda") {
+      if (!mejor || aciertos > mejor) {
+        guardarMejor(aciertos, total);
+        nota.textContent = "Nuevo mejor resultado de esta clase.";
+      } else {
+        nota.textContent = `Mejor previo: ${mejor} de ${total}.`;
+      }
+    } else {
+      nota.textContent = mejor ? `Mejor en ronda completa: ${mejor} de ${total}.` : "La ronda completa guarda tu mejor resultado.";
+    }
+    nota.textContent = `Puntaje ${estado.puntos.toLocaleString("es-MX")} · ${nota.textContent}`;
+
+    ver("resultado");
+    $("#btn-otra").focus({ preventScroll: true });
+  }
+
+  function leerMejor() {
+    try {
+      const v = Number(localStorage.getItem(CLAVE_MEJOR));
+      return Number.isFinite(v) && v > 0 ? v : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function guardarMejor(aciertos) {
+    try {
+      localStorage.setItem(CLAVE_MEJOR, String(aciertos));
+    } catch (_) {}
+  }
+
+  function repetir() {
+    if (estado) iniciar(estado.modo);
+  }
+
+  /* ---------- repaso ---------- */
+  function mostrarRepaso() {
+    if (!estado) return;
+    const lista = $("#repaso-lista");
+    lista.innerHTML = "";
+    estado.respuestas.forEach((r, i) => {
+      const q = r.q;
+      const item = document.createElement("article");
+      item.className = `repaso-item ${r.acierto ? "" : "mal"}`;
+
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      const acto = document.createElement("span");
+      acto.textContent = `Acto ${romanos(actoIdx(q.acto) + 1)}`;
+      const tipo = document.createElement("span");
+      tipo.className = "tipo";
+      tipo.textContent = TIPOS[q.tipo] || q.tipo || "";
+      const dif = document.createElement("span");
+      dif.textContent = q.dificultad || "";
+      const num = document.createElement("span");
+      num.textContent = `Reactivo ${i + 1}`;
+      meta.append(num, acto, tipo, dif);
+
+      const titulo = document.createElement("h3");
+      titulo.textContent = q.pregunta;
+
+      const tu = document.createElement("p");
+      tu.className = `tu${r.acierto ? " bien" : ""}`;
+      tu.append(document.createTextNode(r.acierto ? "Respuesta correcta: " : "Tu respuesta: "));
+      const marcado = document.createElement("b");
+      marcado.textContent = r.elegida >= 0 ? r.opciones[r.elegida] : "Sin respuesta";
+      tu.appendChild(marcado);
+
+      const si = document.createElement("p");
+      si.className = "si";
+      si.append(document.createTextNode("Correcta: "));
+      const buena = document.createElement("b");
+      buena.textContent = r.correctaTexto;
+      si.appendChild(buena);
+
+      const porque = document.createElement("p");
+      porque.className = "porque";
+      porque.textContent = q.justificacion || "";
+      if (q.referencia) {
+        const ref = document.createElement("em");
+        ref.textContent = q.referencia;
+        porque.appendChild(ref);
+      }
+
+      item.append(meta, titulo);
+      item.appendChild(tu);
+      if (!r.acierto) item.appendChild(si);
+      item.appendChild(porque);
+      lista.appendChild(item);
+    });
+    ver("repaso");
+    $("#btn-volver").focus({ preventScroll: true });
+  }
+
+  /* ---------- teclado ---------- */
+  function conectarTeclado() {
+    document.addEventListener("keydown", (e) => {
+      if (e.repeat) return;
+      if (e.target.closest && e.target.closest("select, input, textarea")) return;
+      const vista = estado ? estado.vista : null;
+      const enBoton = e.target.closest && e.target.closest("button");
+
+      if (vista === "pregunta") {
+        if (!estado.bloqueado) {
+          const mapa = { "1": 0, "2": 1, "3": 2, "4": 3, a: 0, b: 1, c: 2, d: 3 };
+          const idx = mapa[e.key.toLowerCase()];
+          if (idx !== undefined) {
+            e.preventDefault();
+            responder(idx);
+          }
+        } else if (e.key === "Enter" && !enBoton) {
+          e.preventDefault();
+          siguiente();
+        }
+      } else if ((vista === "acto" || vista === "caso") && e.key === "Enter" && !enBoton) {
+        e.preventDefault();
+        avanzar();
+      } else if (vista === "resultado") {
+        if (e.key.toLowerCase() === "r") {
+          e.preventDefault();
+          repetir();
+        }
+      } else if (vista === "repaso" && e.key === "Escape") {
+        e.preventDefault();
+        ver("resultado");
+      }
+    });
+  }
+
+  /* ---------- acciones ---------- */
+  function conectarAcciones() {
+    $("#btn-acto").addEventListener("click", avanzar);
+    $("#btn-caso").addEventListener("click", avanzar);
+    $("#btn-siguiente").addEventListener("click", siguiente);
+    $("#btn-otra").addEventListener("click", repetir);
+    $("#btn-revisar").addEventListener("click", mostrarRepaso);
+    $("#btn-volver").addEventListener("click", () => ver("resultado"));
+    $("#btn-inicio").addEventListener("click", () => {
+      detenerReloj();
+      mostrarRetro(false);
+      mostrarDatos(false);
+      estado = null;
+      $("#barra-titulo").textContent = C.titulo || "";
+      $("#pista").innerHTML = "";
+      ver("intro");
+    });
+  }
+
+  function ajustarBarraInicial() {
+    $("#barra-titulo").textContent = C.titulo || "";
+    mostrarDatos(false);
+  }
+
+  function arrancar() {
+    leerPreferencias();
+    montarRizoma();
+    conectarIntro();
+    conectarAcciones();
+    conectarTeclado();
+    ajustarBarraInicial();
+    if (!PREGUNTAS.length) {
+      aviso("Falta cargar el banco de reactivos.");
+      return;
+    }
+    ver("intro");
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", arrancar);
+  } else {
+    arrancar();
+  }
+})();
+
+</script>
+</body>
+</html>
