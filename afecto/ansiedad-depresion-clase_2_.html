@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ansiedad y depresión: síntoma, síndrome y trastorno</title>
+<style>
+/* ESTILO «Cartografía del afecto» (reutilizable): 1) fondo blanco con trama de puntos casi invisible; 2) un color por acto: --c tinta, --c2 gradiente, --t tinte; 3) Palatino en títulos y preguntas, Segoe UI en cuerpo (27 a 33 px); 4) ornamento: constelación semillada que crece a lo largo del acto y viajero con emblema sobre la franja inferior; 5) cortina de color al abrir cada acto; 6) arquetipos: lista, flujo f, tarjetas c, tabla tb, pestañas tab, red net, multiestrato mn, bibliografía bib. */
+:root{--ink:#111a2e;--mut:#434c60;--rule:#cfd5e0;--c:#1f2f4d;--f:1}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#fff;overflow:hidden;font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;color:var(--ink)}
+#st{position:absolute;left:50%;top:50%;width:1280px;height:720px;background:#fff}
+.sl{position:absolute;inset:0;display:none;flex-direction:column;padding:50px 84px 40px 100px}
+.sl.on{display:flex;animation:in .3s}
+@keyframes in{from{opacity:0}to{opacity:1}}
+.sl::before{content:"";position:absolute;left:0;top:0;bottom:0;width:16px;background:var(--c)}
+.act{font-weight:700;font-size:23px;color:var(--c)}
+h1{font:700 49px/1.12 "Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;margin:10px 0 24px;color:var(--ink)}
+h1::after{content:"";display:block;width:84px;height:5px;background:var(--c);margin-top:16px}
+ul{list-style:none;margin:0;padding:0;font-size:calc(33px*var(--f));line-height:1.28}
+li{position:relative;padding-left:40px;margin-bottom:calc(14px*var(--f))}
+li::before{content:"";position:absolute;left:0;top:.6em;width:22px;height:5px;background:var(--c)}
+.fl{display:flex;gap:0;margin:6px 0 20px}
+.x{flex:1;border:2px solid var(--rule);border-top:7px solid var(--c);padding:14px 14px 16px;text-align:center}
+.x b{display:block;font:700 calc(29px*var(--f))/1.15 "Palatino Linotype",Palatino,Georgia,serif;color:var(--c)}
+.x span{display:block;font-size:calc(24px*var(--f));line-height:1.25;margin-top:7px;color:var(--mut)}
+.fl.cd{gap:26px}.cd .x{text-align:left;padding:18px 22px 20px}.cd .x b{font-size:calc(32px*var(--f))}.cd .x span{font-size:calc(28px*var(--f));color:var(--ink)}
+.ar{align-self:center;font-style:normal;font-size:40px;font-weight:700;color:var(--c);padding:0 9px}
+table{width:100%;border-collapse:collapse;font-size:calc(29px*var(--f));margin:4px 0 18px}
+th{background:var(--c);color:#fff;text-align:left;padding:11px 16px}
+td{padding:11px 16px;border-bottom:2px solid var(--rule)}
+td:first-child{font-weight:700;color:var(--c)}
+.q{margin-top:auto;border-left:7px solid var(--c);padding:6px 0 6px 26px;font:italic calc(32px*var(--f))/1.27 "Palatino Linotype",Palatino,Georgia,serif}
+.q b{display:block;font:700 22px/1.2 "Segoe UI",Arial,sans-serif;font-style:normal;color:var(--c);margin-bottom:6px}
+.ft{display:flex;justify-content:space-between;font-size:21px;color:var(--mut);margin-top:12px;min-height:26px}
+.cv{justify-content:center}
+.cv .act{font-size:27px}
+.cv h1{font-size:98px;line-height:1.02;margin:16px 0 8px}
+.cv h1::after{width:130px;height:7px}
+.cv h2{font:700 50px/1.15 "Palatino Linotype",Palatino,Georgia,serif;color:var(--c);margin:20px 0 12px}
+.cv p{font-size:30px;line-height:1.3;margin:6px 0;color:var(--mut)}
+.cv .pr{color:var(--ink);font-weight:700;margin-top:22px}
+.cv .q{margin-top:34px}
+#bar{position:absolute;left:0;right:0;bottom:0;height:10px;display:flex;gap:2px}
+#bar i{flex:1;opacity:.18}#bar i.d{opacity:1}
+.sl{z-index:0}
+.sl::after{content:"";position:absolute;right:-110px;top:-110px;width:380px;height:380px;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 20px,var(--t) 20px 25px);z-index:-1;pointer-events:none}
+h1::after{width:260px;height:5px;background:linear-gradient(90deg,var(--c),transparent)}
+li::before{width:14px;height:14px;border-radius:50%;top:.52em;box-shadow:0 0 0 5px var(--t)}
+.x{background:var(--t)}
+.q{background:linear-gradient(90deg,var(--t),transparent 90%)}
+tr:nth-child(even) td{background:var(--t)}
+.on li,.on .x,.on tr{animation:up .55s both;animation-delay:calc(var(--d,0)*.14s + .1s)}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+.ar{animation:nd 1.5s ease-in-out infinite}@keyframes nd{50%{transform:translateX(7px)}}
+.tb{display:flex;gap:24px;flex:1;margin:0 0 16px;min-height:0}
+.tl{width:400px;display:flex;flex-direction:column;gap:8px}
+.tl button{font:700 24px/1.2 "Segoe UI",Arial,sans-serif;text-align:left;padding:8px 14px;border:2px solid var(--rule);border-left:7px solid var(--c);background:#fff;color:var(--ink);cursor:pointer}
+.tl button.sel{background:var(--c);color:#fff}
+.tp{flex:1;border:2px solid var(--rule);border-top:7px solid var(--c);background:var(--t);padding:18px 26px;font-size:31px;line-height:1.3;animation:up .4s both}
+.tp b{color:var(--c);font:700 34px "Palatino Linotype",Palatino,Georgia,serif}
+.row{display:flex;gap:28px;align-items:center;flex:1;min-height:0}.row ul{flex:.85;font-size:calc(27px*var(--f))}.row svg{flex:1.15;min-width:0;height:auto}
+.nd,.ed{transition:opacity .25s}.nd{cursor:pointer}
+.bib p{font-size:calc(20px*var(--f));line-height:1.22;margin:0 0 8px;padding-left:34px;text-indent:-34px}
+.bib p.me{border-top:3px solid var(--c);padding-top:10px;margin-top:10px;font-weight:600}
+.bibs h1{font-size:40px;margin-bottom:14px}.bibs h1::after{display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.sl{padding-bottom:46px}
+#st{background-image:radial-gradient(circle,#e9ecf3 1.4px,transparent 1.6px);background-size:34px 34px}
+.sl::after{display:none}
+.sl::before{background:linear-gradient(180deg,var(--c),var(--c2))}
+.sl.on.f::before{animation:sw .9s cubic-bezier(.7,0,.2,1)}
+@keyframes sw{from{width:1280px}}
+h1::after{background:linear-gradient(90deg,var(--c) 0,var(--c2) 45%,transparent);border-radius:3px}
+table{font-size:calc(27px*var(--f))}th,td{padding:9px 14px}
+.cs{position:absolute;right:0;top:0;width:430px;height:340px;z-index:-1;pointer-events:none;background:radial-gradient(circle at 75% 25%,var(--t),transparent 70%)}
+.cs line{stroke:var(--c);stroke-opacity:.22;stroke-width:1.8}
+.cs circle{fill:var(--c);fill-opacity:.38;transform-box:fill-box;transform-origin:center}
+.cs .tw{animation:tw 3.2s ease-in-out infinite}
+.cs .nw{animation:pp 1.6s ease-out;fill-opacity:.8}
+@keyframes tw{50%{fill-opacity:.8;transform:scale(1.6)}}
+@keyframes pp{from{transform:scale(0)}60%{transform:scale(3)}}
+.cv .cs{width:780px;height:640px;top:40px}
+#tv{position:absolute;bottom:3px;width:34px;height:34px;margin-left:-17px;padding:3px;background:#fff;border:2.5px solid currentColor;border-radius:50%;z-index:5;pointer-events:none;transition:left .7s cubic-bezier(.5,0,.2,1),color .4s}
+#tv svg{width:100%;height:100%;display:block}
+.mn{display:flex;gap:28px;flex:1;min-height:0;margin:0 0 12px}
+.mn svg{flex:none;width:760px;height:320px}
+.mn line{stroke:#c9cfdb;stroke-width:2;transition:stroke .4s,stroke-width .4s}.mn line.a{stroke:var(--c);stroke-width:4}
+.mnn{transform-box:fill-box;transform-origin:center}
+.mnn rect{fill:#fff;stroke:#9aa3b5;stroke-width:2;transition:fill .4s}.mnn text{fill:#434c60;transition:fill .4s}
+.mnn.a rect{fill:var(--c);stroke:var(--c)}.mnn.a text{fill:#fff}
+.mnn.nw{animation:pu .7s}@keyframes pu{0%{transform:scale(.8)}60%{transform:scale(1.14)}}
+.tj{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.tj button{font:700 21px/1.2 "Segoe UI",Arial,sans-serif;text-align:left;padding:6px 10px;border:2px solid var(--rule);border-left:7px solid var(--c);background:#fff;color:var(--ink);cursor:pointer}
+.tj button.sel{background:var(--c);color:#fff}
+.dots{margin-top:6px}.dots span{display:inline-block;width:15px;height:15px;border-radius:50%;background:var(--rule);margin-right:8px}.dots span.on2{background:var(--c)}
+.cap{font:700 27px/1.2 "Palatino Linotype",Palatino,Georgia,serif;border-left:6px solid var(--c);padding-left:14px;min-height:96px}.cap b{color:var(--c);margin-right:6px}
+</style>
+</head>
+<body>
+<div id="st"></div>
+<script>
+const A=["Acto I: Prolegómenos y epistemología","Acto II: Arqueología del dolor moral","Acto III: El eje de la ansiedad","Acto IV: El eje de la depresión","Acto V: La frontera difusa","Acto VI: Ecología, institución y cultura","Acto VII: Terapéutica y frónesis","Referencias"];
+const AS=["","Bilis negra y Problema XXX","Ansiedad: síntoma y alostasis","La tristeza como señal evolutiva","La falacia de las categorías puras","El clínico como receptor biosemiótico","El fármaco: válvula y ventana plástica","Referencias"],K=["#1f2f4d","#7a4b12","#a4161a","#2b3a8f","#5b2a86","#0b6b63","#2f5d1e","#3b4252"],K2=["#4a6fa5","#c58b2a","#e0523c","#5b7bd6","#a266d3","#2fa89c","#6aa84f","#7b8499"];
+const S=[
+["",[],"¿Es el sufrimiento psíquico una avería de una máquina o la señal de que un ser consciente tocó los límites de su mundo?"],
+["Síntoma, síndrome y trastorno",[],"¿Por qué la medicina moderna convierte con tanta facilidad síntomas transitorios en trastornos crónicos?","",{f:[["Síntoma","Dato elemental e inespecífico"],["Síndrome","Constelación coherente en el tiempo"],["Trastorno","Ruptura funcional y autonomía"]]}],
+["Cartografía del afecto: Capponi",[],"En la depresión profunda, ¿se rompe una emoción reactiva o el humor basal que sostiene el tiempo mismo?","Capponi (1987). De la base a la cúspide",{f:[["Humor basal","Temple de fondo"],["Sentimientos vitales","Cenestesia"],["Sentimientos espirituales","Sentido y valor"],["Emociones agudas","Descarga fásica"]]}],
+["Canguilhem: la salud como norma",["La patología no es una desviación estadística de la media.","Salud: margen de tolerancia y capacidad de instituir nuevas normas.","Enfermedad: margen reducido, una sola norma estrecha y rígida."],"Si un paciente deprimido funciona gracias a una rutina milimétrica e inmutable, ¿está sano o profundamente enfermo?","Canguilhem (1966)"],
+["RDoC: sistemas de valencia negativa",["Dimensiones y circuitos en lugar de categorías estáticas del DSM/CIE.","Niveles: genes, moléculas, circuitos, fisiología y autoinforme."],"¿Captura RDoC el sufrimiento singular de una biografía o es una cartografía de circuitos sin sujeto?","Insel et al. (2010)",{n:1,f:[["Amenaza aguda","Miedo, pánico"],["Amenaza potencial","Ansiedad, aprensión"],["Amenaza sostenida","Estrés, desgaste"],["Pérdida","Duelo, apatía"],["No-recompensa","Irritabilidad"]]}],
+["Contrapunto: HiTOP y el factor p",["Frente a las categorías del DSM, HiTOP propone dimensiones jerárquicas: del síntoma al espectro y de este a un factor general de psicopatología (p).","Ansiedad y depresión comparten el espectro internalizante: la comorbilidad es la regla estructural, no un accidente."],"¿Es una categoría diagnóstica un hallazgo de la naturaleza o una convención útil que terminamos reificando?","Kotov et al. (2017); Caspi et al. (2014); Hyman (2010); Kendler (2012)",{f:[["Factor p","Vulnerabilidad general"],["Espectros","Internalizante, externalizante, pensamiento"],["Subfactores","Distrés y miedo"],["Síntomas","Rasgos y signos"]]}],
+["Bilis negra y Problema XXX",["Melaina chole: exceso de bilis negra, fría y seca, ligada al otoño.","Problema XXX: ¿por qué los hombres extraordinarios son melancólicos?","No era una vergüenza: era condición de la lucidez trágica."],"¿Qué pierde una civilización cuando medicaliza la melancolía y la sustituye por un mandato de optimismo ciego?","Klibansky, Panofsky y Saxl (1964)"],
+["La acedia y el demonio del mediodía",["Siglos IV y V: Evagrio y Casiano describen al daemon meridianus.","Tedio atroz, aversión al lugar, incapacidad de orar, deseo de huir.","El sol se detiene y cada minuto se estanca: patología del tiempo.","Ancestro espiritual de la anhedonia y la fatiga moral."],"¿Es el burnout de la sociedad hiperconectada una acedia secularizada?","Evagrio Póntico, Praktikos, cap. 12"],
+["Burton y la Anatomía de la melancolía",["1621: primera gran obra interdisciplinar sobre el afecto humano.","Causas divinas, corporales, políticas, amorosas y de estudio.","Escribir como tecnología de salvamento subjetivo.","Cuerpo y mente forman un continuum."],"¿No era la mirada de Burton más integradora y ecológica que la de nuestros manuales?","Burton (1621)"],
+["Neurastenia y neurosis de angustia",["Beard: agotamiento nervioso por el vapor, el telégrafo y la vida urbana.","Freud (1895) separa la neurastenia de la neurosis de angustia.","Angustia: libido sin descarga ni simbolización, vuelta síntoma somático."],"Hoy decimos «estrés crónico»: ¿neurobiología rigurosa o neurastenia de Beard con ropaje técnico?"],
+["Nichos antropológicos y saber hacer",["Ritos de paso, duelos públicos, danzas de posesión, ceremonias chamánicas.","El sufrimiento perturbaba el lazo comunal; no era falla individual.","La comunidad alojaba la angustia y le devolvía relato y destino."],"¿Es el aislamiento individualista el que estanca afectos normales hasta volverlos trastornos refractarios?"],
+["La gran cesura: el DSM-III (1980)",["Spitzer: un manual «ateórico», descriptivo, de listas operacionales."],"¿Mejoró la salud mental al convertir el dolor con sentido en una lista descontextualizada de criterios?","Horwitz y Wakefield (2007)",{c:[["Ganancia","Fiabilidad inter-evaluador y estandarización para ensayos clínicos."],["Pérdida","Se amputa la biografía: la tristeza es una suma de ítems durante 14 días."]]}],
+["Duelo y melancolía: del clásico al contemporáneo",[],"¿Cambia nuestra escucha si la depresión es pérdida del objeto o pérdida de la capacidad de mentalizar?","Freud (1917); Bowlby (1980); Blatt (2004); Luyten y Fonagy (2018)",{tb:[["","Psicoanálisis clásico","Psicoanálisis contemporáneo"],["Núcleo","Pérdida del objeto e identificación narcisista con él","Apego inseguro y mentalización fallida bajo estrés"],["Depresión","Una sola melancolía: la sombra del objeto cae sobre el yo","Dos polos: anaclítico (abandono) e introyectivo (autocrítica)"],["Método","Interpretar la pérdida inconsciente","Alianza, regulación afectiva y mentalizar el self"]]}],
+["Ansiedad: síntoma y alostasis",["Alerta predictiva: estabilidad a través del cambio anticipado.","Afecto visceral: vasoconstricción, suspiros, nudo epigástrico."],"¿Puede existir una mente capaz de proyectar futuro sin pagar el peaje de la ansiedad?","",{f:[["Perturbación"],["Ínsula y amígdala"],["Eje simpático-adrenal"],["Alarma cenestésica"]]}],
+["Miedo vs. ansiedad según RDoC",[],"¿Tratamos el TAG como un miedo agudo continuo o como una avería en el cálculo de la incertidumbre?","Davis et al. (2010)",{c:[["Miedo: amenaza aguda","Inminente y localizado. Amígdala y sustancia gris periacueductal. Lucha, huida o freezing."],["Ansiedad: amenaza potencial","Difusa e incierta. Lecho de la estría terminal (BNST). Hipervigilancia sostenida."]]}],
+["Angustia vs. ansiedad",["Kierkegaard: la angustia es el vértigo de la libertad."],"¿Por qué el angustiado pide un fármaco que abra su cuerpo y el ansioso uno que calme su cabeza?","",{c:[["Ansiedad","Del griego anxietas. Aceleración, desasosiego motor, escaneo cognitivo, fuga hacia adelante."],["Angustia","Del latín angor, estrechez. Constricción precordial y laríngea; atrapado sin aire."]]}],
+["Pánico: el bucle interoceptivo",["Catástrofe de inferencia: una variación fisiológica ordinaria se lee como colapso o locura.","El síntoma real confirma la hipótesis y cierra el círculo."],"¿Qué es más letal: la aceleración del miocardio o el significado que la mente da a ese latido?","",{f:[["Estímulo interno inocuo","Extrasístole, suspiro"],["Interpretación catastrófica","«Voy a morir»"],["Descarga noradrenérgica","Locus coeruleus"],["Síntoma físico aumentado","Vuelve al inicio"]]}],
+["Trastorno ansioso: el futuro secuestrado",["La alerta pierde conexión con el entorno y adquiere autonomía.","En el TAG, preocuparse es el método para no sentir el cuerpo.","El futuro se vacía de indeterminación y repite escenarios de desastre."],"Si la preocupación amortigua la emoción corporal, ¿la rumiación es síntoma o defensa fallida?"],
+["Matriz clínica de la ansiedad",[],"¿Cuántos diagnósticos de dolor crónico, fibromialgia o colon irritable son angustia sin palabras hecha cuerpo?","",{tb:[["","Adaptativa","Patológica"],["Reactividad","Cesa al terminar el reto","Persiste autónoma"],["Somática","Tensión fásica reversible","Disautonomía y dolor miofascial"],["Psicomotora","Inquietud que busca resolver","Agitación estéril o freezing"],["Temporal","Presente proyectado a soluciones","Tiempo detenido en la catástrofe"]]}],
+["De Freud al enfoque transdiagnóstico",[],"Si un mismo mecanismo, la evitación de la emoción, sostiene varios diagnósticos, ¿por qué formamos clínicos diagnóstico por diagnóstico?","Freud (1926); Clark (1986); Paulus y Stein (2006); Barlow et al. (2017)",{tb:[["Lente","Qué sostiene la ansiedad","Qué hace la clínica"],["Freud (1926)","Señal de peligro del yo ante un trauma anticipado","Interpretar el conflicto que la dispara"],["Clark (1986)","Interpretación catastrófica de sensaciones corporales","Reatribuir y exponer al síntoma"],["Paulus y Stein (2006)","Ínsula: error de predicción interoceptivo exagerado","Exponer al cuerpo para recalibrar"],["Barlow et al. (2017)","Evitación emocional común a varios trastornos","Un protocolo unificado para varios diagnósticos"]]}],
+["La tristeza como señal evolutiva",["Conserva recursos y avisa al grupo ante la derrota o la exclusión.","Comparte raíces neuroinmunes con la conducta de enfermedad: lentitud, retiro, anorexia.","Desconexión metabólica forzada para reorganizarse."],"Si la depresión comparte maquinaria con la infección, ¿no es ceguera tratarla como mero «pensamiento positivo»?","Nesse (2000)"],
+["Pérdida y déficit motivacional",["Pérdida: privación irreversible de un objeto, vínculo o estatus valorado.","Valencia positiva afectada: recompensa y motivación de acercamiento."],"¿Qué destruye más: haber perdido algo valioso o no poder desear nada nuevo?","",{f:[["Área tegmental ventral","Dopamina"],["Núcleo accumbens","Hipoactivación del «wanting»"],["CPF ventromedial y área 25","Freno inhibitorio"]]}],
+["Valencia positiva: querer, gustar y aprender",["La salud afectiva no es solo ausencia de amenaza: RDoC describe un sistema propio de valencia positiva, orientado hacia algo.","La anhedonia afecta más la motivación, el esfuerzo y el aprendizaje de recompensas que el placer inmediato."],"¿Estamos tratando la tristeza o devolviéndole al paciente algo que valga la pena desear?","Treadway y Zald (2011); Berridge y Robinson (2016)",{f:[["Anticipación","«Wanting»: dopamina y acercamiento"],["Respuesta inicial","Primer placer ante la recompensa"],["Mantenimiento","«Liking»: disfrute sostenido"],["Aprendizaje","Se actualiza qué vale la pena"]]}],
+["El síndrome depresivo y sus biorritmos",["Despertar precoz: insomnio terminal e inversión sueño-vigilia.","Variación diurna: peor por la mañana, mejor al anochecer.","Anorexia, lentificación intestinal y caída de la libido.","El afecto cabalga sobre el reloj circadiano y el eje neuroendocrino."],"¿Por qué la mejoría al anochecer es una pista semiológica de sustrato circadiano?"],
+["Fuchs y la corporificación pétrea",["Salud: el cuerpo vivido (Leib) es un medio transparente para actuar.","Melancolía: el cuerpo se vuelve opaco, pesado y pétreo (Körper).","Raíz ontológica de la «pesadez vital» de Capponi."],"Cuando dice «no me puedo mover de la cama», ¿le falta fuerza o su cuerpo perdió resonancia con el mundo?","Fuchs (2005)"],
+["Minkowski y la muerte de la protensión",["La esencia de la melancolía es la detención del devenir.","Husserl: retención, presentación y protensión.","La protensión muere: sin futuro, el presente es viscoso y repetitivo."],"Si el futuro está clausurado, ¿es el suicidio melancólico un intento trágico de interrumpir un presente que se vive eterno?","Minkowski (1933)"],
+["Gefühllosigkeit: la anestesia afectiva",["Jaspers y Schneider: el sentimiento de la falta de sentimiento.","No es indiferencia: es el sufrimiento de saberse incapaz de conmoverse.","Fractura los sentimientos de valor y alimenta delirios de ruina."],"¿Por qué duele más la incapacidad de sentir tristeza que la tristeza misma?","Jaspers (1913)"],
+["Typus melancholicus y post festum",["Tellenbach: hipertrofia del orden, escrúpulo y devoción al deber.","Inclusión: atrapamiento voluntario en un perímetro estrecho.","Remanencia: quedar siempre por detrás de las propias exigencias.","Kimura Bin: llegar siempre tarde a la fiesta de la vida."],"¿El colapso del trabajador modelo es un síntoma aislado o la bancarrota de quien solo supo vivir para cumplir la norma ajena?","Tellenbach (1961)"],
+["Terapia de esquemas: la herida que se repite",["Young: patrones emocionales nacidos de necesidades infantiles no satisfechas y reactivados en la vida adulta."],"Si el esquema nació para sobrevivir a un hogar, ¿es síntoma, defensa o memoria encarnada de lo que faltó?","Young et al. (2003); Bamelis et al. (2014). Teclas 1 a 5",{tab:[["Desconexión y rechazo","Abandono, desconfianza, privación emocional, defectuosidad y aislamiento: la infancia no ofreció seguridad ni aceptación."],["Autonomía deteriorada","Dependencia, vulnerabilidad al daño, fusión con otros y fracaso: la persona no se siente capaz de funcionar sola."],["Límites deficientes","Grandiosidad y autocontrol insuficiente: dificultad para respetar reglas y reciprocidad."],["Tendencia hacia el otro","Subyugación, autosacrificio y búsqueda de aprobación: se vive para los demás."],["Hipervigilancia e inhibición","Negatividad, inhibición emocional, estándares inflexibles y castigo. Es el puente con el typus melancholicus de Tellenbach."]]}],
+["Fenomenología contemporánea: sentimientos existenciales",["Ratcliffe: la depresión altera los sentimientos existenciales, el trasfondo que hace sentir el mundo como un lugar de posibilidades.","Fuchs (2001): la melancolía es una desincronización del tiempo interpersonal; se pierde el ritmo compartido con los demás."],"¿Puede una terapia devolver posibilidades al mundo del paciente sin devolverle antes un cuerpo con el cual habitarlo?","Minkowski (1933); Fuchs (2001); Ratcliffe (2015)",{f:[["Minkowski (1933)","El tiempo vivido se detiene"],["Fuchs (2001)","Desincronización interpersonal"],["Ratcliffe (2015)","Un mundo sin posibilidades"]]}],
+["La falacia de las categorías puras",["Más del 60 % de las depresiones mayores traen ansiedad invalidante.","«Comorbilidad» supone dos enfermedades que cohabitan por azar.","Hay una sola red que oscila en un continuo de afectividad negativa."],"Al recetar dos fármacos para la «ansiedad comórbida», ¿tratamos dos enfermedades o multiplicamos la iatrogenia sobre una sola fractura?"],
+["Modelo tripartito de Clark y Watson",[],"¿Por qué la anhedonia predice la mala respuesta al tratamiento mejor que el llanto o la tristeza?","Clark y Watson (1991)",{tb:[["","Ansiedad","Depresión","Mixto"],["Afecto negativo general","Alto","Alto","Alto"],["Hiperactivación fisiológica","Alta","Normal o variable","Alta"],["Afecto positivo","Normal","Bajo (anhedonia)","Bajo"]]}],
+["Cascada alostática: alarma y apagón",["La ansiedad suele encenderse mucho antes que la depresión.","La melancolía es el cortocircuito de un organismo que no apagó su alarma."],"¿Tratar la depresión sin desactivar la ansiedad de base es reconstruir la casa con el incendio aún encendido?","McEwen (2003)",{f:[["Estrés crónico"],["Alarma ansiosa","Cortisol, taquicardia"],["Carga alostática"],["Colapso depresivo","Retirada metabólica"]]}],
+["Serotonina y neuroplasticidad",["Se disputa el mito del «déficit de serotonina», no la participación del sistema (Moncrieff vs. Jauhar).","Los antidepresivos modulan neuroplasticidad, neurogénesis del giro dentado y BDNF-TrkB."],"Si el fármaco cambia la sinapsis en horas y la plasticidad en semanas, ¿por qué vender la fábula del desbalance instantáneo?","Moncrieff (2023). Jauhar (2023)"],
+["Anclajes biológicos del humor",["El humor no es solo significado: tiene gatillos hormonales, circadianos e inmunes que cada marco debe poder explicar."],"Si dos mujeres tienen las mismas hormonas y solo una enferma, ¿dónde está la causa: en la molécula, en el cerebro que la lee o en la vida que la rodea?","Schmidt et al. (1998); Grande et al. (2016); Frank et al. (2005). Teclas 1 a 4",{tab:[["Síndrome premenstrual y TDPM","Las hormonas gonadales no están alteradas: difiere la sensibilidad del cerebro a sus cambios (Schmidt et al., 1998). Un gatillo biológico sobre una vulnerabilidad individual."],["Trastorno bipolar","Alteraciones de energía, sueño y recompensa con fuerte carga genética: el humor oscila entre polos y no responde solo a la biografía (Grande et al., 2016)."],["Ritmo y sueño","Dormir poco puede precipitar manía en personas vulnerables y la regularidad de rutinas protege: la terapia de ritmos sociales trabaja sobre eso (Frank et al., 2005)."],["Estrés e inflamación","El estrés sostenido activa el eje HHA y vías inmunes; la conducta de enfermedad y la depresión comparten parte de esa maquinaria (McEwen, 2003; Nesse, 2000)."]]}],
+["Inferencia activa e interocepción",["El cerebro es un órgano generativo que proyecta predicciones descendentes.","Humor basal: correlato consciente de la viabilidad alostática prevista.","Ansiedad: se sobrepondera la precisión del error de amenaza.","Depresión: hiper-prior de encierro; toda acción costaría demasiado."],"¿Es la depresión una falla de los órganos o un modelo predictivo que decidió que el cuerpo no tiene futuro aquí?","Seth y Friston (2016)"],
+["La psicopatología como red de síntomas",["Borsboom: un trastorno no es una causa oculta, sino síntomas que se refuerzan entre sí.","Los síntomas puente unen comunidades de síntomas y explican la comorbilidad sin postular dos enfermedades.","Fried y Nesse: bajo un mismo diagnóstico de depresión hay más de mil perfiles sintomáticos."],"Si el insomnio sostiene la fatiga y esta la anhedonia, ¿dónde intervenir: en la etiqueta diagnóstica o en el síntoma que conecta?","Borsboom (2017); Fried y Nesse (2015)",{net:1}],
+["Emoción construida e interocepción",["Barrett: las emociones no son circuitos innatos, sino categorías que el cerebro construye para dar sentido a señales corporales en su contexto.","La depresión como falla de la regulación alostática predictiva: el cerebro sobrestima el costo de actuar."],"Si la emoción se construye, ¿qué responsabilidad clínica tiene el lenguaje con que le enseñamos al paciente a nombrar su cuerpo?","Barrett (2017); Barrett, Quigley y Hamilton (2016)",{f:[["Interocepción","Señales viscerales"],["Predicción","El cerebro anticipa al cuerpo"],["Categorización","Nace la emoción"],["Acción","Regula y cierra el bucle"]]}],
+["Un cuadro, cuatro niveles de lectura",[],"Si cada nivel cuenta una parte verdadera, ¿quién decide qué es causa y qué es efecto en este paciente?","TDPM: trastorno disfórico premenstrual",{tb:[["","Ansiedad","Depresión","TDPM","Bipolaridad"],["Molecular y hormonal","Noradrenalina, cortisol","Inflamación, plasticidad","Sensibilidad a esteroides","Herencia, plasticidad"],["Circuito","Amígdala, ínsula, BNST","Estriado, cíngulo subgenual","Circuitos límbico-prefrontales","Recompensa y control prefrontal"],["Tiempo y ritmo","Hiperalerta sostenida","Insomnio terminal","Fase lútea","Sueño y reloj alterados"],["Vínculo y cultura","Nervios, susto","Aislamiento","Significados del ciclo","Estigma, rutinas"]]}],
+["Redes multiestrato en el tiempo",[],"Si dos pacientes con el mismo diagnóstico siguen trayectorias distintas, ¿qué sentido tiene darles el mismo tratamiento?","Epskamp et al. (2018); Cramer et al. (2016). Teclas 1 a 3; clic: pausa",{mn:1}],
+["El clínico como receptor biosemiótico",["Sintonía empática: neuronas espejo, ínsula anterior, compromiso social.","La cenestesia del examinador es dato semiológico de segundo orden.","Dos cuerpos en un box: un sistema acoplado y una antena calibrada."],"Si el médico se blinda para «no contaminarse», ¿no destruye su membrana sensorial más precisa?"],
+["Idiomas del malestar y etnopsiquiatría",["Kleinman: disease (entidad médica) vs. illness (vivencia con sentido cultural).","Nervios, susto, coraje, opresión de corazón: categorías legítimas.","Anudan conflicto moral, precariedad económica y carne viva."],"Al traducir el «coraje» de una mujer violentada a «depresión mayor», ¿la curamos o silenciamos su protesta?","Kleinman (1988)"],
+["La familia y el paciente identificado",["Bateson, Jackson, Minuchin: el afecto circula por los canales del parentesco.","El paciente identificado es el fusible homeostático de una familia en crisis.","El de menor blindaje se inmola para salvar al clan de la desintegración."],"Si medicamos al paciente identificado sin tocar el vínculo, ¿a quién condenamos a enfermar después?"],
+["Sujetos físicos vs. sujetos morales",["Un organismo vulnerable frente a una persona jurídica: banco, algoritmo, aseguradora.","El sujeto moral es ciego a la resonancia afectiva: decretos, plazos, formularios.","El documento hostil golpea el cuerpo: crisis hipertensivas y colapsos alostáticos."],"¿Cuántas «depresiones endógenas refractarias» son el efecto de una deuda usuraria o de un despido algorítmico?"],
+["Tecno-mediación y desencarnación",["La pantalla comprime el quale: sin tacto, microprosodia ni mirada viva.","Sin el freno de la mirada encarnada, el afecto se desregula y se polariza.","La economía de la atención coloniza el humor basal con indignación efímera."],"¿Está el cerebro mamífero diseñado para tolerar emergencias globales ininterrumpidas sin quebrar su temple?"],
+["Girard: el diagnóstico como rito",["En la crisis mimética, la comunidad busca un chivo expiatorio (pharmakós)."],"En un box de diez minutos, ¿el médico sana el cuerpo o ejecuta un rito sacrificial biopolítico?","Girard (1982)",{f:[["Se localiza el malestar en un cuerpo"],["Se le administra fármaco o internamiento"],["El grupo queda absuelto y nada cambia"]]}],
+["Mentalización y psicoanálisis relacional",[],"Si el clínico pierde su propia capacidad de mentalizar ante el paciente, ¿quién sostiene el pensamiento de los dos?","Fonagy et al. (2002); Bateman y Fonagy (2016); Luyten y Fonagy (2018)",{tb:[["Concepto","Fuente","Idea clínica"],["Mentalizar","Fonagy et al. (2002)","Leer la conducta propia y ajena como estados mentales; se pierde bajo estrés y apego inseguro"],["Tratamiento","Bateman y Fonagy (2016)","Terapia basada en mentalización: restaura esa capacidad dentro del vínculo terapéutico"],["Depresión","Luyten y Fonagy (2018)","Estrés, déficit de recompensa y colapso mentalizador forman una cascada del desarrollo, mapeada en RDoC"]]}],
+["El fármaco: válvula y ventana plástica",["No repara una pieza rota ni inyecta sentido: reduce la presión destructiva del síntoma.","Licúa el atractor rígido y abre una ventana de plasticidad.","No sustituye vínculos, psicoterapia ni cambios en las condiciones de vida."],"Si el fármaco abre la puerta de la celda pero no obliga a caminar, ¿de quién es la responsabilidad del viaje?","Cipriani et al. (2018)"],
+["Palancas naturales del ánimo",[],"Si el síntoma le quitó al cuerpo y al vínculo su ritmo, ¿no son estas palancas la forma de devolvérselos?","Complementan, no sustituyen, el tratamiento. Noetel (2024); Richards (2016); Frank (2005)",{tb:[["Palanca","Mecanismo","Respaldo"],["Actividad física","Plasticidad, estrés y recompensa","Efecto moderado en depresión (Noetel et al., 2024)"],["Activación conductual","Reabre el acceso a la recompensa","No inferior a la TCC y más barata (Richards et al., 2016)"],["Sueño, luz y ritmo","Sincronizan el reloj circadiano","Base de la terapia de ritmos sociales (Frank et al., 2005)"],["Vínculo y pertenencia","Regulación mutua entre cuerpos","Nichos comunitarios del Acto II"]]}],
+["Frónesis y savoir-y-faire con el afecto",["La salud no es anestesia, sino sabiduría práctica del vivir.","Aristóteles: sentir la emoción justa, en el momento y la medida precisos.","Lacan: saber qué hacer con el síntoma; el sinthome como artesanía singular."],"¿La meta es no volver a quebrarse nunca o ser artesano lúcido de las propias fracturas?"],
+["La ontogenia del afecto",["Carstensen: al acortarse el horizonte, se prioriza la intimidad y el sentido presente.","Vaillant: de defensas inmaduras (pasaje al acto, escisión) a maduras (humor, sublimación, altruismo)."],"¿Por qué un anciano con el cuerpo deteriorado alcanza una serenidad mayor que un joven en la cima de su salud?","Carstensen (2006)"],
+["El experimento contrafáctico",["Sin marcadores somáticos (Elliot, Damasio), la razón pura se paraliza.","El autómata eutímico: sin apego profundo, arte trágico ni compasión.","La vulnerabilidad afectiva es el costo de una conciencia que ama y recuerda."],"Si extirpar la melancolía nos vuelve autómatas indiferentes, ¿quién aceptaría pagar ese rescate?","Damasio (1994)"],
+["Qué dice la evidencia: psicoterapias y fármacos",[],"Si todas las escuelas funcionan de forma parecida, ¿qué curamos realmente: la teoría, la alianza o un mecanismo común?","Cuijpers et al. (2021); Leichsenring y Rabung (2008); Cipriani et al. (2018)",{tb:[["Enfoque","Marco teórico","Respaldo"],["Cognitivo-conductual","Cogniciones y conducta sostienen el afecto","Amplio en depresión y ansiedad; eficacia comparable entre modalidades principales"],["Psicodinámica","Conflicto, apego y afecto","Meta-análisis con efectos en cuadros complejos; debate metodológico abierto"],["Esquemas y mentalización","Esquemas tempranos y vínculo","Ensayos en trastornos de personalidad"],["Antidepresivos","Modulan plasticidad y circuitos","Superiores a placebo con efecto modesto"]]}],
+["Terapia basada en procesos",["Hofmann y Hayes: preguntar qué proceso, en esta persona y en este contexto, conviene mover; no qué protocolo toca a qué etiqueta.","Una red de un solo momento es una fotografía; la misma red medida en el tiempo es una película con dinámica propia."],"Si dos pacientes con el mismo diagnóstico siguen trayectorias distintas, ¿qué sentido tiene que reciban el mismo tratamiento?","Hofmann y Hayes (2019); Cramer et al. (2016); van de Leemput et al. (2014)",{f:[["Evaluar el caso","Red idiográfica: qué refuerza qué"],["Elegir el proceso","Flexibilidad, activación, regulación, vínculo"],["Intervenir","Una palanca a la vez, en su contexto"],["Re-medir","Dinámica y alertas tempranas"]]}],
+["Clausura: el médico como artesano",["Curar no es anestesiar el síntoma para silenciar la vida.","Ensanchar el margen de normas, restaurar el futuro y devolverle al afecto su cauce."],"Ante un ser humano roto por la angustia o el vacío, ¿apagaremos su dolor como una alarma molesta o seremos el puente para que su vida encuentre cauce?"]
+];
+const R=[
+"Bamelis, L. L. M., Evers, S. M. A. A., Spinhoven, P., & Arntz, A. (2014). Results of a multicenter randomized controlled trial of the clinical effectiveness of schema therapy for personality disorders. <i>American Journal of Psychiatry, 171</i>(3), 305–322.",
+"Barlow, D. H., et al. (2017). The unified protocol for transdiagnostic treatment of emotional disorders compared with diagnosis-specific protocols for anxiety disorders: A randomized clinical trial. <i>JAMA Psychiatry, 74</i>(9), 875–884.",
+"Barrett, L. F. (2017). The theory of constructed emotion: An active inference account of interoception and categorization. <i>Social Cognitive and Affective Neuroscience, 12</i>(1), 1–23.",
+"Barrett, L. F., Quigley, K. S., & Hamilton, P. (2016). An active inference theory of allostasis and interoception in depression. <i>Philosophical Transactions of the Royal Society B, 371</i>(1708), 20160011.",
+"Bateman, A., & Fonagy, P. (2016). <i>Mentalization-based treatment for personality disorders: A practical guide.</i> Oxford University Press.",
+"Blatt, S. J. (2004). <i>Experiences of depression: Theoretical, clinical, and research perspectives.</i> American Psychological Association.",
+"Borsboom, D. (2017). A network theory of mental disorders. <i>World Psychiatry, 16</i>(1), 5–13.",
+"Bowlby, J. (1980). <i>Attachment and loss: Vol. 3. Loss: Sadness and depression.</i> Basic Books.",
+"Burton, R. (1621). <i>The anatomy of melancholy.</i> John Lichfield & James Short.",
+"Canguilhem, G. (1966). <i>Le normal et le pathologique.</i> Presses Universitaires de France.",
+"Capponi, R. (1987). <i>Psicopatología y semiología psiquiátrica.</i> Editorial Universitaria.",
+"Carstensen, L. L. (2006). The influence of a sense of time on human development. <i>Science, 312</i>(5782), 1913–1915.",
+"Caspi, A., et al. (2014). The p factor: One general psychopathology factor in the structure of psychiatric disorders? <i>Clinical Psychological Science, 2</i>(2), 119–137.",
+"Cipriani, A., et al. (2018). Comparative efficacy and acceptability of 21 antidepressant drugs for the acute treatment of adults with major depressive disorder: A systematic review and network meta-analysis. <i>The Lancet, 391</i>(10128), 1357–1366.",
+"Clark, D. M. (1986). A cognitive approach to panic. <i>Behaviour Research and Therapy, 24</i>(4), 461–470.",
+"Clark, L. A., & Watson, D. (1991). Tripartite model of anxiety and depression: Psychometric evidence and taxonomic implications. <i>Journal of Abnormal Psychology, 100</i>(3), 316–336.",
+"Cuijpers, P., et al. (2021). Psychotherapies for depression: A network meta-analysis covering efficacy, acceptability and long-term outcomes of all main treatment types. <i>World Psychiatry, 20</i>(2), 283–293.",
+"Damasio, A. R. (1994). <i>Descartes' error: Emotion, reason, and the human brain.</i> Putnam.",
+"Davis, M., et al. (2010). Phasic vs sustained fear in humans and animals: Role of the amygdala and extended amygdala in fear vs anxiety. <i>Neuropsychopharmacology, 35</i>(1), 105–135.",
+"Evagrio Póntico. (s. IV). <i>Tratado práctico sobre la vida monástica (Praktikos).</i>",
+"Fonagy, P., Gergely, G., Jurist, E. L., & Target, M. (2002). <i>Affect regulation, mentalization, and the development of the self.</i> Other Press.",
+"Freud, S. (1917). Duelo y melancolía. En <i>Obras completas</i> (Vol. 14). Amorrortu.",
+"Freud, S. (1926). Inhibición, síntoma y angustia. En <i>Obras completas</i> (Vol. 20). Amorrortu.",
+"Fried, E. I., & Nesse, R. M. (2015). Depression is not a consistent syndrome: An investigation of unique symptom patterns in the STAR*D study. <i>Journal of Affective Disorders, 172,</i> 96–102.",
+"Fuchs, T. (2001). Melancholia as a desynchronization: Towards a psychopathology of interpersonal time. <i>Psychopathology, 34</i>(4), 179–186.",
+"Fuchs, T. (2005). Corporealized and disembodied minds: A phenomenological view of depression and schizophrenia. <i>Philosophy, Psychiatry, & Psychology, 12</i>(2), 95–107.",
+"Girard, R. (1982). <i>Le bouc émissaire.</i> Grasset.",
+"Horwitz, A. V., & Wakefield, J. C. (2007). <i>The loss of sadness: How psychiatry transformed normal sorrow into depressive disorder.</i> Oxford University Press.",
+"Hyman, S. E. (2010). The diagnosis of mental disorders: The problem of reification. <i>Annual Review of Clinical Psychology, 6,</i> 155–179.",
+"Insel, T., et al. (2010). Research Domain Criteria (RDoC): Toward a new classification framework for research on mental disorders. <i>American Journal of Psychiatry, 167</i>(7), 748–751.",
+"Jaspers, K. (1913). <i>Allgemeine Psychopathologie.</i> Springer.",
+"Jauhar, S., et al. (2023). A leaky umbrella has little value: Evidence clearly indicates the serotonin system is implicated in depression. <i>Molecular Psychiatry, 28</i>(8), 3149–3151.",
+"Kendler, K. S. (2012). The dappled nature of causes of psychiatric illness: Replacing the organic–functional/hardware–software dichotomy with empirically based pluralism. <i>Molecular Psychiatry, 17</i>(4), 377–388.",
+"Kleinman, A. (1988). <i>The illness narratives: Suffering, healing, and the human condition.</i> Basic Books.",
+"Klibansky, R., Panofsky, E., & Saxl, F. (1964). <i>Saturn and melancholy: Studies in the history of natural philosophy, religion, and art.</i> Nelson.",
+"Kotov, R., et al. (2017). The Hierarchical Taxonomy of Psychopathology (HiTOP): A dimensional alternative to traditional nosologies. <i>Journal of Abnormal Psychology, 126</i>(4), 454–477.",
+"Leichsenring, F., & Rabung, S. (2008). Effectiveness of long-term psychodynamic psychotherapy: A meta-analysis. <i>JAMA, 300</i>(13), 1551–1565.",
+"Luyten, P., & Fonagy, P. (2018). The stress–reward–mentalizing model of depression: An integrative developmental cascade approach to child and adolescent depressive disorder based on the Research Domain Criteria (RDoC) approach. <i>Clinical Psychology Review, 64,</i> 87–98.",
+"McEwen, B. S. (2003). Mood disorders and allostatic load. <i>Biological Psychiatry, 54</i>(3), 200–207.",
+"Minkowski, E. (1933). <i>Le temps vécu: Études phénoménologiques et psychopathologiques.</i> d'Artrey.",
+"Moncrieff, J., et al. (2023). The serotonin theory of depression: A systematic umbrella review of the evidence. <i>Molecular Psychiatry, 28</i>(8), 3243–3256.",
+"Nesse, R. M. (2000). Is depression an adaptation? <i>Archives of General Psychiatry, 57</i>(1), 14–20.",
+"Paulus, M. P., & Stein, M. B. (2006). An insular view of anxiety. <i>Biological Psychiatry, 60</i>(4), 383–387.",
+"Ratcliffe, M. (2015). <i>Experiences of depression: A study in phenomenology.</i> Oxford University Press.",
+"Seth, A. K., & Friston, K. J. (2016). Active interoceptive inference and the emotional brain. <i>Philosophical Transactions of the Royal Society B, 371</i>(1708), 20160007.",
+"Tellenbach, H. (1961). <i>Melancholie: Problemgeschichte, Endogenität, Typus, Pathogenese, Klinik.</i> Springer.",
+"Young, J. E., Klosko, J. S., & Weishaar, M. E. (2003). <i>Schema therapy: A practitioner's guide.</i> Guilford Press.",
+"@Cómo citar esta clase: Sánchez Ceniceros, L. M. (2026). <i>Ansiedad y depresión: Síntoma, síndrome y trastorno. Prolegómenos a una teoría multiescalar y fenomenológica del afecto humano</i> [Material de clase]."];
+const NR=[
+"Berridge, K. C., & Robinson, T. E. (2016). Liking, wanting, and the incentive-sensitization theory of addiction. <i>American Psychologist, 71</i>(8), 670–679.",
+"Cramer, A. O. J., et al. (2016). Major depression as a complex dynamic system. <i>PLoS ONE, 11</i>(12), e0167490.",
+"Epskamp, S., et al. (2018). Personalized network modeling in psychopathology: The importance of contemporaneous and temporal connections. <i>Clinical Psychological Science, 6</i>(3), 416–427.",
+"Frank, E., et al. (2005). Two-year outcomes for interpersonal and social rhythm therapy in individuals with bipolar I disorder. <i>Archives of General Psychiatry, 62</i>(9), 996–1004.",
+"Grande, I., Berk, M., Birmaher, B., & Vieta, E. (2016). Bipolar disorder. <i>The Lancet, 387</i>(10027), 1561–1572.",
+"Hofmann, S. G., & Hayes, S. C. (2019). The future of intervention science: Process-based therapy. <i>Clinical Psychological Science, 7</i>(1), 37–50.",
+"Noetel, M., et al. (2024). Effect of exercise for depression: Systematic review and network meta-analysis of randomised controlled trials. <i>BMJ, 384,</i> e075847.",
+"Richards, D. A., et al. (2016). Cost and outcome of behavioural activation versus cognitive behaviour therapy for depression (COBRA): A randomised, controlled, non-inferiority trial. <i>The Lancet, 388</i>(10047), 871–880.",
+"Schmidt, P. J., Nieman, L. K., Danaceau, M. A., Adams, L. F., & Rubinow, D. R. (1998). Differential behavioral effects of gonadal steroids in women with and in those without premenstrual syndrome. <i>New England Journal of Medicine, 338</i>(4), 209–216.",
+"Treadway, M. T., & Zald, D. H. (2011). Reconsidering anhedonia in depression: Lessons from translational neuroscience. <i>Neuroscience & Biobehavioral Reviews, 35</i>(3), 537–555.",
+"van de Leemput, I. A., et al. (2014). Critical slowing down as early warning for the onset and termination of depression. <i>Proceedings of the National Academy of Sciences, 111</i>(1), 87–92."];
+const ME=R.pop();R.push(...NR);R.sort((a,b)=>a.localeCompare(b,"es"));R.push(ME);
+for(let i=0;i<R.length;i+=9)S.push(["Referencias"+(i?" (continuación)":""),[],"","",{bib:R.slice(i,i+9)}]);
+const st=document.getElementById("st"),N=S.length;let cur=0;
+let ca=-1,f0=0;const AC=[],FS=[],PO=[];S.forEach((s,i)=>{const f=s[0]===AS[ca+1];if(f){ca++;f0=i}AC.push(ca);FS.push(f);PO.push(i-f0)});
+S.forEach((s,i)=>{
+ const a=AC[i],o=s[4]||{},d=document.createElement("div");
+ d.className="sl"+(i?"":" cv")+(o.bib?" bibs":"")+(FS[i]?" f":"");d.style.setProperty("--c",K[a]);d.style.setProperty("--c2",K2[a]);d.style.setProperty("--t",K[a]+"18");
+ const q=s[2]?`<div class="q"><b>${/^Clausura/.test(s[0])?"Pregunta final para el grupo":"Para reflexionar"}</b>${s[2]}</div>`:"";
+ if(!i){d.innerHTML=`<div class="act">${A[0]}</div><h1>Ansiedad y depresión</h1><h2>Síntoma, síndrome y trastorno</h2><p>Prolegómenos a una teoría multiescalar y fenomenológica del afecto humano</p>${q}`}
+ else{
+  let h=(FS[i]?`<div class="act">${A[a]}</div>`:"")+`<h1>${s[0]}</h1>`;
+  if(s[1].length){const u=`<ul>${s[1].map((x,j)=>`<li style="--d:${j}">${x}</li>`).join("")}</ul>`;h+=o.net?`<div class="row">${u}<svg id="net" viewBox="0 0 600 350"></svg></div>`:u}
+  if(o.f)h+=`<div class="fl">${o.f.map((x,j)=>`<div class="x" style="--d:${j}"><b>${x[0]}</b>${x[1]?`<span>${x[1]}</span>`:""}</div>${j<o.f.length-1&&!o.n?'<i class="ar">&rarr;</i>':""}`).join("")}</div>`;
+  if(o.c)h+=`<div class="fl cd">${o.c.map((x,j)=>`<div class="x" style="--d:${j}"><b>${x[0]}</b><span>${x[1]}</span></div>`).join("")}</div>`;
+  if(o.tb)h+=`<table><tr>${o.tb[0].map(x=>`<th>${x}</th>`).join("")}</tr>${o.tb.slice(1).map((r,j)=>`<tr style="--d:${j}">${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</table>`;
+  if(o.mn)h+=`<div class="mn"></div>`;
+  if(o.tab)h+=`<div class="tb"><div class="tl">${o.tab.map((x,j)=>`<button>${x[0]}</button>`).join("")}</div><div class="tp"></div></div>`;
+  if(o.bib)h+=`<div class="bib">${o.bib.map(x=>x[0]=="@"?`<p class="me">${x.slice(1)}</p>`:`<p>${x}</p>`).join("")}</div>`;
+  d.innerHTML=h+q+`<div class="ft"><span>${s[3]||""}</span><span>${i+1} / ${N}</span></div>`;
+ }
+ d.insertAdjacentHTML("beforeend",cs(a,PO[i],i==0));st.appendChild(d);if(o.tab)tabs(d,o.tab);if(o.net)net(d);if(o.mn)mn(d);
+});
+function tabs(d,T){const b=[...d.querySelectorAll(".tl button")],p=d.querySelector(".tp");
+ const go=j=>{if(!T[j])return;b.forEach((x,k)=>x.classList.toggle("sel",k==j));p.innerHTML=`<b>${T[j][0]}</b><br>${T[j][1]}`;p.style.animation="none";p.offsetWidth;p.style.animation=""};
+ b.forEach((x,j)=>x.onclick=e=>{e.stopPropagation();go(j)});d._go=go;go(0)}
+function net(d){const N=[["Tristeza",85,50,0],["Anhedonia",85,150,0],["Culpa",85,250,0],["Insomnio",300,50,2],["Fatiga",300,150,2],["Concentración",300,250,2],["Preocupación",515,50,1],["Tensión",515,150,1],["Inquietud",515,250,1]],
+ Ed=[[0,1],[1,2],[0,2],[0,3],[1,4],[2,5],[3,4],[4,5],[3,6],[4,7],[5,8],[6,7],[7,8],[5,6]],C=["#2b3a8f","#a4161a","#5b2a86"],s=d.querySelector("#net");let h="",sel=-1;
+ Ed.forEach(e=>h+=`<line class="ed" data-a="${e[0]}" data-b="${e[1]}" x1="${N[e[0]][1]}" y1="${N[e[0]][2]}" x2="${N[e[1]][1]}" y2="${N[e[1]][2]}" stroke="#8a93a6" stroke-width="3"/>`);
+ N.forEach((n,i)=>h+=`<g class="nd" data-i="${i}"><rect x="${n[1]-80}" y="${n[2]-23}" width="160" height="46" fill="${C[n[3]]}"/><text x="${n[1]}" y="${n[2]+7}" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">${n[0]}</text></g>`);
+ s.innerHTML=h+`<text x="300" y="340" text-anchor="middle" font-size="20" fill="#434c60">Clic en un síntoma para ver sus conexiones</text>`;
+ s.querySelectorAll(".nd").forEach(g=>g.onclick=e=>{e.stopPropagation();const i=+g.dataset.i;sel=sel==i?-1:i;
+  s.querySelectorAll(".ed").forEach(l=>{const on=sel<0||l.dataset.a==sel||l.dataset.b==sel;l.style.opacity=on?1:.1;l.setAttribute("stroke",sel>=0&&on?"#111a2e":"#8a93a6")});
+  s.querySelectorAll(".nd").forEach(m=>{const j=+m.dataset.i,on=sel<0||j==sel||Ed.some(e=>(e[0]==sel&&e[1]==j)||(e[1]==sel&&e[0]==j));m.style.opacity=on?1:.25})})}
+const IC=['<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>','<path d="M7 3h10v3l-4 6 4 6v3H7v-3l4-6-4-6z"/>','<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>','<path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/>','<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>','<circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M12 7.5L5 15.5M12 7.5l7 8M7.5 18h9"/>','<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>','<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM6 19h13"/>'];
+function cs(a,p,full){let s=a*7919+13;const r=()=>(s=s*16807%2147483647)/2147483647,P=[];
+ for(let i=0;i<18;i++)P.push([34+r()*362,22+r()*296]);
+ const n=full?18:Math.min(18,5+p*2);let h="";
+ for(let i=1;i<n;i++){const D=P.slice(0,i).map((q,j)=>[(q[0]-P[i][0])**2+(q[1]-P[i][1])**2,j]).sort((x,y)=>x[0]-y[0]);
+  h+=`<line x1="${P[i][0]|0}" y1="${P[i][1]|0}" x2="${P[D[0][1]][0]|0}" y2="${P[D[0][1]][1]|0}"/>`;
+  if(D[1]&&D[1][0]<14000)h+=`<line x1="${P[i][0]|0}" y1="${P[i][1]|0}" x2="${P[D[1][1]][0]|0}" y2="${P[D[1][1]][1]|0}"/>`}
+ P.slice(0,n).forEach((q,i)=>h+=`<circle cx="${q[0]|0}" cy="${q[1]|0}" r="${3+i%4*1.6}"${i==n-1&&!full?' class="nw"':i%5==0?` class="tw" style="animation-delay:${i%7*.5}s"`:""}/>`);
+ return `<svg class="cs" viewBox="0 0 430 340">${h}</svg>`}
+function mn(d){
+ const L=["Ambiente","Conducta","Afecto","Cuerpo","Biología"],
+ Nn=[["Estrés crónico",0],["Pérdida",0],["Rutina irregular",0],["Evitación",1],["Retiro social",1],["Actividad",1],["Preocupación",2],["Anhedonia",2],["Irritabilidad",2],["Insomnio",3],["Fatiga",3],["Tensión",3],["Eje HHA",4],["Inflamación",4],["Reloj y hormonas",4]],
+ Ed=[[0,3],[0,4],[1,4],[2,5],[2,3],[3,6],[3,8],[4,7],[5,7],[5,8],[6,11],[6,9],[7,10],[7,9],[8,11],[8,9],[9,14],[9,12],[10,13],[10,14],[11,12],[11,13]],
+ TJ=[["Cascada ansioso-depresiva",[[0],[3,6],[11,12],[9,13,10],[4,7]],["Estrés crónico sostenido","Evitación y preocupación: se enciende la alarma","Tensión corporal y eje HHA hiperactivado","Se rompe el sueño; fatiga e inflamación","Retiro social y anhedonia: el apagón"]],
+  ["Ritmo y bipolaridad",[[2],[5],[8,9],[14],[10,7]],["Rutinas irregulares","Actividad al alza","Menos sueño e irritabilidad","El reloj circadiano se desajusta","Caída: fatiga y anhedonia"]],
+  ["Sensibilidad hormonal cíclica",[[14],[9,12],[11,8],[-1]],["Cambio hormonal normal del ciclo","Sueño alterado y eje HHA más reactivo","Tensión e irritabilidad","Con la menstruación el cuadro cede"]]],
+ k=[0,0,0,0,0],P=Nn.map(n=>[250+190*(k[n[1]]++),32+64*n[1]]),m=d.querySelector(".mn");
+ let h=`<svg viewBox="0 0 760 320">`;
+ L.forEach((x,i)=>h+=`<rect x="0" y="${i*64}" width="760" height="64" style="fill:${i%2?"none":"var(--t)"}"/><text x="10" y="${i*64+38}" font-size="19" font-weight="700" style="fill:var(--c)">${x}</text>`);
+ Ed.forEach((e,i)=>h+=`<line id="e${i}" x1="${P[e[0]][0]}" y1="${P[e[0]][1]}" x2="${P[e[1]][0]}" y2="${P[e[1]][1]}"/>`);
+ Nn.forEach((n,i)=>h+=`<g id="n${i}" class="mnn"><rect x="${P[i][0]-88}" y="${P[i][1]-19}" width="176" height="38"/><text x="${P[i][0]}" y="${P[i][1]+7}" text-anchor="middle" font-size="19" font-weight="700">${n[0]}</text></g>`);
+ m.innerHTML=h+`</svg><div class="tj">${TJ.map(x=>`<button>${x[0]}</button>`).join("")}<div class="dots"></div><div class="cap"></div></div>`;
+ const B=[...m.querySelectorAll("button")],cap=m.querySelector(".cap"),dt=m.querySelector(".dots"),sv=m.querySelector("svg");let j=0,s=0,tm=0,pz=0;
+ const draw=()=>{const T=TJ[j],A=new Set();for(let q=0;q<=s;q++)T[1][q].forEach(n=>n<0?A.clear():A.add(n));
+  Nn.forEach((_,i)=>{const g=m.querySelector("#n"+i);g.classList.toggle("a",A.has(i));g.classList.toggle("nw",T[1][s].includes(i))});
+  Ed.forEach((e,i)=>m.querySelector("#e"+i).classList.toggle("a",A.has(e[0])&&A.has(e[1])));
+  cap.innerHTML=`<b>T${s+1}</b> ${T[2][s]}`;dt.innerHTML=T[1].map((_,q)=>`<span class="${q<=s?"on2":""}"></span>`).join("");B.forEach((b,q)=>b.classList.toggle("sel",q==j))};
+ d._play=()=>{clearInterval(tm);pz=0;tm=setInterval(()=>{s=(s+1)%TJ[j][1].length;draw()},2000)};
+ d._stop=()=>clearInterval(tm);
+ d._go=q=>{if(!TJ[q])return;j=q;s=0;draw();d._play()};
+ B.forEach((b,q)=>b.onclick=e=>{e.stopPropagation();d._go(q)});
+ sv.onclick=e=>{e.stopPropagation();pz=!pz;pz?clearInterval(tm):d._play()};
+ draw()}
+const bar=document.createElement("div");bar.id="bar";
+S.forEach((s,i)=>{const t=document.createElement("i");t.style.background=K[AC[i]];bar.appendChild(t)});
+st.appendChild(bar);const tv=document.createElement("div");tv.id="tv";st.appendChild(tv);
+const sl=[...st.querySelectorAll(".sl")],tk=[...bar.children];
+function show(n){
+ cur=Math.max(0,Math.min(N-1,n));
+ sl.forEach((e,i)=>e.classList.toggle("on",i==cur));
+ tk.forEach((t,i)=>t.classList.toggle("d",i<=cur));tv.style.left=((cur+.5)/N*1280)+"px";tv.style.color=K[AC[cur]];if(tv.dataset.a!=AC[cur]){tv.dataset.a=AC[cur];tv.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[AC[cur]]}</svg>`}
+ sl.forEach(e=>e._stop&&e._stop());if(sl[cur]._play)sl[cur]._play();
+ const e=sl[cur];let f=1;e.style.setProperty("--f",f);
+ while(e.scrollHeight>e.clientHeight+1&&f>.78){f-=.03;e.style.setProperty("--f",f)}
+ history.replaceState(null,"","#"+(cur+1));
+}
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);st.style.transform=`translate(-50%,-50%) scale(${s})`;show(cur)}
+addEventListener("resize",fit);
+addEventListener("keydown",e=>{
+ const k=e.key;
+ if(["ArrowRight","ArrowDown","PageDown"," ","Enter"].includes(k)){e.preventDefault();show(cur+1)}
+ else if(["ArrowLeft","ArrowUp","PageUp","Backspace"].includes(k)){e.preventDefault();show(cur-1)}
+ else if(k=="Home")show(0);else if(k=="End")show(N-1);
+ else if(/^[1-9]$/.test(k)&&sl[cur]._go)sl[cur]._go(+k-1);
+ else if(k=="f"||k=="F"){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+});
+addEventListener("click",e=>show(e.clientX<innerWidth/3?cur-1:cur+1));
+cur=Math.max(0,(parseInt(location.hash.slice(1))||1)-1);fit();
+</script>
+</body>
+</html>

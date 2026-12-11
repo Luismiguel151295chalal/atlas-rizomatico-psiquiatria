@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trastorno Bipolar - Bloque 4: Psicoterapia, Cronocuidado y Algoritmos (Slides 31-40)</title>
+  <style>
+    :root {
+      --bg-main: #ffffff;
+      --bg-card: #f8fafc;
+      --bg-card-alt: #f1f5f9;
+      --border-color: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #334155;
+      --accent-blue: #0284c7;
+      --accent-dark: #0369a1;
+      --accent-teal: #0f766e;
+      --accent-warn: #b45309;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #f1f5f9;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .deck-container {
+      width: 100%;
+      max-width: 1150px;
+      height: 720px;
+      background: var(--bg-main);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 24px;
+      background: #ffffff;
+      border-bottom: 2px solid var(--accent-blue);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .badge-module {
+      background: #e0f2fe;
+      color: var(--accent-dark);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .slide-viewport {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      padding: 28px 36px 20px 36px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #ffffff;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    .slide-header {
+      margin-bottom: 16px;
+    }
+
+    .slide-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--accent-dark);
+      line-height: 1.25;
+      margin-bottom: 4px;
+    }
+
+    .slide-subtitle {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .slide-body {
+      flex: 1;
+      display: grid;
+      gap: 16px;
+      align-content: stretch;
+      margin-bottom: 14px;
+    }
+
+    .grid-2-col {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .grid-3-col {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .grid-2-1 {
+      grid-template-columns: 1.6fr 1fr;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      margin-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-content {
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: var(--text-main);
+      flex: 1;
+    }
+
+    .card-content ul {
+      list-style-type: none;
+    }
+
+    .card-content li {
+      margin-bottom: 8px;
+      position: relative;
+      padding-left: 14px;
+    }
+
+    .card-content li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--accent-blue);
+      font-weight: bold;
+    }
+
+    .highlight-term {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .alert-card {
+      border-left: 4px solid var(--accent-warn);
+      background: #fffbeb;
+    }
+
+    .reflection-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--accent-teal);
+      border-top: 1px solid var(--border-color);
+      border-right: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+      padding: 10px 16px;
+      border-radius: 0 6px 6px 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .reflection-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--accent-teal);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      padding-top: 2px;
+    }
+
+    .reflection-text {
+      font-size: 0.86rem;
+      color: var(--text-main);
+      font-style: italic;
+      line-height: 1.35;
+    }
+
+    .footer-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 24px;
+      background: #ffffff;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .nav-controls {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-alt);
+      border-color: #94a3b8;
+    }
+
+    .btn-primary {
+      background: var(--accent-blue);
+      color: #ffffff;
+      border-color: var(--accent-blue);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
+    }
+
+    .slide-counter {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .deck-container {
+        border: none;
+        box-shadow: none;
+        height: auto;
+        max-width: 100%;
+      }
+      .header-bar, .footer-bar {
+        display: none;
+      }
+      .slide {
+        position: relative;
+        display: flex !important;
+        page-break-after: always;
+        height: 100vh;
+        border-bottom: 2px solid #ccc;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="deck-container">
+  <!-- Barra Superior -->
+  <div class="header-bar">
+    <span>Seminario de Residencia en Psiquiatría: Manejo Integral del Trastorno Bipolar</span>
+    <span class="badge-module">Bloque 4 de 4: Psicoterapia, Cronocuidado y Algoritmos</span>
+  </div>
+
+  <!-- Contenedor de Diapositivas -->
+  <div class="slide-viewport">
+
+    <!-- SLIDE 31 -->
+    <div class="slide active" data-index="31">
+      <div class="slide-header">
+        <h1 class="slide-title">31. El Equipo Multidisciplinar y la Atención Compartida</h1>
+        <p class="slide-subtitle">Superación del modelo monodisciplinar y articulación interprofesional</p>
+      </div>
+      <div class="slide-body grid-3-col">
+        <div class="card">
+          <div class="card-title">Psiquiatría y Psicología Clínica</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Psiquiatra:</span> Dirección del plan farmacológico, estadificación clínica, monitorización de niveles plasmáticos y neuromodulación.</li>
+              <li><span class="highlight-term">Psicólogo Clínico:</span> Intervención psicoterapéutica manualizada (psicoeducación, TCC adaptada, IPSRT) y evaluación neuropsicológica interepisódica.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Enfermería de Salud Mental</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Vigilancia metabólica:</span> Control sistemático de peso, perímetro abdominal, tensión arterial y glucemia basal.</li>
+              <li><span class="highlight-term">Administración de LAI:</span> Gestión de antipsicóticos inyectables de larga duración y detección temprana de signos extrapiramidales o temblor.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Trabajo Social y T. Ocupacional</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Trabajo Social:</span> Mitigación del <em>downward drift</em> socioeconómico, redes comunitarias y protección jurídica patrimonial en manía.</li>
+              <li><span class="highlight-term">Terapeuta Ocupacional:</span> Estructuración de rutinas funcionales diarias y adaptación ergonómica/horaria del entorno laboral.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">¿Qué barreras organizativas en nuestros centros de salud impiden una comunicación semanal fluida entre psiquiatría, enfermería y trabajo social?</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 32 -->
+    <div class="slide" data-index="32">
+      <div class="slide-header">
+        <h1 class="slide-title">32. Psicoeducación Estructurada: El Modelo de Barcelona</h1>
+        <p class="slide-subtitle">El protocolo de Colom & Vieta: evidencia a 5 años y Number Needed to Treat</p>
+      </div>
+      <div class="slide-body grid-2-col">
+        <div class="card">
+          <div class="card-title">Estructura del Programa (21 Sesiones)</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Módulo 1: Conciencia de enfermedad:</span> Comprensión médico-biológica del trastorno; desestigmatización y desculpabilización personal.</li>
+              <li><span class="highlight-term">Módulo 2: Adherencia terapéutica:</span> Farmacocinética elemental, riesgos de la supresión brusca y manejo proactivo de efectos adversos.</li>
+              <li><span class="highlight-term">Módulo 3: Detección precoz de pródromos:</span> Identificación de la «firma personal de recaída» (cambios sutiles en sueño, gastos o sociabilidad).</li>
+              <li><span class="highlight-term">Módulos 4 y 5: Hábitos y tóxicos:</span> Regularidad circadiana estricta y eliminación radical de alcohol, cannabis y estimulantes.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Impacto Clínico y Criterios de Aplicación</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Eficacia a 5 años:</span> <span class="highlight-term">Reducción del 60% de recaídas</span> afectivas y reducción a la mitad de los días de estancia hospitalaria acumulada.</li>
+              <li><span class="highlight-term">NNT = 3 a 4:</span> Magnitud de beneficio preventivo superior a gran parte de los fármacos en medicina preventiva interna.</li>
+              <li><span class="highlight-term">Regla de oro de aplicación:</span> <span class="highlight-term">Únicamente en eutimia clínica consolidada</span>. Contraindicada en fase aguda activa por falta de capacidad introspectiva y distractibilidad.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">¿Por qué entregar un folleto informativo en la consulta no equivale a una intervención psicoeducativa manualizada y protocolizada?</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 33 -->
+    <div class="slide" data-index="33">
+      <div class="slide-header">
+        <h1 class="slide-title">33. Terapia de Ritmos Sociales e Interpersonales (IPSRT)</h1>
+        <p class="slide-subtitle">Ellen Frank y la estabilización de los marcapasos biológicos mediante rutinas sociales</p>
+      </div>
+      <div class="slide-body grid-2-1">
+        <div class="card">
+          <div class="card-title">Fundamento Cronobiológico y Métrica SRM</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Vulnerabilidad de los marcapasos:</span> Los pacientes con TB presentan fragilidad en los osciladores moleculares del NSQ y dependen de los <em>zeitgebers</em> sociales (sincronizadores externos) para mantenerse estables.</li>
+              <li><span class="highlight-term">La Métrica del Ritmo Social (SRM):</span> Registro diario de 5 anclajes fijos:
+                1. Hora exacta de levantarse.
+                2. Primer contacto social significativo del día.
+                3. Inicio de la actividad productiva o académica.
+                4. Hora regular de la cena.
+                5. Hora de apagar luces y pantallas para acostarse.
+              </li>
+              <li><span class="highlight-term">Correlación:</span> Una desviación estándar alta en estos cinco parámetros predice recaídas afectivas en las 4 semanas siguientes.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Eje Interpersonal</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Resolución de disputas:</span> Disminución de estresores vinculares que fragmentan el sueño.</li>
+              <li><span class="highlight-term">Transiciones de rol:</span> Protección horaria durante cambios vitales (pérdida de empleo, maternidad, duelos).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">¿Cómo podemos entrenar al paciente para que mantenga un horario de despertar constante incluso durante los fines de semana?</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 34 -->
+    <div class="slide" data-index="34">
+      <div class="slide-header">
+        <h1 class="slide-title">34. Terapia Centrada en la Familia (FFT - David Miklowitz)</h1>
+        <p class="slide-subtitle">Modulación del clima doméstico: el constructo de Emoción Expresada (EE)</p>
+      </div>
+      <div class="slide-body grid-3-col">
+        <div class="card">
+          <div class="card-title">Dimensiones de la Alta EE</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Criticismo:</span> Juicios continuos y reproches sobre la falta de voluntad («no te esfuerzas», «todo es pereza»).</li>
+              <li><span class="highlight-term">Hostilidad:</span> Rechazo y descalificación de la personalidad del paciente.</li>
+              <li><span class="highlight-term">Sobreinvolucramiento (EOI):</span> Hipervigilancia invasiva, sobreprotección asfixiante e infantilización permanente.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Impacto en Recaídas</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Riesgo a 9 meses:</span> Pacientes dados de alta hacia hogares con Alta EE presentan una tasa de recaída del <span class="highlight-term">70-80%</span> vs. 20-30% en hogares con Baja EE.</li>
+              <li><span class="highlight-term">Efecto biológico:</span> El criticismo familiar continuo eleva el cortisol nocturno y desestabiliza el sueño profundo.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Entrenamiento FFT (21 Ses.)</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Psicoeducación conjunta:</span> Explicar que los síntomas son biológicos, no una falla voluntaria.</li>
+              <li><span class="highlight-term">Comunicación asertiva:</span> Entrenamiento en expresión de quejas y afecto sin descalificación.</li>
+              <li><span class="highlight-term">Resolución de problemas:</span> Desescalamiento guiado de conflictos domésticos.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">¿Cómo intervenir cuando la hipervigilancia de la familia («¿te tomaste la pastilla?») es el principal desencadenante de abandono farmacológico?</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 35 -->
+    <div class="slide" data-index="35">
+      <div class="slide-header">
+        <h1 class="slide-title">35. TCC Adaptada y el Contrato Terapéutico Preventivo</h1>
+        <p class="slide-subtitle">Reestructuración cognitiva en hipomanía y salvaguardas anticipadas</p>
+      </div>
+      <div class="slide-body grid-2-col">
+        <div class="card">
+          <div class="card-title">Adaptaciones Técnicas de la TCC Bipolar</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Polo depresivo:</span> Activación conductual graduada y prudente; evitar la hiperestimulación o sobrecarga de tareas que disparen un switch afectivo.</li>
+              <li><span class="highlight-term">Polo hipomaníaco:</span> Reestructuración de esquemas de invulnerabilidad y omnipotencia («las reglas ordinarias no aplican a mí»).</li>
+              <li><span class="highlight-term">La regla de las 48 horas:</span> Entrenamiento para posponer decisiones financieras, firmas contractuales o compras mayores durante un plazo obligatorio de espera de 2 días.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">El Contrato Preventivo en Eutimia</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Pacto tripartito formal:</span> Suscrito en fase de estabilidad por el paciente, el psiquiatra tratante y un familiar de referencia.</li>
+              <li><span class="highlight-term">Puntos gatillo operativos:</span> Definición explícita de signos de alarma que activan el protocolo (p. ej., dormir <4 horas por dos noches seguidas, hiperactividad nocturna).</li>
+              <li><span class="highlight-term">Consentimiento anticipado:</span> Autorización para ajustar la medicación, retener tarjetas bancarias o gestionar bajas laborales antes de que el episodio avance.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">¿Por qué el contrato preventivo firmado en eutimia protege la autonomía real del paciente en lugar de constituir una medida paternalista?</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 36 -->
+    <div class="slide" data-index="36">
+      <div class="slide-header">
+        <h1 class="slide-title">36. Cronoterapia: Terapia de Luz y Oscuridad Virtual</h1>
+        <p class="slide-subtitle">Manipulación del fotoperiodo: Protocolo de Sit y lentes bloqueadoras de luz azul</p>
+      </div>
+      <div class="slide-body grid-2-col">
+        <div class="card">
+          <div class="card-title">Luz Brillante en Depresión (BLT)</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Fotobiología:</span> 10,000 lux estimulan las células ganglionares retinianas (melanopsina), sincronizando el reloj del núcleo supraquiasmático.</li>
+              <li><span class="highlight-term">El peligro matutino:</span> Administrar luz a las 7:00 AM en bipolaridad puede inducir virajes maníacos hasta en un 15% de los pacientes.</li>
+              <li><span class="highlight-term">Protocolo de Dorothy Sit:</span> Administrar los 10,000 lux <span class="highlight-term">al mediodía (12:00 PM a 2:30 PM)</span> durante 30-45 min; remisión de la depresión con mínimo riesgo de switch maníaco.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Oscuridad Virtual en Manía (Dark Therapy)</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Lentes bloqueadoras de azul (BB):</span> Filtran el espectro de 460-480 nm que suprime la secreción pineal de melatonina.</li>
+              <li><span class="highlight-term">Ensayo de Henriksen:</span> Uso estricto de gafas BB desde las 6:00 PM hasta las 8:00 AM en pacientes hospitalizados con manía aguda.</li>
+              <li><span class="highlight-term">Resultado:</span> Descenso marcado de puntuaciones en escala Young (YMRS) en 3 días y reducción sustancial del requerimiento de antipsicóticos.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">¿Por qué regular la exposición a pantallas y luz artificial nocturna es una medida de neuroprotección tan indispensable como prescribir un fármaco?</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 37 -->
+    <div class="slide" data-index="37">
+      <div class="slide-header">
+        <h1 class="slide-title">37. Neuromodulación Avanzada: rTMS y Rescate con Ketamina</h1>
+        <p class="slide-subtitle">Indicaciones selectivas, mecanismos de plasticidad rápida y precauciones obligadas</p>
+      </div>
+      <div class="slide-body grid-2-col">
+        <div class="card">
+          <div class="card-title">rTMS en Depresión Bipolar</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Protocolos validados:</span> Estimulación de alta frecuencia (10 Hz o iTBS) sobre la DLPFC izquierda, o baja frecuencia inhibitoria (1 Hz) sobre DLPFC derecha.</li>
+              <li><span class="highlight-term">Riesgo de switch afectivo:</span> Tasa de viraje a hipomanía del 2% al 4%.</li>
+              <li><span class="highlight-term">Regla de seguridad:</span> <span class="highlight-term">Nunca aplicar rTMS en monoterapia</span> en pacientes del espectro; exige siempre cobertura concomitante con un antimaniaco (litio, valproato o atípico).</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Ketamina / Esketamina IV</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Cascada glutamatérgica:</span> Antagonismo NMDA en interneuronas GABAérgicas → oleada de glutamato → activación AMPA → liberación de BDNF y activación de mTORC1.</li>
+              <li><span class="highlight-term">Rescate antisuicida rápido:</span> Disolución de ideación autolítica activa y anhedonia extrema en cuestión de horas (Zarate et al.).</li>
+              <li><span class="highlight-term">Rol clínico:</span> «Puente biológico de rescate» mientras se ajusta la medicación oral profiláctica de fondo.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">¿En qué contexto clínico específico de depresión bipolar justificarías el uso compasivo de ketamina intravenosa frente a iniciar una serie de TEC?</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 38 -->
+    <div class="slide" data-index="38">
+      <div class="slide-header">
+        <h1 class="slide-title">38. Poblaciones Especiales: Gestación, Posparto y Vejez</h1>
+        <p class="slide-subtitle">Riesgos teratogénicos reales, psicosis puerperal y manía vascular tardía</p>
+      </div>
+      <div class="slide-body grid-3-col">
+        <div class="card">
+          <div class="card-title">Embarazo y Fármacos</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Valproato:</span> Contraindicado absolutamente (10.7% malformaciones mayores y caída de CI).</li>
+              <li><span class="highlight-term">Litio:</span> Anomalía de Ebstein en ~1:1,000-2,000 nacidos (riesgo real mucho menor al histórico). Si se mantiene, vigilar ecocardiograma fetal a las semanas 18-20 y litemias mensuales.</li>
+              <li><span class="highlight-term">Atípicos:</span> Quetiapina y Olanzapina muestran el perfil teratógeno más seguro.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card alert-card">
+          <div class="card-title">Psicosis Puerperal</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Máxima vulnerabilidad:</span> Caída súbita de esteroides posparto + privación de sueño. El 70% son manifestaciones de un TB subyacente.</li>
+              <li><span class="highlight-term">Prevención obligatoria:</span> Supresión farmacológica de la lactancia materna e instauración de biberón nocturno por un cuidador para asegurar el sueño materno continuo.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Bipolaridad Geriátrica (OABD)</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Manía tardía (>60 años):</span> Descartar patología vascular frontoestriatal o demencia frontotemporal.</li>
+              <li><span class="highlight-term">Ajuste de dosis de Litio:</span> Rango estrecho <span class="highlight-term">0.4 a 0.6 mEq/L</span> por menor filtrado glomerular y riesgo incrementado de ataxia y delirium.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">¿Por qué suspender bruscamente el litio al confirmar un embarazo puede ser más dañino para el feto y la madre que mantenerlo bajo monitorización estrecha?</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 39 -->
+    <div class="slide" data-index="39">
+      <div class="slide-header">
+        <h1 class="slide-title">39. Algoritmo Integrado de Decisión Terapéutica</h1>
+        <p class="slide-subtitle">Diagrama de flujo clínico sintetizado para el abordaje según fase y polaridad</p>
+      </div>
+      <div class="slide-body grid-2-col">
+        <div class="card">
+          <div class="card-title">Fase Aguda: Decisión de Choque</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Manía / Psicosis:</span> Monoterapia o biterapia de inicio (Litio o Valproato + ASG sedante). Suspender cualquier agente activador.</li>
+              <li><span class="highlight-term">Estado Mixto:</span> Retirada estricta de antidepresivos. Elección: Valproato, Cariprazina o Asenapina; considerar TEC precoz si hay riesgo autolítico.</li>
+              <li><span class="highlight-term">Depresión Bipolar:</span> Quetiapina (300 mg), Lurasidona (con comida), Cariprazina o adición de Lamotrigina en titulación lenta. Evitar monoterapia con ISRS/duales.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Mantenimiento Guiado por Polaridad</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Predominio Maníaco:</span> Litio (0.6-0.8 mEq/L), Valproato, Aripiprazol mensual (LAI si hay mala adherencia) o Quetiapina.</li>
+              <li><span class="highlight-term">Predominio Depresivo:</span> Litio + Lamotrigina (combinación bimarginal equilibrada) o Quetiapina en monoterapia.</li>
+              <li><span class="highlight-term">Eje No Farmacológico Obligatorio:</span> Psicoeducación protocolizada en eutimia + higiene circadiana y contrato preventivo.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">Al evaluar un algoritmo de tratamiento, ¿cómo evitamos que la rigidez de una guía sustituya la personalización fenomenológica de cada paciente?</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 40 -->
+    <div class="slide" data-index="40">
+      <div class="slide-header">
+        <h1 class="slide-title">40. Las 10 Reglas de Oro en Trastorno Bipolar</h1>
+        <p class="slide-subtitle">Axiomas clínicos indispensables para la práctica psiquiátrica especializada</p>
+      </div>
+      <div class="slide-body grid-2-col">
+        <div class="card">
+          <div class="card-title">Principios Diagnósticos y Biológicos (1 al 5)</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">1. El espectro dimensional existe:</span> Busque activamente hipomanía egosintónica y explore el temperamento premórbido.</li>
+              <li><span class="highlight-term">2. El litio sigue siendo el estándar de oro:</span> Reduce el suicidio y es neuroprotector; monitorice litemia y use dosis única nocturna.</li>
+              <li><span class="highlight-term">3. Los antidepresivos son desestabilizadores:</span> Prohibidos en monoterapia; inducen ciclación rápida y virajes disfóricos.</li>
+              <li><span class="highlight-term">4. El estado mixto es una emergencia letal:</span> Mente melancólica con motor motriz acelerado; suprima ISRS de inmediato.</li>
+              <li><span class="highlight-term">5. El sueño es el marcapasos primario:</span> 48 horas de insomnio con energía conservada exigen intervención de rescate urgente.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Principios Psicosociales y de Curso (6 al 10)</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">6. Psicoeduque sistemáticamente:</span> La psicoeducación protocolizada en eutimia tiene un NNT preventivo de 3 a 4.</li>
+              <li><span class="highlight-term">7. La no adherencia es un síntoma frontal:</span> Trate la anosognosia con empatía y recurra a formulaciones LAI tempranas.</li>
+              <li><span class="highlight-term">8. Cuide el perfil metabólico:</span> No cambie manía por enfermedad cardiovascular destructiva a largo plazo.</li>
+              <li><span class="highlight-term">9. La familia modula el pronóstico:</span> Un entorno con Alta Emoción Expresada precipita recaídas biológicas.</li>
+              <li><span class="highlight-term">10. El tratamiento temprano frena la neuroprogresión:</span> Cada episodio tiene un coste celular; la estabilidad preserva la reserva cognitiva.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica Final</span>
+        <span class="reflection-text">¿De qué manera la integración entre la agudeza psicopatológica de Akiskal y la neurobiología moderna redefine nuestra identidad como psiquiatras clínicos?</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Barra Inferior de Navegación -->
+  <div class="footer-bar">
+    <div class="nav-controls">
+      <button class="btn" id="btn-prev" onclick="changeSlide(-1)">◀ Anterior</button>
+      <button class="btn btn-primary" id="btn-next" onclick="changeSlide(1)">Siguiente ▶</button>
+    </div>
+    <div class="slide-counter" id="slide-indicator">Diapositiva 31 de 40</div>
+  </div>
+</div>
+
+<script>
+  let currentSlide = 31;
+  const minSlide = 31;
+  const maxSlide = 40;
+
+  function showSlide(index) {
+    if (index < minSlide) index = minSlide;
+    if (index > maxSlide) index = maxSlide;
+
+    currentSlide = index;
+
+    const slides = document.querySelectorAll('.slide');
+    slides.forEach(slide => {
+      slide.classList.remove('active');
+      if (parseInt(slide.getAttribute('data-index')) === currentSlide) {
+        slide.classList.add('active');
+      }
+    });
+
+    // Actualizar indicador
+    document.getElementById('slide-indicator').textContent = `Diapositiva ${currentSlide} de ${maxSlide}`;
+
+    // Estado de botones
+    document.getElementById('btn-prev').disabled = (currentSlide === minSlide);
+    document.getElementById('btn-next').disabled = (currentSlide === maxSlide);
+  }
+
+  function changeSlide(direction) {
+    showSlide(currentSlide + direction);
+  }
+
+  // Soporte para flechas del teclado
+  document.addEventListener('keydown', function(event) {
+    if (event.key === 'ArrowLeft') {
+      changeSlide(-1);
+    } else if (event.key === 'ArrowRight' || event.key === ' ') {
+      changeSlide(1);
+    }
+  });
+
+  // Inicializar estado
+  showSlide(31);
+</script>
+
+</body>
+</html>

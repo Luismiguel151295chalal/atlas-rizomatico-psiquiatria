@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagnóstico, epidemiología y ecología del afecto</title>
+<style>
+/* ESTILO «Cartografía del afecto» (reutilizable): 1) fondo blanco con trama de puntos casi invisible; 2) un color por acto: --c tinta, --c2 gradiente, --t tinte; 3) Palatino en títulos y preguntas, Segoe UI en cuerpo (27 a 33 px); 4) ornamento: constelación semillada que crece a lo largo del acto y viajero con emblema sobre la franja inferior; 5) cortina de color al abrir cada acto; 6) arquetipos: lista, flujo f, tarjetas c, tabla tb, pestañas tab, red net, multiestrato mn, bibliografía bib. */
+:root{--ink:#111a2e;--mut:#434c60;--rule:#cfd5e0;--c:#1f2f4d;--f:1}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#fff;overflow:hidden;font-family:"Segoe UI","Helvetica Neue",Arial,sans-serif;color:var(--ink)}
+#st{position:absolute;left:50%;top:50%;width:1280px;height:720px;background:#fff}
+.sl{position:absolute;inset:0;display:none;flex-direction:column;padding:50px 84px 40px 100px}
+.sl.on{display:flex;animation:in .3s}
+@keyframes in{from{opacity:0}to{opacity:1}}
+.sl::before{content:"";position:absolute;left:0;top:0;bottom:0;width:16px;background:var(--c)}
+.act{font-weight:700;font-size:23px;color:var(--c)}
+h1{font:700 49px/1.12 "Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;margin:10px 0 24px;color:var(--ink)}
+h1::after{content:"";display:block;width:84px;height:5px;background:var(--c);margin-top:16px}
+ul{list-style:none;margin:0;padding:0;font-size:calc(33px*var(--f));line-height:1.28}
+li{position:relative;padding-left:40px;margin-bottom:calc(14px*var(--f))}
+li::before{content:"";position:absolute;left:0;top:.6em;width:22px;height:5px;background:var(--c)}
+.fl{display:flex;gap:0;margin:6px 0 20px}
+.x{flex:1;border:2px solid var(--rule);border-top:7px solid var(--c);padding:14px 14px 16px;text-align:center}
+.x b{display:block;font:700 calc(29px*var(--f))/1.15 "Palatino Linotype",Palatino,Georgia,serif;color:var(--c)}
+.x span{display:block;font-size:calc(24px*var(--f));line-height:1.25;margin-top:7px;color:var(--mut)}
+.fl.cd{gap:26px}.cd .x{text-align:left;padding:18px 22px 20px}.cd .x b{font-size:calc(32px*var(--f))}.cd .x span{font-size:calc(28px*var(--f));color:var(--ink)}
+.ar{align-self:center;font-style:normal;font-size:40px;font-weight:700;color:var(--c);padding:0 9px}
+table{width:100%;border-collapse:collapse;font-size:calc(29px*var(--f));margin:4px 0 18px}
+th{background:var(--c);color:#fff;text-align:left;padding:11px 16px}
+td{padding:11px 16px;border-bottom:2px solid var(--rule)}
+td:first-child{font-weight:700;color:var(--c)}
+.q{margin-top:auto;border-left:7px solid var(--c);padding:6px 0 6px 26px;font:italic calc(32px*var(--f))/1.27 "Palatino Linotype",Palatino,Georgia,serif}
+.q b{display:block;font:700 22px/1.2 "Segoe UI",Arial,sans-serif;font-style:normal;color:var(--c);margin-bottom:6px}
+.ft{display:flex;justify-content:space-between;font-size:21px;color:var(--mut);margin-top:12px;min-height:26px}
+.cv{justify-content:center}
+.cv .act{font-size:27px}
+.cv h1{font-size:98px;line-height:1.02;margin:16px 0 8px}
+.cv h1::after{width:130px;height:7px}
+.cv h2{font:700 50px/1.15 "Palatino Linotype",Palatino,Georgia,serif;color:var(--c);margin:20px 0 12px}
+.cv p{font-size:30px;line-height:1.3;margin:6px 0;color:var(--mut)}
+.cv .pr{color:var(--ink);font-weight:700;margin-top:22px}
+.cv .q{margin-top:34px}
+#bar{position:absolute;left:0;right:0;bottom:0;height:10px;display:flex;gap:2px}
+#bar i{flex:1;opacity:.18}#bar i.d{opacity:1}
+.sl{z-index:0}
+.sl::after{content:"";position:absolute;right:-110px;top:-110px;width:380px;height:380px;border-radius:50%;background:repeating-radial-gradient(circle,transparent 0 20px,var(--t) 20px 25px);z-index:-1;pointer-events:none}
+h1::after{width:260px;height:5px;background:linear-gradient(90deg,var(--c),transparent)}
+li::before{width:14px;height:14px;border-radius:50%;top:.52em;box-shadow:0 0 0 5px var(--t)}
+.x{background:var(--t)}
+.q{background:linear-gradient(90deg,var(--t),transparent 90%)}
+tr:nth-child(even) td{background:var(--t)}
+.on li,.on .x,.on tr{animation:up .55s both;animation-delay:calc(var(--d,0)*.14s + .1s)}
+@keyframes up{from{opacity:0;transform:translateY(10px)}}
+.ar{animation:nd 1.5s ease-in-out infinite}@keyframes nd{50%{transform:translateX(7px)}}
+.tb{display:flex;gap:24px;flex:1;margin:0 0 16px;min-height:0}
+.tl{width:400px;display:flex;flex-direction:column;gap:8px}
+.tl button{font:700 24px/1.2 "Segoe UI",Arial,sans-serif;text-align:left;padding:8px 14px;border:2px solid var(--rule);border-left:7px solid var(--c);background:#fff;color:var(--ink);cursor:pointer}
+.tl button.sel{background:var(--c);color:#fff}
+.tp{flex:1;border:2px solid var(--rule);border-top:7px solid var(--c);background:var(--t);padding:18px 26px;font-size:31px;line-height:1.3;animation:up .4s both}
+.tp b{color:var(--c);font:700 34px "Palatino Linotype",Palatino,Georgia,serif}
+.row{display:flex;gap:28px;align-items:center;flex:1;min-height:0}.row ul{flex:.85;font-size:calc(27px*var(--f))}.row svg{flex:1.15;min-width:0;height:auto}
+.nd,.ed{transition:opacity .25s}.nd{cursor:pointer}
+.bib p{font-size:calc(20px*var(--f));line-height:1.22;margin:0 0 8px;padding-left:34px;text-indent:-34px}
+.bib p.me{border-top:3px solid var(--c);padding-top:10px;margin-top:10px;font-weight:600}
+.bibs h1{font-size:40px;margin-bottom:14px}.bibs h1::after{display:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.sl{padding-bottom:46px}
+#st{background-image:radial-gradient(circle,#e9ecf3 1.4px,transparent 1.6px);background-size:34px 34px}
+.sl::after{display:none}
+.sl::before{background:linear-gradient(180deg,var(--c),var(--c2))}
+.sl.on.f::before{animation:sw .9s cubic-bezier(.7,0,.2,1)}
+@keyframes sw{from{width:1280px}}
+h1::after{background:linear-gradient(90deg,var(--c) 0,var(--c2) 45%,transparent);border-radius:3px}
+table{font-size:calc(27px*var(--f))}th,td{padding:9px 14px}
+.cs{position:absolute;right:0;top:0;width:430px;height:340px;z-index:-1;pointer-events:none;background:radial-gradient(circle at 75% 25%,var(--t),transparent 70%)}
+.cs line{stroke:var(--c);stroke-opacity:.22;stroke-width:1.8}
+.cs circle{fill:var(--c);fill-opacity:.38;transform-box:fill-box;transform-origin:center}
+.cs .tw{animation:tw 3.2s ease-in-out infinite}
+.cs .nw{animation:pp 1.6s ease-out;fill-opacity:.8}
+@keyframes tw{50%{fill-opacity:.8;transform:scale(1.6)}}
+@keyframes pp{from{transform:scale(0)}60%{transform:scale(3)}}
+.cv .cs{width:780px;height:640px;top:40px}
+#tv{position:absolute;bottom:3px;width:34px;height:34px;margin-left:-17px;padding:3px;background:#fff;border:2.5px solid currentColor;border-radius:50%;z-index:5;pointer-events:none;transition:left .7s cubic-bezier(.5,0,.2,1),color .4s}
+#tv svg{width:100%;height:100%;display:block}
+.mn{display:flex;gap:28px;flex:1;min-height:0;margin:0 0 12px}
+.mn svg{flex:none;width:760px;height:320px}
+.mn line{stroke:#c9cfdb;stroke-width:2;transition:stroke .4s,stroke-width .4s}.mn line.a{stroke:var(--c);stroke-width:4}
+.mnn{transform-box:fill-box;transform-origin:center}
+.mnn rect{fill:#fff;stroke:#9aa3b5;stroke-width:2;transition:fill .4s}.mnn text{fill:#434c60;transition:fill .4s}
+.mnn.a rect{fill:var(--c);stroke:var(--c)}.mnn.a text{fill:#fff}
+.mnn.nw{animation:pu .7s}@keyframes pu{0%{transform:scale(.8)}60%{transform:scale(1.14)}}
+.tj{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.tj button{font:700 21px/1.2 "Segoe UI",Arial,sans-serif;text-align:left;padding:6px 10px;border:2px solid var(--rule);border-left:7px solid var(--c);background:#fff;color:var(--ink);cursor:pointer}
+.tj button.sel{background:var(--c);color:#fff}
+.dots{margin-top:6px}.dots span{display:inline-block;width:15px;height:15px;border-radius:50%;background:var(--rule);margin-right:8px}.dots span.on2{background:var(--c)}
+.cap{font:700 27px/1.2 "Palatino Linotype",Palatino,Georgia,serif;border-left:6px solid var(--c);padding-left:14px;min-height:96px}.cap b{color:var(--c);margin-right:6px}
+.cv h1{font-size:72px}.cv h2{font-size:38px}
+.dn table{font-size:calc(23px*var(--f))}
+.gr{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.gc{border:2px solid var(--rule);padding:7px 10px;font-size:25px;line-height:1.15;background:#fff;color:#8a93a6;font-family:"Segoe UI",Arial,sans-serif}
+.gc.hi{background:var(--c);border-color:var(--c);color:#fff;font-weight:700}
+.bars{margin:6px 0 14px}
+.br{display:flex;align-items:center;gap:16px;font-size:calc(27px*var(--f));margin:8px 0}
+.br span{flex:none;width:430px}
+.br i{display:block;height:34px;width:calc(var(--k)*420px);background:linear-gradient(90deg,var(--c),var(--c2));animation:gw 1s both;animation-delay:calc(var(--d)*.2s + .2s)}
+@keyframes gw{from{width:0}}
+.br b{color:var(--c);font-size:30px;white-space:nowrap}
+.lc{display:flex;gap:24px;align-items:flex-start}.lc svg{width:760px;flex:none;height:auto}
+.lg{display:flex;flex-direction:column;gap:12px;font:700 24px "Segoe UI",Arial,sans-serif;padding-top:14px}
+.pl{stroke-dasharray:1;animation:dr 1.8s ease-out both}
+@keyframes dr{from{stroke-dashoffset:1}}
+.hb svg{width:900px;height:auto;display:block;margin:0 auto}
+.hn rect{fill:#fff;stroke:var(--c);stroke-width:2.5}.hn text{fill:var(--ink)}
+.hn{animation:up .6s both;animation-delay:calc(var(--d)*.2s + .2s)}
+.hc rect{fill:var(--c)}.hc text{fill:#fff}
+</style>
+</head>
+<body>
+<div id="st"></div>
+<script>
+const A=["Módulo I: Arquitectura del DSM-5-TR","Módulo II: Espectro depresivo","Módulo III: Espectro de ansiedad","Módulo IV: Etiología biológica","Módulo V: Desencadenantes y desarrollo","Módulo VI: Impacto sistémico y orgánico","Módulo VII: Juicio clínico y fronteras","Referencias"];
+const AS=["","Depresión mayor: el algoritmo 5 de 9","Ansiedad generalizada (TAG)","Genética y heredabilidad","Diátesis-estrés y eventos vitales","La pareja: erosión del vínculo","Evaluación del riesgo suicida","Referencias"],K=["#1f2f4d","#7a4b12","#a4161a","#2b3a8f","#5b2a86","#0b6b63","#2f5d1e","#3b4252"],K2=["#4a6fa5","#c58b2a","#e0523c","#5b7bd6","#a266d3","#2fa89c","#6aa84f","#7b8499"];
+const LA=["Ánimo deprimido","Anhedonia","Pérdida de peso","Insomnio","Agitación","Fatiga","Culpa","Concentración","Ideas de muerte"],LB=["Ánimo deprimido","Anhedonia","Aumento de peso","Hipersomnia","Enlentecimiento","Fatiga","Culpa","Concentración","Ideas de muerte"],G=(L,on)=>`<div class="gr">${L.map((x,i)=>`<span class="gc${on.includes(i)?" hi":""}">${x}</span>`).join("")}</div>`;
+const S=[
+["",[],"¿El manual diagnóstico describe enfermedades que existen en la naturaleza o es un acuerdo para clasificar pacientes?"],
+["Sistema politético: un diagnóstico, muchos pacientes",["Se exigen k criterios de una lista de n; no hay síntoma patognomónico.","Depresión mayor: 5 de 9 criterios = 227 combinaciones con el mismo rótulo. Dos pacientes pueden compartir un solo síntoma."],"Si dos pacientes tienen síntomas casi opuestos, ¿tienen la misma enfermedad?","Østergaard et al. (2011); Olbert et al. (2014). Teclas 1 y 2",{tab:[["Perfil A: insomnio, peso ↓, agitación",G(LA,[0,2,3,4,5])],["Perfil B: hipersomnia, peso ↑, lentitud",G(LB,[1,2,3,4,5])]]}],
+["Criterios B y C: malestar y deterioro",["Casi todo trastorno exige «malestar clínicamente significativo o deterioro social, laboral o en otras áreas».","Riesgo de circularidad: el trastorno se infiere de la disfunción y la disfunción se explica por el trastorno.","Sufrir no es lo mismo que disfuncionar: hay alto rendimiento con sufrimiento intenso y colapso del entorno con adaptación al síntoma."],"Si alguien sufre mucho por una causa comprensible pero sigue trabajando y cuidando a su familia, ¿tiene un trastorno?","APA (2022)"],
+["Exclusión orgánica: sustancias y enfermedad médica",["Todo diagnóstico exige descartar efecto de sustancias (drogas, medicamentos) y de otra enfermedad médica.","La exclusión supone dualismo: en la clínica la coexistencia es la regla (~30 % de los pacientes posinfarto desarrolla depresión mayor)."],"Si el hipotiroidismo produce síntomas idénticos a la depresión, ¿por qué a uno lo llamamos endocrino y al otro mental?","APA (2022)",{f:[["Cuadro afectivo o ansioso"],["¿Sustancias o fármacos?"],["¿Enfermedad somática o endocrina?"],["¿Primario o concurrente?"]]}],
+["Duelo: el DSM-5 retiró la exclusión",["DSM-IV excluía la depresión mayor si iniciaba en los 2 meses posteriores a la muerte de un ser querido.","DSM-5: sin exclusión; puede diagnosticarse a las 2 semanas del fallecimiento.","Controversia: ¿evitar el subdiagnóstico de depresiones graves o patologizar un dolor universal?"],"¿Cuántos días de tristeza intensa tras perder a un hijo son normales antes de pensar que hay una enfermedad?","Wakefield (2013); APA (2022)"],
+["Duelo normal, duelo prolongado y depresión",[],"¿Qué dato clínico distingue a una persona en duelo de una persona con depresión mayor?","APA (2022)",{dn:1,tb:[["","Duelo no complicado","Duelo prolongado (DSM-5-TR)","Depresión mayor"],["Eje central","Dolor en oleadas, ligado a recuerdos del fallecido","Añoranza o preocupación por el fallecido casi a diario","Ánimo bajo o anhedonia casi todo el día"],["Duración","Disminuye con las semanas","≥ 12 meses tras la muerte (≥ 6 en niños)","≥ 2 semanas"],["Criterios clave","Autoestima preservada; reactividad al consuelo","≥ 3 de 8 síntomas (incredulidad, evitación, embotamiento, soledad…)","Inutilidad o culpa; ideas de muerte por sentirse indigno"]]}],
+["Ansiedad adaptativa y Yerkes-Dodson",["Activación moderada optimiza atención y rendimiento (U invertida).","Patológica: desproporcionada, generalizada e inercial."],"¿Cómo sabe un médico que el miedo de un paciente ya no lo protege, sino que lo daña?","Yerkes y Dodson (1908)",{ln:{h:240,s:[["Rendimiento",Array.from({length:21},(_,i)=>10*Math.exp(-(((i-10)/4.5)**2)))]],z:[[0,.33,"Hipoactivación: apatía"],[.33,.67,"Óptima: alerta"],[.67,1,"Hiperactivación: pánico"]],xl:"Activación fisiológica",yl:"Rendimiento"}}],
+["Epidemiología: cuándo empieza y a quién afecta",["Estudio nacional de comorbilidad (NCS-R, EE. UU.): prevalencia a lo largo de la vida."],"Si casi 3 de cada 10 personas cumplirán criterios de ansiedad en su vida, ¿qué tan «anormal» es tenerla?","Kessler et al. (2005)",{u:" %",bar:[["Cualquier trastorno de ansiedad",28.8],["Cualquier trastorno del ánimo",20.8]],n:1,f:[["Ansiedad","Mediana de inicio: 11 años"],["Trastornos del ánimo","Mediana de inicio: 30 años"]]}],
+["Depresión mayor: el algoritmo 5 de 9",["≥ 5 de 9 durante ≥ 2 semanas, casi todo el día, casi todos los días; debe estar el 1 o el 2."],"Si un paciente cumple 4 síntomas con sufrimiento extremo y otro cumple 5 apenas perceptibles, ¿por qué solo el segundo tiene diagnóstico?","APA (2022)",{tb:[["Obligatorio (≥ 1)","Somáticos y conductuales","Cognitivos y vitales"],["1. Ánimo deprimido","3. Peso o apetito (±5 % en un mes)","7. Inutilidad o culpa excesiva"],["2. Anhedonia","4. Insomnio o hipersomnia","8. Menor concentración o indecisión"],["","5. Agitación o enlentecimiento","9. Ideas recurrentes de muerte"],["","6. Fatiga o pérdida de energía",""]]}],
+["Trastorno depresivo persistente (distimia)",["Ánimo deprimido ≥ 2 años (1 en niños), sin periodos libres mayores de 2 meses.","Pocos síntomas, pero invasivos: «siempre he sido así»."],"Si una persona lleva décadas deprimida, ¿cómo distinguimos su trastorno de su forma de ser?","APA (2022). Esquema ilustrativo",{ln:{h:240,s:[["Depresión mayor",[8,8,8,8,7,5,3,2,2,2,3,5,7,8,8,8,8,8,8,8]],["Distimia",[4,4.2,3.8,4,4.3,3.9,4,3.8,4.2,4,3.9,4.1,4,3.8,4.2,4,4,3.9,4.1,4]]],th:[6,"Umbral de eutimia"],xl:"Tiempo (años)",yl:"Ánimo"}}],
+["Trastorno disfórico premenstrual (TDPM)",["≥ 5 síntomas en la última semana antes de la menstruación; confirmar con registro diario durante ≥ 2 ciclos.","Núcleo: labilidad afectiva, irritabilidad intensa, conflicto interpersonal; mastalgia y distensión abdominal."],"Si las hormonas de una mujer con TDPM son normales en sangre, ¿el problema está en los ovarios o en cómo responde su cerebro?","Epperson et al. (2012); APA (2022)",{f:[["Fase folicular","Síntomas mínimos o ausentes"],["Ovulación"],["Fase lútea tardía","≥ 5 síntomas"],["Menstruación","Mejoría en pocos días"]]}],
+["Desregulación del ánimo (TDDEA)",["Creado en DSM-5 para frenar el sobrediagnóstico pediátrico de trastorno bipolar.","Accesos de cólera graves y recurrentes, ≥ 3 por semana, desproporcionados.","Entre accesos, ánimo irritable casi todo el día, visible para padres y maestros.","Solo de 6 a 18 años; inicio antes de los 10."],"¿Cómo diferenciamos a un niño con desregulación grave de uno que hace rabietas en un hogar caótico?","APA (2022)"],
+["Especificador melancólico",["Exige anhedonia casi total o falta de reactividad, más ≥ 3 de 6: cualidad distinta del ánimo, peor por la mañana, despertar precoz (≥ 2 h), retardo o agitación, anorexia, culpa excesiva."],"Si un paciente no reacciona ni a las buenas noticias, ¿sirve de algo pedirle que se distraiga o salga a pasear?","APA (2022)",{hub:{c:"Falta de reactividad afectiva",s:["Despertar precoz","Culpa excesiva","Lentificación motora","Anhedonia absoluta"]}}],
+["Especificador con características atípicas",["Reactividad del ánimo conservada; se exigen ≥ 2 de los 4 rasgos siguientes."],"¿Por qué un cuadro con más apetito, más sueño y ánimo que reacciona a lo bueno sigue siendo depresión?","APA (2022)",{c:[["Peso y apetito","Aumento notable o hiperfagia"],["Sueño","Hipersomnia ≥ 10 h al día o ≥ 2 h más que antes"],["Cuerpo","Parálisis de plomo en brazos o piernas"],["Relación","Sensibilidad prolongada al rechazo, con deterioro"]]}],
+["Especificador con características mixtas",["≥ 3 síntomas maníacos o hipomaníacos casi todos los días del episodio depresivo.","Lista: ánimo eufórico, autoestima inflada, más habla, fuga de ideas, más energía dirigida a metas, actividades de riesgo, menor necesidad de dormir.","Pronóstico: más riesgo suicida, menor respuesta al tratamiento y mayor conversión a trastorno bipolar."],"Si un paciente muy deprimido empieza a pensar rápido y a dormir menos, ¿está mejorando o empeorando?","McIntyre et al. (2015); APA (2022)"],
+["Frontera bipolar: manía, hipomanía y depresión",[],"¿Cómo sabemos que una depresión es unipolar si nunca preguntamos por periodos de euforia?","APA (2022)",{dn:1,tb:[["","Manía","Hipomanía","Depresión mayor"],["Duración","≥ 1 semana (o cualquiera si hay hospitalización)","≥ 4 días consecutivos","≥ 2 semanas"],["Síntomas","≥ 3 (≥ 4 si solo hay irritabilidad)","≥ 3 (≥ 4 si solo hay irritabilidad)","≥ 5 de 9"],["Deterioro","Marcado; puede haber psicosis","No marcado; sin psicosis","Malestar o deterioro significativo"],["Diagnóstico","Bipolar I","Bipolar II (con depresión mayor)","Unipolar si nunca hubo manía ni hipomanía"]]}],
+["Especificador con ansiedad",["≥ 2 la mayoría de los días: tensión, inquietud, concentración dificultada por preocupación, miedo a que ocurra algo terrible, miedo a perder el control.","Correlatos: episodios más largos, peor respuesta al tratamiento y mayor riesgo de conducta suicida."],"¿La ansiedad en un paciente deprimido es un problema aparte o la forma en que su cuerpo expresa la desesperación?","APA (2022)",{f:[["Leve","2 síntomas"],["Moderada","3 síntomas"],["Moderada-grave","4 a 5 síntomas"],["Grave","4 a 5 con agitación motora"]]}],
+["Periparto y patrón estacional",[],"Si el cambio de estación altera el ánimo de millones de personas, ¿dónde termina la adaptación al clima y empieza el trastorno?","APA (2022)",{c:[["Inicio en el periparto","Durante el embarazo o en las primeras 4 semanas posparto. El 50 % de las depresiones posparto empieza en la gestación. Maternity blues: autolimitado, pico al día 3-5, no patológico."],["Patrón estacional","Inicio y remisión con regularidad (otoño-invierno a primavera-verano) durante ≥ 2 años seguidos, sin episodios no estacionales. Se vincula con el fotoperiodo y la melatonina."]]}],
+["Ansiedad generalizada (TAG)",["Preocupación excesiva y difícil de controlar durante ≥ 6 meses.","≥ 3 de 6: inquietud, fatigabilidad, mente en blanco, irritabilidad, tensión muscular, insomnio."],"Si un paciente vive en inseguridad económica extrema, ¿su preocupación constante es un trastorno o una lectura acertada de su realidad?","APA (2022)",{hub:{c:"Intolerancia a la incertidumbre",s:["Salud","Finanzas","Hijos","Trabajo","Tensión muscular"]}}],
+["Trastorno de pánico",["Ataques imprevistos y recurrentes con ≥ 4 de 13 síntomas (palpitaciones, sudoración, temblor, disnea, dolor torácico, náuseas, mareo, desrealización, miedo a morir o a perder el control)."],"¿Qué incapacita más: los diez minutos de la crisis o las veinticuatro horas diarias de miedo a que regrese?","Roy-Byrne et al. (2006); APA (2022)",{f:[["Ataque inesperado","Pico en minutos"],["Ansiedad anticipatoria","«Miedo al miedo»; ≥ 1 mes"],["Evitación","Ejercicio, cafeína, lugares cerrados"]]}],
+["Agorafobia",["≥ 2 de 5 situaciones temidas porque escapar sería difícil o no habría ayuda.","Diagnóstico independiente del trastorno de pánico desde el DSM-5."],"Si una persona sale sin problema acompañada por alguien de confianza, ¿el problema es el espacio o la falta de protección?","APA (2022)",{n:1,f:[["Transporte público"],["Espacios abiertos"],["Sitios cerrados"],["Colas o multitudes"],["Fuera de casa solo"]]}],
+["Trastorno de ansiedad social",["Miedo intenso donde otros pueden evaluarlo: conversar, ser observado al comer o beber, hablar en público.","Teme mostrar ansiedad o actuar de un modo humillante u ofensivo; evita o soporta con sufrimiento.","Duración típica ≥ 6 meses. Especificador: solo actuación (hablar o actuar en público)."],"¿Dónde termina la timidez como rasgo de carácter y empieza un trastorno que hay que diagnosticar?","APA (2022)"],
+["Fobias específicas y el subtipo vasovagal",["Subtipos: animal, entorno natural, sangre-inyecciones-daño (SID), situacional, otros.","SID: taquicardia breve y luego bradicardia con hipotensión vagal: riesgo de síncope."],"¿Por qué la evolución habría conservado una fobia que nos hace perder el conocimiento en vez de prepararnos para huir?","APA (2022). Esquema ilustrativo",{ln:{h:240,s:[["Fobia típica",[3,6,8,8,8,8,8,8]],["Fobia SID",[3,6,8,5,2,1,1.5,2]]],th:[3,"Línea basal"],xl:"Tiempo tras la exposición",yl:"FC y presión"}}],
+["Ansiedad por separación en el adulto",["El DSM-5 eliminó el límite de edad pediátrico.","Miedo excesivo para el nivel de desarrollo a separarse de figuras de apego (pareja, hijos, padres).","En adultos: resistencia a viajar solo, necesidad de saber dónde está la pareja, pesadillas de pérdida, síntomas físicos al prever separaciones.","Subdiagnosticado; se confunde con celotipia, dependencia emocional o pánico."],"¿Cómo distinguimos un amor muy protector de un trastorno de ansiedad por separación en un adulto?","Shear et al. (2006); APA (2022)"],
+["Mutismo selectivo",["No habla donde se espera que hable (p. ej., escuela), pero sí en otros lugares (hogar, hermanos).","Duración ≥ 1 mes, sin limitarse al primer mes de escuela.","No se explica por falta de dominio del idioma ni por un trastorno de la comunicación.","Solapa con ansiedad social: congelamiento ante la amenaza social."],"Si un niño habla en casa pero no dice una palabra en la escuela durante un año, ¿es un problema de habla, de conducta o de ansiedad?","APA (2022)"],
+["Diagnóstico diferencial en ansiedad",[],"Si dos pacientes evitan el autobús, uno por miedo a un infarto y otro por miedo a las miradas, ¿por qué reciben diagnósticos distintos?","APA (2022)",{tb:[["Trastorno","Qué teme el paciente"],["Pánico","El síntoma corporal inesperado («mi corazón se va a detener»)"],["Agorafobia","No poder escapar ni recibir ayuda si aparecen síntomas"],["Ansiedad social","Juicio negativo o humillación ante otros"],["Fobia específica","La proximidad de un objeto o situación concretos"],["TAG","Contingencias cotidianas futuras, difusas y múltiples"]]}],
+["Genética y heredabilidad",["GWAS: no existe «el gen» de la depresión o la ansiedad; miles de variantes de efecto mínimo (OR típico < 1.05)."],"Si la herencia depende de miles de variantes que también tienen personas sanas, ¿podrá una prueba genética decir quién se va a deprimir?","Sullivan et al. (2012)",{bar:[["Heredabilidad: depresión mayor",37.5,"≈ 35–40 %"],["Heredabilidad: pánico y fobias",40,"≈ 30–50 %"],["Heredabilidad: bipolar",77.5,"≈ 70–85 %"]]}],
+["Epigenética y estrés temprano",["La lectura del genoma se modula por metilación del ADN, histonas y microARN.","Estrés temprano y negligencia aumentan la metilación del promotor de NR3C1 (receptor de glucocorticoides) en el hipocampo."],"Si el maltrato infantil deja marcas moleculares en los genes, ¿qué parte de la vida adulta se explica por la crianza y cuál por la biología?","McGowan et al. (2009)",{f:[["Estrés temprano"],["Hipermetilación de NR3C1"],["Menos receptores en hipocampo"],["Falla el freno del cortisol"],["Eje HPA hiperreactivo"]]}],
+["Eje HPA y toxicidad alostática",["~1/3 de los pacientes con depresión grave: pérdida del ritmo diurno de cortisol y falta de supresión con dexametasona."],"Si la hormona que nos salva de una fiera permanece alta durante años en una oficina, ¿por qué se daña el cerebro?","McEwen (2003)",{c:[["Hipocampo","Atrofia dendrítica, menos espinas en CA1 y CA3, menos BDNF"],["Corteza prefrontal dorsolateral","Hipoactivación y menor volumen"],["Amígdala basolateral","Hipertrofia funcional; más condicionamiento al miedo"]]}],
+["Hipótesis neuroinmune",["~1/3 de los pacientes tiene inflamación sistémica de bajo grado sin infección: PCR-us ≥ 3 mg/L, IL-6, IL-1β y TNF-α.","Vías: transporte endotelial, aferencia vagal y órganos circunventriculares."],"Si una inflamación en articulaciones o en la grasa corporal puede desviar la química del cerebro, ¿cuántas depresiones son síntoma de un cuerpo enfermo?","Miller y Raison (2016)",{c:[["Vía fisiológica","Triptófano → TPH2 → 5-HTP → serotonina y melatonina"],["Vía inflamatoria","IL-6 y TNF-α activan IDO → quinurenina → ácido quinolínico (excitotóxico, agonista NMDA)"]]}],
+["Depresión vascular",["Hipótesis de Alexopoulos: isquemia de pequeño vaso interrumpe tractos de sustancia blanca entre corteza prefrontal y ganglios basales o sistema límbico.","RM: hiperintensidades periventriculares y subcorticales (leucoaraiosis).","Clínica: menos culpa; más apatía, lentificación y disfunción ejecutiva; mayor resistencia al tratamiento y riesgo de demencia vascular."],"Si un paciente de setenta años se deprime por primera vez en su vida, ¿buscamos un conflicto en su biografía o daño en sus arterias cerebrales?","Alexopoulos et al. (1997)"],
+["Cronobiología y ritmos circadianos",["Marcapasos: núcleo supraquiasmático; bucle molecular CLOCK, BMAL1, PER1-3 y CRY1-2.","En trastornos afectivos: desincronía de temperatura central, melatonina y cortisol.","Sueño: latencia REM < 60 min y menos sueño profundo (ondas lentas N3).","Zeitgebers alterados: trabajo nocturno, luz azul de pantallas, comidas a horarios caóticos."],"Si dormir mal tres noches seguidas puede precipitar un episodio, ¿el insomnio es consecuencia de la enfermedad o lo que la enciende?",""],
+["Mimetismos médicos frecuentes",[],"¿Cuántos pacientes llevan meses tratados por «depresión resistente» cuando tienen una enfermedad tiroidea o apnea del sueño?","",{dn:1,tb:[["Enfermedad","Simula","Pistas"],["Hipotiroidismo","Depresión melancólica","Astenia, aumento de peso, bradicardia"],["Hipertiroidismo, feocromocitoma","Pánico o TAG","Taquicardia, temblor, sudoración"],["Hiperparatiroidismo","Depresión atípica o confusional","Hipercalcemia"],["Apnea obstructiva del sueño","Depresión anhedónica","Fatiga diurna, mala memoria"],["Déficit de B12 o folato","Depresión resistente","Aplanamiento afectivo, parestesias"],["Lupus y autoinmunes","Ansiedad o labilidad","Fatiga intensa"]]}],
+["Diátesis-estrés y eventos vitales",["Los trastornos afectivos surgen del cruce entre una vulnerabilidad previa (biológica y de carácter) y estresores contingentes."],"Si dos personas sufren el mismo despido y solo una se deprime, ¿qué causó la depresión: el despido o la historia previa de esa persona?","Kendler et al. (2003)",{c:[["Pérdida irreversible","Muerte, ruptura, pérdida del hogar: cuadros depresivos"],["Amenaza persistente","Diagnóstico pendiente, juicio incierto: cuadros ansiosos"],["Humillación o atrapamiento","Infidelidad pública, despido deshonroso: depresión melancólica profunda"]]}],
+["Experiencias adversas en la infancia (ACE)",["CDC-Kaiser (Felitti): 10 categorías de maltrato y disfunción del hogar; efecto dosis-respuesta acumulativo.","Adversidad temprana: maduración acelerada de la amígdala y los circuitos de saliencia a costa de la corteza prefrontal."],"Si el maltrato infantil multiplica por doce el riesgo de intento de suicidio, ¿no es prevenirlo la medida de salud mental más urgente?","Felitti et al. (1998)",{u:"×",bar:[["Referencia: 0 ACE",1],["Depresión adulta (≥ 4 ACE)",4.6],["Intento de suicidio (≥ 4 ACE)",12.2]]}],
+["Estilos de apego y reactividad afectiva",[],"Si un adulto entra en pánico porque su pareja no responde un mensaje en dos horas, ¿su miedo habla de la pareja actual o de cómo lo cuidaron de niño?","Ainsworth et al. (1978)",{tb:[["Estilo","Reactividad afectiva"],["Seguro","Regula el afecto buscando contacto; tolera soledad e incertidumbre"],["Ansioso o preocupado","Alarma hiperactivada; vigila señales de abandono; riesgo de ansiedad y depresión anaclítica"],["Evitativo","Desactiva el afecto; aislamiento y somatización"],["Desorganizado","Oscila entre buscar y temer el contacto; desregulación afectiva grave y trauma relacional"]]}],
+["Neuroticismo y afectividad negativa",["Neuroticismo (Big Five): el rasgo más consistentemente asociado a ansiedad y depresión.","Disposición estable a sentir emociones aversivas (miedo, tristeza, culpa, ira) ante estresores mínimos.","Afectividad negativa (Barlow): no predice qué trastorno, sino un sesgo atencional hacia amenazas y pérdidas."],"Si el neuroticismo dura toda la vida, ¿cuándo es un rasgo de personalidad y cuándo es un trastorno?","Kotov et al. (2010)"],
+["Determinantes sociales de la salud",["Gradiente socioeconómico (Marmot, OMS): la salud mental no se distribuye al azar.","Factores: pobreza, inseguridad habitacional, deudas, desempleo, discriminación de género y violencia del barrio.","Carga alostática colectiva: la precariedad mantiene activación simpática y gasto metabólico continuo.","Medicalización descontextualizada: llamar «déficit cerebral» a una angustia con entorno insostenible."],"Si un paciente tiene angustia porque no puede pagar el alquiler, ¿es correcto explicarle que su problema está en el cerebro?","Marmot et al. (2008)"],
+["Transiciones de rol y crisis vitales",["Hitos que obligan a reorganizarse: empleo o pérdida de empleo, nido vacío, ruptura de pareja, menopausia o andropausia, jubilación.","Fracaso adaptativo: quedarse en un rol que ya no existe sin construir un proyecto nuevo."],"¿Por qué para muchas personas jubilarse se siente más como una pérdida que como una liberación?","",{f:[["Primer empleo"],["Hijos se van"],["Ruptura"],["Menopausia o andropausia"],["Jubilación"]]}],
+["Trastornos adaptativos",["Categoría bisagra entre reacción adaptativa y trastorno afectivo mayor.","Inicio ≤ 3 meses tras el estresor; desproporción y deterioro funcional.","No cumple criterios de otro trastorno ni agrava uno previo.","Termina ≤ 6 meses después de cesar el estresor."],"Si los síntomas desaparecen solos seis meses después de resolver el problema, ¿fue realmente una enfermedad?","APA (2022)"],
+["La pareja: erosión del vínculo",[],"Cuando la depresión apaga las ganas de hablar y de tocar, ¿cómo distingue una pareja entre un síntoma y el fin del amor?","",{c:[["En la depresión","Retirada afectiva y anhedonia compartida; menos libido y evitación del contacto (vivida como desamor); sobrecarga del cuidador que deriva en resentimiento o culpa"],["En la ansiedad","Demandas constantes de reaseguro que agotan al otro; vida social limitada por conductas evitativas o agorafóbicas"]]}],
+["Parentalidad y transmisión intergeneracional",[],"Si los hijos de padres ansiosos aprenden a temer al mundo antes de conocerlo, ¿cuánto es genética y cuánto imitación?","Goodman et al. (2011)",{c:[["Depresión posparto","Menos respuesta contingente, voz plana y menos contacto visual madre-bebé: alteración del apego temprano"],["Modelado de la ansiedad","Padres con TAG o fobia social transmiten afrontamiento evitativo y una visión amenazante del mundo"],["Parentificación","El hijo cuida emocionalmente al padre deprimido y suprime sus propias necesidades"]]}],
+["Pseudodemencia depresiva",["Afecta sobre todo funciones ejecutivas, memoria de trabajo y velocidad; memoria remota preservada; rendimiento variable en el día."],"¿Cuántos adultos mayores tienen diagnóstico de demencia irreversible cuando en realidad sufren una depresión no detectada?","",{tb:[["","Demencia (Alzheimer)","Pseudodemencia depresiva"],["Inicio","Insidioso, no fechable","Subagudo, fechable con el episodio"],["Conciencia del déficit","Anosognosia: minimiza fallas","Aumentada: se queja y se angustia"],["Conducta en la prueba","Disimula errores con rodeos","Se rinde: «no sé», «no puedo»"],["Afecto","Lábil, superficial o indiferente","Triste, desesperanzado o ansioso"]]}],
+["Depresión y corazón",["Tras un infarto agudo, la depresión mayor multiplica por 3 el riesgo de mortalidad al primer año.","Mecanismos: disfunción endotelial (menos óxido nítrico), hiperreactividad plaquetaria y menor variabilidad de la frecuencia cardíaca (menos tono vagal, más predominio simpático arritmogénico)."],"Si la depresión tras un infarto pesa tanto como el colesterol alto, ¿por qué el cardiólogo mide el colesterol pero rara vez pregunta por el ánimo?","Carney y Freedland (2017)",{f:[["Depresión"],["Menos tono vagal y menor VFC"],["Disfunción endotelial y plaquetas"],["Más eventos cardiacos y mortalidad"]]}],
+["Carga global: absentismo y presentismo",["La OMS sitúa ansiedad y depresión entre las primeras causas de años vividos con discapacidad.","Absentismo: días de incapacidad. Presentismo: se acude al trabajo con rendimiento cognitivo reducido."],"Si una empresa celebra que nadie falta al trabajo, ¿sabe cuántos empleados están en su escritorio con la mente agotada?","",{bar:[["Presentismo: parte del costo",70,"≈ 70 %"],["Remisión con déficit ejecutivo",50,"hasta ≈ 50 %"]]}],
+["Evaluación del riesgo suicida",["Preguntar directamente por suicidio no induce la idea y permite hablar del dolor en un entorno seguro."],"¿Por qué a muchos médicos les cuesta más preguntar por ideas de suicidio que explorar el abdomen?","Turecki y Brent (2016)",{c:[["Factores estáticos","Intentos previos (mejor predictor individual), suicidio en la familia, sexo masculino (métodos más letales), edad avanzada, abuso de sustancias"],["Factores dinámicos","Desesperanza severa, dolor psíquico insoportable, insomnio intratable, agitación con ansiedad intensa, impulsividad, acceso a un método letal"]]}],
+["Tamizaje: PHQ-9 y GAD-7",[],"Si un cuestionario da 8 puntos pero el paciente dice que no puede más, ¿a quién creemos: al puntaje o a la persona?","Ítem 9 del PHQ-9 = ideas de muerte: evaluar directo. Kroenke (2001); Spitzer (2006)",{tb:[["Puntaje","PHQ-9 (depresión, 0–27)","GAD-7 (ansiedad, 0–21)"],["0–4","Mínima","Mínima"],["5–9","Leve","Leve"],["10–14","Moderada (corte habitual ≥ 10)","Moderada (corte habitual ≥ 10)"],["15–19","Moderadamente grave","Grave (15–21)"],["20–27","Grave","—"]]}],
+["Algoritmo de integración diagnóstica",["Resultado: formulación diagnóstica biopsicosocial integral."],"Al escribir un diagnóstico, ¿entendimos lo que le pasa al paciente o solo pusimos un código para cerrar la consulta?","",{f:[["1. Síndrome","¿Ansioso, depresivo o mixto?"],["2. Descarte orgánico","Fármacos, sustancias, tiroides, laboratorio"],["3. Curso","¿Primer episodio o recurrencia? ¿Hipomanía previa?"],["4. Ecología","Estresor actual, familia, soporte social"],["5. Gravedad y riesgo","Deterioro funcional e ideación suicida"]]}],
+["Clausura: brújula, no identidad",["El paciente no «es un depresivo»: atraviesa un episodio depresivo mayor.","Reificación: convertir una etiqueta descriptiva en destino.","Tristeza, duelo, miedo y duda son marcas normales de estar vivos y ser vulnerables.","Tarea médica: intervenir para evitar la destrucción del paciente sin patologizar el dolor legítimo."],"Frente a una persona que sufre, ¿usamos el manual para poner distancia técnica o para entender qué parte de su vida necesita ayuda?"]
+];
+const R=[
+"Ainsworth, M. D. S., Blehar, M. C., Waters, E., & Wall, S. (1978). <i>Patterns of attachment: A psychological study of the strange situation.</i> Erlbaum.",
+"Alexopoulos, G. S., et al. (1997). «Vascular depression» hypothesis. <i>Archives of General Psychiatry, 54</i>(10), 915–922.",
+"American Psychiatric Association. (2022). <i>Diagnostic and statistical manual of mental disorders</i> (5th ed., text rev.).",
+"Carney, R. M., & Freedland, K. E. (2017). Depression and coronary heart disease. <i>Nature Reviews Cardiology, 14</i>(3), 145–155.",
+"Epperson, C. N., et al. (2012). Premenstrual dysphoric disorder: Evidence for a new category for DSM-5. <i>American Journal of Psychiatry, 169</i>(5), 465–475.",
+"Felitti, V. J., et al. (1998). Relationship of childhood abuse and household dysfunction to many of the leading causes of death in adults: The Adverse Childhood Experiences (ACE) Study. <i>American Journal of Preventive Medicine, 14</i>(4), 245–258.",
+"Goodman, S. H., et al. (2011). Maternal depression and child psychopathology: A meta-analytic review. <i>Clinical Child and Family Psychology Review, 14</i>(1), 1–27.",
+"Kendler, K. S., Hettema, J. M., Butera, F., Gardner, C. O., & Prescott, C. A. (2003). Life event dimensions of loss, humiliation, entrapment, and danger in the prediction of onset of major depression and generalized anxiety. <i>Archives of General Psychiatry, 60</i>(8), 789–796.",
+"Kessler, R. C., et al. (2005). Lifetime prevalence and age-of-onset distributions of DSM-IV disorders in the National Comorbidity Survey Replication. <i>Archives of General Psychiatry, 62</i>(6), 593–602.",
+"Kotov, R., et al. (2010). Linking «big» personality traits to anxiety, depressive, and substance use disorders: A meta-analysis. <i>Psychological Bulletin, 136</i>(5), 768–821.",
+"Kroenke, K., Spitzer, R. L., & Williams, J. B. W. (2001). The PHQ-9: Validity of a brief depression severity measure. <i>Journal of General Internal Medicine, 16</i>(9), 606–613.",
+"Marmot, M., et al. (2008). Closing the gap in a generation: Health equity through action on the social determinants of health. <i>The Lancet, 372</i>(9650), 1661–1669.",
+"McEwen, B. S. (2003). Mood disorders and allostatic load. <i>Biological Psychiatry, 54</i>(3), 200–207.",
+"McGowan, P. O., et al. (2009). Epigenetic regulation of the glucocorticoid receptor in human brain associates with childhood abuse. <i>Nature Neuroscience, 12</i>(3), 342–348.",
+"McIntyre, R. S., et al. (2015). The prevalence and illness characteristics of DSM-5-defined «mixed feature specifier» in adults with major depressive disorder and bipolar disorder: Results from the International Mood Disorders Collaborative Project. <i>Journal of Affective Disorders, 172,</i> 259–264.",
+"Miller, A. H., & Raison, C. L. (2016). The role of inflammation in depression: From evolutionary imperative to modern treatment target. <i>Nature Reviews Immunology, 16</i>(1), 22–34.",
+"Olbert, C. M., Gala, G. J., & Tupler, L. A. (2014). Quantifying heterogeneity attributable to polythetic diagnostic criteria: Theoretical framework and empirical application. <i>Journal of Abnormal Psychology, 123</i>(2), 452–462.",
+"Østergaard, S. D., Jensen, S. O. W., & Bech, P. (2011). The heterogeneity of the depressive syndrome: When numbers get serious. <i>Acta Psychiatrica Scandinavica, 124</i>(6), 495–496.",
+"Roy-Byrne, P. P., Craske, M. G., & Stein, M. B. (2006). Panic disorder. <i>The Lancet, 368</i>(9540), 1023–1032.",
+"Shear, K., Jin, R., Ruscio, A. M., Walters, E. E., & Kessler, R. C. (2006). Prevalence and correlates of estimated DSM-IV child and adult separation anxiety disorder in the National Comorbidity Survey Replication. <i>American Journal of Psychiatry, 163</i>(6), 1074–1083.",
+"Spitzer, R. L., Kroenke, K., Williams, J. B. W., & Löwe, B. (2006). A brief measure for assessing generalized anxiety disorder: The GAD-7. <i>Archives of Internal Medicine, 166</i>(10), 1092–1097.",
+"Sullivan, P. F., Daly, M. J., & O'Donovan, M. (2012). Genetic architectures of psychiatric disorders: The emerging picture and its implications. <i>Nature Reviews Genetics, 13</i>(8), 537–551.",
+"Turecki, G., & Brent, D. A. (2016). Suicide and suicidal behaviour. <i>The Lancet, 387</i>(10024), 1227–1239.",
+"Wakefield, J. C. (2013). DSM-5 grief scorecard: Assessment and outcomes of proposals to pathologize grief. <i>World Psychiatry, 12</i>(2), 171–173.",
+"Yerkes, R. M., & Dodson, J. D. (1908). The relation of strength of stimulus to rapidity of habit-formation. <i>Journal of Comparative Neurology and Psychology, 18</i>(5), 459–482.",
+"@Cómo citar esta clase: Sánchez Ceniceros, L. M. (2026). <i>Diagnóstico, epidemiología y ecología del afecto: Nosotaxia DSM-5-TR, factores de riesgo, desencadenantes y espectro de la normalidad</i> [Material de clase]."];
+for(let i=0;i<R.length;i+=9)S.push(["Referencias"+(i?" (continuación)":""),[],"","",{bib:R.slice(i,i+9)}]);
+const st=document.getElementById("st"),N=S.length;let cur=0;
+let ca=-1,f0=0;const AC=[],FS=[],PO=[];S.forEach((s,i)=>{const f=s[0]===AS[ca+1];if(f){ca++;f0=i}AC.push(ca);FS.push(f);PO.push(i-f0)});
+S.forEach((s,i)=>{
+ const a=AC[i],o=s[4]||{},d=document.createElement("div");
+ d.className="sl"+(i?"":" cv")+(o.bib?" bibs":"")+(FS[i]?" f":"")+(o.dn?" dn":"");d.style.setProperty("--c",K[a]);d.style.setProperty("--c2",K2[a]);d.style.setProperty("--t",K[a]+"18");
+ const q=s[2]?`<div class="q"><b>${/^Clausura/.test(s[0])?"Pregunta final para el grupo":"Para reflexionar"}</b>${s[2]}</div>`:"";
+ if(!i){d.innerHTML=`<div class="act">${A[0]}</div><h1>Diagnóstico, epidemiología y ecología del afecto</h1><h2>Nosotaxia DSM-5-TR, factores de riesgo, desencadenantes y espectro de la normalidad</h2><p>Ansiedad y depresión: de la normalidad al trastorno</p>${q}`}
+ else{
+  let h=(FS[i]?`<div class="act">${A[a]}</div>`:"")+`<h1>${s[0]}</h1>`;
+  if(s[1].length){const u=`<ul>${s[1].map((x,j)=>`<li style="--d:${j}">${x}</li>`).join("")}</ul>`;h+=o.net?`<div class="row">${u}<svg id="net" viewBox="0 0 600 350"></svg></div>`:u}
+  if(o.f)h+=`<div class="fl">${o.f.map((x,j)=>`<div class="x" style="--d:${j}"><b>${x[0]}</b>${x[1]?`<span>${x[1]}</span>`:""}</div>${j<o.f.length-1&&!o.n?'<i class="ar">&rarr;</i>':""}`).join("")}</div>`;
+  if(o.c)h+=`<div class="fl cd">${o.c.map((x,j)=>`<div class="x" style="--d:${j}"><b>${x[0]}</b><span>${x[1]}</span></div>`).join("")}</div>`;
+  if(o.tb)h+=`<table><tr>${o.tb[0].map(x=>`<th>${x}</th>`).join("")}</tr>${o.tb.slice(1).map((r,j)=>`<tr style="--d:${j}">${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</table>`;
+  if(o.bar)h+=`<div class="bars">${o.bar.map((x,j)=>`<div class="br" style="--d:${j}"><span>${x[0]}</span><i style="--k:${x[1]/Math.max(...o.bar.map(y=>y[1]))}"></i><b>${x[2]||x[1]+(o.u||"")}</b></div>`).join("")}</div>`;
+  if(o.ln)h+=`<div class="lc"></div>`;if(o.hub)h+=`<div class="hb"></div>`;
+  if(o.mn)h+=`<div class="mn"></div>`;
+  if(o.tab)h+=`<div class="tb"><div class="tl">${o.tab.map((x,j)=>`<button>${x[0]}</button>`).join("")}</div><div class="tp"></div></div>`;
+  if(o.bib)h+=`<div class="bib">${o.bib.map(x=>x[0]=="@"?`<p class="me">${x.slice(1)}</p>`:`<p>${x}</p>`).join("")}</div>`;
+  d.innerHTML=h+q+`<div class="ft"><span>${s[3]||""}</span><span>${i+1} / ${N}</span></div>`;
+ }
+ d.insertAdjacentHTML("beforeend",cs(a,PO[i],i==0));st.appendChild(d);if(o.tab)tabs(d,o.tab);if(o.net)net(d);if(o.mn)mn(d);if(o.ln)ln(d,o.ln);if(o.hub)hub(d,o.hub);
+});
+function tabs(d,T){const b=[...d.querySelectorAll(".tl button")],p=d.querySelector(".tp");
+ const go=j=>{if(!T[j])return;b.forEach((x,k)=>x.classList.toggle("sel",k==j));p.innerHTML=`<b>${T[j][0]}</b><br>${T[j][1]}`;p.style.animation="none";p.offsetWidth;p.style.animation=""};
+ b.forEach((x,j)=>x.onclick=e=>{e.stopPropagation();go(j)});d._go=go;go(0)}
+function net(d){const N=[["Tristeza",85,50,0],["Anhedonia",85,150,0],["Culpa",85,250,0],["Insomnio",300,50,2],["Fatiga",300,150,2],["Concentración",300,250,2],["Preocupación",515,50,1],["Tensión",515,150,1],["Inquietud",515,250,1]],
+ Ed=[[0,1],[1,2],[0,2],[0,3],[1,4],[2,5],[3,4],[4,5],[3,6],[4,7],[5,8],[6,7],[7,8],[5,6]],C=["#2b3a8f","#a4161a","#5b2a86"],s=d.querySelector("#net");let h="",sel=-1;
+ Ed.forEach(e=>h+=`<line class="ed" data-a="${e[0]}" data-b="${e[1]}" x1="${N[e[0]][1]}" y1="${N[e[0]][2]}" x2="${N[e[1]][1]}" y2="${N[e[1]][2]}" stroke="#8a93a6" stroke-width="3"/>`);
+ N.forEach((n,i)=>h+=`<g class="nd" data-i="${i}"><rect x="${n[1]-80}" y="${n[2]-23}" width="160" height="46" fill="${C[n[3]]}"/><text x="${n[1]}" y="${n[2]+7}" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">${n[0]}</text></g>`);
+ s.innerHTML=h+`<text x="300" y="340" text-anchor="middle" font-size="20" fill="#434c60">Clic en un síntoma para ver sus conexiones</text>`;
+ s.querySelectorAll(".nd").forEach(g=>g.onclick=e=>{e.stopPropagation();const i=+g.dataset.i;sel=sel==i?-1:i;
+  s.querySelectorAll(".ed").forEach(l=>{const on=sel<0||l.dataset.a==sel||l.dataset.b==sel;l.style.opacity=on?1:.1;l.setAttribute("stroke",sel>=0&&on?"#111a2e":"#8a93a6")});
+  s.querySelectorAll(".nd").forEach(m=>{const j=+m.dataset.i,on=sel<0||j==sel||Ed.some(e=>(e[0]==sel&&e[1]==j)||(e[1]==sel&&e[0]==j));m.style.opacity=on?1:.25})})}
+const IC=['<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>','<path d="M7 3h10v3l-4 6 4 6v3H7v-3l4-6-4-6z"/>','<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>','<path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/>','<circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/>','<circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="18" r="2.5"/><path d="M12 7.5L5 15.5M12 7.5l7 8M7.5 18h9"/>','<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>','<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM6 19h13"/>'];
+function cs(a,p,full){let s=a*7919+13;const r=()=>(s=s*16807%2147483647)/2147483647,P=[];
+ for(let i=0;i<18;i++)P.push([34+r()*362,22+r()*296]);
+ const n=full?18:Math.min(18,5+p*2);let h="";
+ for(let i=1;i<n;i++){const D=P.slice(0,i).map((q,j)=>[(q[0]-P[i][0])**2+(q[1]-P[i][1])**2,j]).sort((x,y)=>x[0]-y[0]);
+  h+=`<line x1="${P[i][0]|0}" y1="${P[i][1]|0}" x2="${P[D[0][1]][0]|0}" y2="${P[D[0][1]][1]|0}"/>`;
+  if(D[1]&&D[1][0]<14000)h+=`<line x1="${P[i][0]|0}" y1="${P[i][1]|0}" x2="${P[D[1][1]][0]|0}" y2="${P[D[1][1]][1]|0}"/>`}
+ P.slice(0,n).forEach((q,i)=>h+=`<circle cx="${q[0]|0}" cy="${q[1]|0}" r="${3+i%4*1.6}"${i==n-1&&!full?' class="nw"':i%5==0?` class="tw" style="animation-delay:${i%7*.5}s"`:""}/>`);
+ return `<svg class="cs" viewBox="0 0 430 340">${h}</svg>`}
+function mn(d){
+ const L=["Ambiente","Conducta","Afecto","Cuerpo","Biología"],
+ Nn=[["Estrés crónico",0],["Pérdida",0],["Rutina irregular",0],["Evitación",1],["Retiro social",1],["Actividad",1],["Preocupación",2],["Anhedonia",2],["Irritabilidad",2],["Insomnio",3],["Fatiga",3],["Tensión",3],["Eje HHA",4],["Inflamación",4],["Reloj y hormonas",4]],
+ Ed=[[0,3],[0,4],[1,4],[2,5],[2,3],[3,6],[3,8],[4,7],[5,7],[5,8],[6,11],[6,9],[7,10],[7,9],[8,11],[8,9],[9,14],[9,12],[10,13],[10,14],[11,12],[11,13]],
+ TJ=[["Cascada ansioso-depresiva",[[0],[3,6],[11,12],[9,13,10],[4,7]],["Estrés crónico sostenido","Evitación y preocupación: se enciende la alarma","Tensión corporal y eje HHA hiperactivado","Se rompe el sueño; fatiga e inflamación","Retiro social y anhedonia: el apagón"]],
+  ["Ritmo y bipolaridad",[[2],[5],[8,9],[14],[10,7]],["Rutinas irregulares","Actividad al alza","Menos sueño e irritabilidad","El reloj circadiano se desajusta","Caída: fatiga y anhedonia"]],
+  ["Sensibilidad hormonal cíclica",[[14],[9,12],[11,8],[-1]],["Cambio hormonal normal del ciclo","Sueño alterado y eje HHA más reactivo","Tensión e irritabilidad","Con la menstruación el cuadro cede"]]],
+ k=[0,0,0,0,0],P=Nn.map(n=>[250+190*(k[n[1]]++),32+64*n[1]]),m=d.querySelector(".mn");
+ let h=`<svg viewBox="0 0 760 320">`;
+ L.forEach((x,i)=>h+=`<rect x="0" y="${i*64}" width="760" height="64" style="fill:${i%2?"none":"var(--t)"}"/><text x="10" y="${i*64+38}" font-size="19" font-weight="700" style="fill:var(--c)">${x}</text>`);
+ Ed.forEach((e,i)=>h+=`<line id="e${i}" x1="${P[e[0]][0]}" y1="${P[e[0]][1]}" x2="${P[e[1]][0]}" y2="${P[e[1]][1]}"/>`);
+ Nn.forEach((n,i)=>h+=`<g id="n${i}" class="mnn"><rect x="${P[i][0]-88}" y="${P[i][1]-19}" width="176" height="38"/><text x="${P[i][0]}" y="${P[i][1]+7}" text-anchor="middle" font-size="19" font-weight="700">${n[0]}</text></g>`);
+ m.innerHTML=h+`</svg><div class="tj">${TJ.map(x=>`<button>${x[0]}</button>`).join("")}<div class="dots"></div><div class="cap"></div></div>`;
+ const B=[...m.querySelectorAll("button")],cap=m.querySelector(".cap"),dt=m.querySelector(".dots"),sv=m.querySelector("svg");let j=0,s=0,tm=0,pz=0;
+ const draw=()=>{const T=TJ[j],A=new Set();for(let q=0;q<=s;q++)T[1][q].forEach(n=>n<0?A.clear():A.add(n));
+  Nn.forEach((_,i)=>{const g=m.querySelector("#n"+i);g.classList.toggle("a",A.has(i));g.classList.toggle("nw",T[1][s].includes(i))});
+  Ed.forEach((e,i)=>m.querySelector("#e"+i).classList.toggle("a",A.has(e[0])&&A.has(e[1])));
+  cap.innerHTML=`<b>T${s+1}</b> ${T[2][s]}`;dt.innerHTML=T[1].map((_,q)=>`<span class="${q<=s?"on2":""}"></span>`).join("");B.forEach((b,q)=>b.classList.toggle("sel",q==j))};
+ d._play=()=>{clearInterval(tm);pz=0;tm=setInterval(()=>{s=(s+1)%TJ[j][1].length;draw()},2000)};
+ d._stop=()=>clearInterval(tm);
+ d._go=q=>{if(!TJ[q])return;j=q;s=0;draw();d._play()};
+ B.forEach((b,q)=>b.onclick=e=>{e.stopPropagation();d._go(q)});
+ sv.onclick=e=>{e.stopPropagation();pz=!pz;pz?clearInterval(tm):d._play()};
+ draw()}
+function ln(d,c){const W=760,H=c.h||250,L=60,R=W-20,T=14,B=H-44,n=Math.max(...c.s.map(q=>q[1].length)),mx=Math.max(...c.s.flatMap(q=>q[1]),c.th?c.th[0]:0)*1.05,X=i=>L+i*(R-L)/(n-1),Y=v=>B-v*(B-T)/mx,CL=["var(--c)","#c58b2a","#2fa89c"];
+ let h=`<svg viewBox="0 0 ${W} ${H}">`;
+ (c.z||[]).forEach(z=>h+=`<rect x="${L+z[0]*(R-L)}" y="${T}" width="${(z[1]-z[0])*(R-L)}" height="${B-T}" style="fill:var(--t)"/><text x="${L+(z[0]+z[1])/2*(R-L)}" y="${T+26}" text-anchor="middle" font-size="19" font-weight="700" style="fill:var(--c)">${z[2]}</text>`);
+ h+=`<path d="M${L} ${T}V${B}H${R}" fill="none" stroke="#8a93a6" stroke-width="2"/>`;
+ if(c.th)h+=`<line x1="${L}" x2="${R}" y1="${Y(c.th[0])}" y2="${Y(c.th[0])}" stroke="#8a93a6" stroke-width="2" stroke-dasharray="7 7"/><text x="${R}" y="${Y(c.th[0])-6}" text-anchor="end" font-size="18" style="fill:#434c60">${c.th[1]}</text>`;
+ c.s.forEach((q,k)=>h+=`<polyline class="pl" pathLength="1" fill="none" stroke-width="5" stroke-linejoin="round" style="stroke:${CL[k]}" points="${q[1].map((v,i)=>X(i)+","+Y(v)).join(" ")}"/>`);
+ h+=`<text x="${(L+R)/2}" y="${H-8}" text-anchor="middle" font-size="19" style="fill:#434c60">${c.xl||""}</text><text x="16" y="${(T+B)/2}" text-anchor="middle" font-size="19" style="fill:#434c60" transform="rotate(-90 16 ${(T+B)/2})">${c.yl||""}</text>`;
+ d.querySelector(".lc").innerHTML=h+`</svg><div class="lg">${c.s.length>1?c.s.map((q,k)=>`<span style="color:${CL[k]}">&#9632; ${q[0]}</span>`).join(""):""}</div>`}
+function hub(d,c){const W=900,H=c.h||240,cx=W/2,cy=H/2,n=c.s.length,rx=335,ry=H/2-26;let h=`<svg viewBox="0 0 ${W} ${H}">`;
+ const P=c.s.map((x,i)=>{const a=-Math.PI/2+i*2*Math.PI/n;return[cx+Math.cos(a)*rx,cy+Math.sin(a)*ry]});
+ P.forEach(p=>h+=`<line x1="${cx}" y1="${cy}" x2="${p[0]}" y2="${p[1]}" style="stroke:var(--c);stroke-width:3;stroke-opacity:.5"/>`);
+ P.forEach((p,i)=>h+=`<g class="hn" style="--d:${i}"><rect x="${p[0]-95}" y="${p[1]-20}" width="190" height="40"/><text x="${p[0]}" y="${p[1]+7}" text-anchor="middle" font-size="19" font-weight="700">${c.s[i]}</text></g>`);
+ h+=`<g class="hc"><rect x="${cx-190}" y="${cy-30}" width="380" height="60" rx="30"/><text x="${cx}" y="${cy+7}" text-anchor="middle" font-size="20" font-weight="700">${c.c}</text></g>`;
+ d.querySelector(".hb").innerHTML=h+"</svg>"}
+const bar=document.createElement("div");bar.id="bar";
+S.forEach((s,i)=>{const t=document.createElement("i");t.style.background=K[AC[i]];bar.appendChild(t)});
+st.appendChild(bar);const tv=document.createElement("div");tv.id="tv";st.appendChild(tv);
+const sl=[...st.querySelectorAll(".sl")],tk=[...bar.children];
+function show(n){
+ cur=Math.max(0,Math.min(N-1,n));
+ sl.forEach((e,i)=>e.classList.toggle("on",i==cur));
+ tk.forEach((t,i)=>t.classList.toggle("d",i<=cur));tv.style.left=((cur+.5)/N*1280)+"px";tv.style.color=K[AC[cur]];if(tv.dataset.a!=AC[cur]){tv.dataset.a=AC[cur];tv.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[AC[cur]]}</svg>`}
+ sl.forEach(e=>e._stop&&e._stop());if(sl[cur]._play)sl[cur]._play();
+ const e=sl[cur];let f=1;e.style.setProperty("--f",f);
+ while(e.scrollHeight>e.clientHeight+1&&f>.78){f-=.03;e.style.setProperty("--f",f)}
+ history.replaceState(null,"","#"+(cur+1));
+}
+function fit(){const s=Math.min(innerWidth/1280,innerHeight/720);st.style.transform=`translate(-50%,-50%) scale(${s})`;show(cur)}
+addEventListener("resize",fit);
+addEventListener("keydown",e=>{
+ const k=e.key;
+ if(["ArrowRight","ArrowDown","PageDown"," ","Enter"].includes(k)){e.preventDefault();show(cur+1)}
+ else if(["ArrowLeft","ArrowUp","PageUp","Backspace"].includes(k)){e.preventDefault();show(cur-1)}
+ else if(k=="Home")show(0);else if(k=="End")show(N-1);
+ else if(/^[1-9]$/.test(k)&&sl[cur]._go)sl[cur]._go(+k-1);
+ else if(k=="f"||k=="F"){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}
+});
+addEventListener("click",e=>show(e.clientX<innerWidth/3?cur-1:cur+1));
+cur=Math.max(0,(parseInt(location.hash.slice(1))||1)-1);fit();
+</script>
+</body>
+</html>

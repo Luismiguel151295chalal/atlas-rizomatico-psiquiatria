@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trastorno Bipolar - Bloque 2: Fases Agudas y Estados Mixtos (Slides 11-20)</title>
+  <style>
+    :root {
+      --bg-main: #ffffff;
+      --bg-card: #f8fafc;
+      --bg-card-alt: #f1f5f9;
+      --border-color: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #334155;
+      --accent-blue: #0284c7;
+      --accent-dark: #0369a1;
+      --accent-teal: #0f766e;
+      --accent-warn: #b45309;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #f1f5f9;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .deck-container {
+      width: 100%;
+      max-width: 1150px;
+      height: 720px;
+      background: var(--bg-main);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 24px;
+      background: #ffffff;
+      border-bottom: 2px solid var(--accent-blue);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .badge-module {
+      background: #e0f2fe;
+      color: var(--accent-dark);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .slide-viewport {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      padding: 28px 36px 20px 36px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #ffffff;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    .slide-header {
+      margin-bottom: 16px;
+    }
+
+    .slide-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--accent-dark);
+      line-height: 1.25;
+      margin-bottom: 4px;
+    }
+
+    .slide-subtitle {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .slide-body {
+      flex: 1;
+      display: grid;
+      gap: 16px;
+      align-content: stretch;
+      margin-bottom: 14px;
+    }
+
+    .grid-2-col {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .grid-3-col {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .grid-2-1 {
+      grid-template-columns: 1.6fr 1fr;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      margin-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-content {
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: var(--text-main);
+      flex: 1;
+    }
+
+    .card-content ul {
+      list-style-type: none;
+    }
+
+    .card-content li {
+      margin-bottom: 8px;
+      position: relative;
+      padding-left: 14px;
+    }
+
+    .card-content li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--accent-blue);
+      font-weight: bold;
+    }
+
+    .highlight-term {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .alert-card {
+      border-left: 4px solid var(--accent-warn);
+      background: #fffbeb;
+    }
+
+    .reflection-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--accent-teal);
+      border-top: 1px solid var(--border-color);
+      border-right: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+      padding: 10px 16px;
+      border-radius: 0 6px 6px 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .reflection-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--accent-teal);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      padding-top: 2px;
+    }
+
+    .reflection-text {
+      font-size: 0.86rem;
+      color: var(--text-main);
+      font-style: italic;
+      line-height: 1.35;
+    }
+
+    .footer-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 24px;
+      background: #ffffff;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .nav-controls {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-alt);
+      border-color: #94a3b8;
+    }
+
+    .btn-primary {
+      background: var(--accent-blue);
+      color: #ffffff;
+      border-color: var(--accent-blue);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
+    }
+
+    .slide-counter {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .deck-container {
+        border: none;
+        box-shadow: none;
+        height: auto;
+        max-width: 100%;
+      }
+      .header-bar, .footer-bar {
+        display: none;
+      }
+      .slide {
+        position: relative;
+        display: flex !important;
+        page-break-after: always;
+        height: 100vh;
+        border-bottom: 2px solid #ccc;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="deck-container">
+  <!-- Barra Superior -->
+  <div class="header-bar">
+    <span>Seminario de Residencia en Psiquiatría: Manejo Integral del Trastorno Bipolar</span>
+    <span class="badge-module">Bloque 2 de 4: Fases Agudas y Estados Mixtos</span>
+  </div>
+
+  <!-- Contenedor de Diapositivas -->
+  <div class="slide-viewport">
+
+    <!-- SLIDE 11 -->
+    <div class="slide active" data-index="11">
+      <div class="slide-header">
+        <h1 class="slide-title">11. Principios Terapéuticos en Fase Aguda y Polaridad</h1>
+        <p class="slide-subtitle">El concepto de estabilizador y la brújula de Colom & Vieta</p>
+      </div>
+      <div class="slide-body grid-2-col">
+        <div class="card">
+          <div class="card-title">Definición Operativa de Estabilizador</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Criterio dual (Bowden):</span> Fármaco que trata de forma eficaz una fase aguda (manía o depresión) sin inducir un viraje hacia el polo opuesto ni acelerar la frecuencia del ciclo.</li>
+              <li><span class="highlight-term">Diferenciación con sedantes:</span> La simple sedación no equivale a estabilidad biológica; el estabilizador modula vías intracelulares (GSK-3β, cascadas de inositol, canales iónicos).</li>
+              <li><span class="highlight-term">Supervivencia del tratamiento:</span> La eficacia aguda debe balancearse de inmediato con la tolerabilidad metabólica y neurológica a medio plazo.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Impacto de la Polaridad Predominante</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Regla de los dos tercios:</span> Pacientes con ≥67% de episodios previos en polo maníaco responden preferentemente a intervenciones "desde arriba" (Litio, Valproato, ASG).</li>
+              <li><span class="highlight-term">Elección anticipatoria:</span> El tratamiento elegido en la fase aguda suele ser el cimiento de la profilaxis; planificar el retiro o continuidad desde el día uno.</li>
+              <li><span class="highlight-term">Prevención de iatrogenia:</span> Evitar polifarmacia desorganizada mediante la optimización de dosis diana basada en niveles plasmáticos.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">¿Por qué iniciar un tratamiento antimaniaco sin considerar la polaridad histórica del paciente puede predisponer a una depresión refractaria meses después?</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 12 -->
+    <div class="slide" data-index="12">
+      <div class="slide-header">
+        <h1 class="slide-title">12. Manía Aguda: Monoterapias de Primera Línea</h1>
+        <p class="slide-subtitle">Evidencia CANMAT/ISBD: Litio, Anticonvulsivantes y Antipsicóticos Atípicos</p>
+      </div>
+      <div class="slide-body grid-3-col">
+        <div class="card">
+          <div class="card-title">Carbonato de Litio</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Perfil idóneo:</span> Manía clásica eufórica pura, historia familiar de buena respuesta a litio, curso episódico con intervalos libres.</li>
+              <li><span class="highlight-term">Rango agudo:</span> <span class="highlight-term">0.8 a 1.2 mEq/L</span>. Dosis inicial 600-900 mg/día con control a los 5-7 días.</li>
+              <li><span class="highlight-term">Latencia:</span> Inicio de respuesta clínica observable entre los días 6 y 10.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Valproato / Divalproato</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Perfil idóneo:</span> Manía disfórica, subtipos con características mixtas, comorbilidad con TCE o abuso de sustancias.</li>
+              <li><span class="highlight-term">Carga oral rápida:</span> <span class="highlight-term">20 mg/kg/día</span>. Alcanza niveles terapéuticos (valproemia: 80-120 mcg/mL) en 48-72 horas.</li>
+              <li><span class="highlight-term">Precaución:</span> Evitar en mujeres con potencial fértil (teratogenia mayor).</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Antipsicóticos de 2.ª Gen.</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Opciones validadas:</span> Quetiapina (400-800 mg), Aripiprazol (15-30 mg), Risperidona (2-6 mg), Olanzapina (10-20 mg), Cariprazina (3-6 mg), Asenapina (10-20 mg sublingual).</li>
+              <li><span class="highlight-term">Ventaja:</span> Mayor rapidez de acción que los estabilizadores clásicos (respuesta observable desde el día 2-3).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">Ante una manía pura sin psicosis, ¿cuándo es preferible asumir la latencia del litio frente a la rapidez de un antipsicótico atípico?</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 13 -->
+    <div class="slide" data-index="13">
+      <div class="slide-header">
+        <h1 class="slide-title">13. Estrategia de Biterapia en Manía Severa</h1>
+        <p class="slide-subtitle">Sinergia molecular y reducción del tiempo de estancia hospitalaria</p>
+      </div>
+      <div class="slide-body grid-2-col">
+        <div class="card">
+          <div class="card-title">Indicaciones de Biterapia desde el Día 1</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Gravedad clínica:</span> Puntuación en la escala YMRS > 30 puntos o compromiso funcional grave.</li>
+              <li><span class="highlight-term">Síntomas psicóticos:</span> Delirios de grandeza o perjuicio, alucinaciones congruentes o incongruentes con el humor.</li>
+              <li><span class="highlight-term">Riesgo conductual inminente:</span> Agresividad física, desinhibición de alto riesgo o agotamiento metabólico por insomnio continuo.</li>
+              <li><span class="highlight-term">Beneficio comprobado:</span> Acorta la estancia media hospitalaria entre 4 y 6 días frente a monoterapia.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Combinaciones de Elección y Desescalamiento</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Esquema estándar de oro:</span> <span class="highlight-term">Litio o Valproato + un Antipsicótico Atípico</span> (p. ej., Valproato + Olanzapina / Litio + Quetiapina o Aripiprazol).</li>
+              <li><span class="highlight-term">Sinergia neurobiológica:</span> Bloqueo dopaminérgico periférico rápido acoplado a la modulación de transcripción génica intracelular del catión o anticonvulsivante.</li>
+              <li><span class="highlight-term">Plan de desescalamiento:</span> Una vez consolidada la remisión por 3 a 6 meses, evaluar si el antipsicótico puede reducirse o retirarse si el estabilizador base es suficiente.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">¿Qué criterios objetivos debemos monitorizar para decidir si un paciente maníaco estabilizado con biterapia debe continuar ambos fármacos de por vida?</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 14 -->
+    <div class="slide" data-index="14">
+      <div class="slide-header">
+        <h1 class="slide-title">14. Manejo de la Agitación Psicomotriz en Urgencias</h1>
+        <p class="slide-subtitle">Algoritmo escalonado: del desescalamiento verbal a la intervención parenteral</p>
+      </div>
+      <div class="slide-body grid-3-col">
+        <div class="card">
+          <div class="card-title">1. Contención Ambiental</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Desescalamiento verbal:</span> Tono tranquilo, distancia física de seguridad, postura abierta, evitar confrontar delirios de forma directa.</li>
+              <li><span class="highlight-term">Reducción estimular:</span> Traslado a habitación silenciosa, luz tenue, retiro de objetos potencialmente contundentes.</li>
+              <li><span class="highlight-term">Ofrecimiento oral temprano:</span> Priorizar siempre la vía voluntaria frente a la forzada.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">2. Vía Oral Rápida</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Benzodiazepina + Atípico:</span> Lorazepam 1 a 2 mg sublingual + Olanzapina 10 mg bucodispersable (Zydis) o Risperidona 2 mg en solución oral.</li>
+              <li><span class="highlight-term">Ventaja:</span> Preserva la alianza terapéutica, inicio de acción en 20-30 minutos y menor percepción de agresión por parte del paciente.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">3. Vía Intramuscular</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Monoterapia atípica:</span> Olanzapina 10 mg IM o Aripiprazol 9.75 mg IM.</li>
+              <li><span class="highlight-term">Pauta clásica combinada:</span> Haloperidol 5 mg IM + Midazolam 5 mg IM o Prometazina 25-50 mg IM (para agitación refractaria grave con riesgo inminente).</li>
+              <li><span class="highlight-term">Monitorización:</span> Control de signos vitales, oximetría y nivel de conciencia post-administración.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">¿En qué momento la insistencia en el desescalamiento verbal se convierte en un riesgo para la seguridad física del paciente y del personal de guardia?</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 15 -->
+    <div class="slide" data-index="15">
+      <div class="slide-header">
+        <h1 class="slide-title">15. Alertas de Seguridad Crítica en Urgencias</h1>
+        <p class="slide-subtitle">Interacciones letales, distonías agudas y síndrome neuroléptico</p>
+      </div>
+      <div class="slide-body grid-2-col">
+        <div class="card alert-card">
+          <div class="card-title">⚠️ Olanzapina IM + Benzodiazepinas Parenterales</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Mecanismo del colapso:</span> Sinergia inhibitoria central en el tronco encefálico y desregulación del centro vasomotor y respiratorio.</li>
+              <li><span class="highlight-term">Riesgo documentado:</span> Hipotensión severa, bradicardia refractaria y depresión cardiorrespiratoria fatal.</li>
+              <li><span class="highlight-term">Ventana de seguridad:</span> Debe mediar un intervalo mínimo estricto de <span class="highlight-term">al menos 2 a 4 horas</span> entre la administración de Olanzapina IM y cualquier benzodiazepina parenteral (Lorazepam, Diazepam, Midazolam).</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Manejo de Distonía Aguda y Alertas Clínicas</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Distonía laringofaríngea/crisis oculógiras:</span> Espasmo súbito mediado por bloqueo D2 nigroestriatal masivo. Tratamiento inmediato con Biperideno 5 mg IM o Difenhidramina 25-50 mg IM/IV.</li>
+              <li><span class="highlight-term">Temblor en manía tratada:</span> El temblor grosero con diarrea no es extrapiramidalismo; exige descartar intoxicación por litio inmediatamente.</li>
+              <li><span class="highlight-term">Síndrome Neuroléptico Maligno (SNM):</span> Rigidez en rueda dentada, hipertermia, diaforesis, elevación de CPK y leucocitosis. Suspender antipsicóticos y estabilizadores de inmediato.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">¿Cómo protocolizar las órdenes médicas en el servicio de urgencias para evitar que enfermería administre Olanzapina y Lorazepam IM simultáneamente de forma inadvertida?</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 16 -->
+    <div class="slide" data-index="16">
+      <div class="slide-header">
+        <h1 class="slide-title">16. Manejo Ambulatorio Temprano de la Hipomanía</h1>
+        <p class="slide-subtitle">Egosintonía, alianza terapéutica diferida y el freno circadiano</p>
+      </div>
+      <div class="slide-body grid-2-1">
+        <div class="card">
+          <div class="card-title">La Dificultad de la Egosintonía y la Alianza Diferida</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Percepción de salud:</span> El paciente siente alta lucidez, sociabilidad y agudeza mental; la confrontación lógica directa genera hostilidad y rechazo al médico.</li>
+              <li><span class="highlight-term">El contrato preventivo:</span> Apelar al pacto previo formulado en eutimia: «Acordamos intervenir cuando durmieras menos de 4 horas para evitar la depresión severa que siempre sigue a estos períodos».</li>
+              <li><span class="highlight-term">Retiro de agonistas:</span> Suspensión fulminante de cualquier antidepresivo, psicoestimulante o consumo de cafeína excesiva.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Estrategia Farmacológica Ambulatoria</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Ajuste de dosis:</span> Incrementar la dosis vespertina del estabilizador o antipsicótico base (p. ej., subir Quetiapina o Aripiprazol).</li>
+              <li><span class="highlight-term">Sedación forzada:</span> Pautar un hipnótico gabaérgico potente (Clonazepam 1-2 mg o Lorazepam 2 mg) por 3 a 5 noches consecutivas para romper el ciclo de privación de sueño.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">¿Por qué tolerar una hipomanía bajo el argumento de que el paciente está "muy creativo o productivo" conduce inexorablemente al colapso afectivo?</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 17 -->
+    <div class="slide" data-index="17">
+      <div class="slide-header">
+        <h1 class="slide-title">17. Estados Mixtos: La Tragedia Clínica</h1>
+        <p class="slide-subtitle">La insuficiencia del DSM-5 frente al modelo de Koukopoulos y Akiskal</p>
+      </div>
+      <div class="slide-body grid-2-col">
+        <div class="card">
+          <div class="card-title">El Error Nosológico del DSM-5</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Criterio restrictivo:</span> El DSM-5 exige ≥3 síntomas maníacos para el especificador mixto, excluyendo arbitrariamente la agitación motora, la distractibilidad y la irritabilidad.</li>
+              <li><span class="highlight-term">Subestimación clínica:</span> Se pierden hasta un 50% de los estados mixtos reales al omitir los signos más prevalentes en la práctica diaria.</li>
+              <li><span class="highlight-term">Peligro del diagnóstico:</span> Muchos cuadros mixtos terminan catalogados erróneamente como «depresión unipolar con ansiedad severa» o «crisis histriónica/borderline».</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">El Fenómeno Koukopoulos / Akiskal</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Componente excitatorio basal:</span> Taquipsiquia, presión del habla, tensión motriz interna e insomnio terminal grave.</li>
+              <li><span class="highlight-term">Contenido melancólico severo:</span> Dolor moral, ideas delirantes de ruina, desesperanza existencial, culpa masiva y odio hacia uno mismo.</li>
+              <li><span class="highlight-term">El máximo riesgo suicida:</span> El paciente experimenta la convicción de querer morir (cognición depresiva) y dispone de la energía e impulsividad física para ejecutarlo (motor maníaco desinhibido).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">¿Qué características diferencian el llanto en una depresión pura del llanto en un paciente en estado mixto afectivo?</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 18 -->
+    <div class="slide" data-index="18">
+      <div class="slide-header">
+        <h1 class="slide-title">18. Farmacoterapia Racional en Estados Mixtos</h1>
+        <p class="slide-subtitle">El veto terminante a los antidepresivos y la jerarquía de fármacos eficaces</p>
+      </div>
+      <div class="slide-body grid-3-col">
+        <div class="card alert-card">
+          <div class="card-title">Regla Cero: Veto a Antidepresivos</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Gasolina al fuego:</span> Los antidepresivos incrementan la dispersión eléctrica, la taquipsiquia y la agitación sin resolver el dolor moral.</li>
+              <li><span class="highlight-term">Impulsividad letal:</span> El uso de ISRS o duales en cuadros mixtos dispara la tasa de intentos de suicidio en las primeras 2 semanas.</li>
+              <li><span class="highlight-term">Retirada:</span> Reducción y supresión expedita de cualquier agente monoaminérgico.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Fármacos de Primera Elección</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Valproato de Sodio:</span> Superioridad histórica demostrada sobre el litio en cuadros mixtos disforicos y ciclación rápida.</li>
+              <li><span class="highlight-term">Cariprazina:</span> Evidencia sólida en ensayos clínicos para manía con características mixtas y depresión con rasgos mixtos (1.5 - 6 mg/día).</li>
+              <li><span class="highlight-term">Asenapina sublingual:</span> Alta rapidez en el control de la disforia y agitación mixta (10 mg cada 12h).</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Rol del Litio y la TEC</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Litio coadyuvante:</span> Menor eficacia antimaniaca aguda en cuadros mixtos puros, pero indispensable mantenerlo por su efecto antisuicida central.</li>
+              <li><span class="highlight-term">TEC precoz:</span> No esperar a que fallen múltiples combinaciones; en mixtos severos con alta letalidad, la TEC es un tratamiento de primera línea.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">Si un paciente mixto describe una "angustia psíquica desesperante", ¿por qué resistir la tentación de pautar un antidepresivo dual sedante como mirtazapina?</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 19 -->
+    <div class="slide" data-index="19">
+      <div class="slide-header">
+        <h1 class="slide-title">19. Inquietud Motora: Estado Mixto vs. Acatisia</h1>
+        <p class="slide-subtitle">Una encrucijada semiológica de consecuencias terapéuticas opuestas</p>
+      </div>
+      <div class="slide-body grid-2-col">
+        <div class="card">
+          <div class="card-title">Agitación Psicomotriz del Estado Mixto</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Origen del impulso:</span> Surge de una hiperactividad ideacional acelerada (taquipsiquia) y de un dolor moral insoportable.</li>
+              <li><span class="highlight-term">Fenomenología:</span> Movimientos con cierta intencionalidad afectiva (retorcerse las manos, mesarse los cabellos, deambular quejándose).</li>
+              <li><span class="highlight-term">Respuesta terapéutica:</span> Mejora al aumentar la dosis del antipsicótico atípico o el estabilizador gabaérgico.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Acatisia Inducida por Fármacos</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Origen sensitivo-motor:</span> Inquietud física localizada predominantemente en miembros inferiores («necesidad imperiosa e irresistible de mover las piernas»).</li>
+              <li><span class="highlight-term">Disociación mental:</span> El paciente puede estar cognitivamente agotado o deprimido, pero sus piernas no pueden detenerse.</li>
+              <li><span class="highlight-term">Peligro del error:</span> Si se confunde con estado mixto y se sube el antipsicótico bloqueador D2, la acatisia se agrava y precipita suicidios impulsivos.</li>
+              <li><span class="highlight-term">Tratamiento de acatisia:</span> Bajar dosis del antipsicótico, pautar Propranolol (20-80 mg/día) o Clonazepam.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">¿Cómo nos ayuda la aplicación sistemática de la escala BARS (Barnes Akathisia Rating Scale) a evitar un error diagnóstico letal en planta de hospitalización?</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 20 -->
+    <div class="slide" data-index="20">
+      <div class="slide-header">
+        <h1 class="slide-title">20. Terapia Electroconvulsiva (TEC) en Agudos</h1>
+        <p class="slide-subtitle">El procedimiento salvavidas en manía exhaustiva, catatonía y riesgo extremo</p>
+      </div>
+      <div class="slide-body grid-2-1">
+        <div class="card">
+          <div class="card-title">Indicaciones Vitales de Rescate Inmediato</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Manía Exhaustiva / Delirante (Bell's Mania):</span> Cuadro hipermetabólico agudo con hipertermia maligna, deshidratación rápida, rabdomiólisis y riesgo inminente de colapso cardiovascular.</li>
+              <li><span class="highlight-term">Catatonía Afectiva:</span> Mutismo, estupor, rechazo de ingesta e hiperflexibilidad cérea refractaria a lorazepam intravenoso.</li>
+              <li><span class="highlight-term">Estados Mixtos Hiperalgésicos:</span> Desesperanza delirante con intentos suicidas violentos repetidos e irreductibles farmacológicamente.</li>
+              <li><span class="highlight-term">Primer Trimestre de Gestación:</span> Descompensación maníaca grave donde el uso de polifarmacia química entraña mayor riesgo fetal que la aplicación de TEC.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Aspectos Técnicos y Litio</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Eficacia y rapidez:</span> Remisión sintomática visible habitualmente a partir de la 3.ª o 4.ª sesión bilateral.</li>
+              <li><span class="highlight-term">Regla de seguridad con Litio:</span> <span class="highlight-term">Suspender o reducir el litio</span> 24-48 horas previas a la sesión para evitar delirium postictal y convulsiones prolongadas.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">¿Cuáles son los prejuicios que aún retrasan la indicación oportuna de la TEC en un paciente con manía delirante grave en nuestras unidades de agudos?</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Barra Inferior de Navegación -->
+  <div class="footer-bar">
+    <div class="nav-controls">
+      <button class="btn" id="btn-prev" onclick="changeSlide(-1)">◀ Anterior</button>
+      <button class="btn btn-primary" id="btn-next" onclick="changeSlide(1)">Siguiente ▶</button>
+    </div>
+    <div class="slide-counter" id="slide-indicator">Diapositiva 11 de 20</div>
+  </div>
+</div>
+
+<script>
+  let currentSlide = 11;
+  const minSlide = 11;
+  const maxSlide = 20;
+
+  function showSlide(index) {
+    if (index < minSlide) index = minSlide;
+    if (index > maxSlide) index = maxSlide;
+
+    currentSlide = index;
+
+    const slides = document.querySelectorAll('.slide');
+    slides.forEach(slide => {
+      slide.classList.remove('active');
+      if (parseInt(slide.getAttribute('data-index')) === currentSlide) {
+        slide.classList.add('active');
+      }
+    });
+
+    // Actualizar indicador
+    document.getElementById('slide-indicator').textContent = `Diapositiva ${currentSlide} de ${maxSlide}`;
+
+    // Estado de botones
+    document.getElementById('btn-prev').disabled = (currentSlide === minSlide);
+    document.getElementById('btn-next').disabled = (currentSlide === maxSlide);
+  }
+
+  function changeSlide(direction) {
+    showSlide(currentSlide + direction);
+  }
+
+  // Soporte para flechas del teclado
+  document.addEventListener('keydown', function(event) {
+    if (event.key === 'ArrowLeft') {
+      changeSlide(-1);
+    } else if (event.key === 'ArrowRight' || event.key === ' ') {
+      changeSlide(1);
+    }
+  });
+
+  // Inicializar estado
+  showSlide(11);
+</script>
+
+</body>
+</html>

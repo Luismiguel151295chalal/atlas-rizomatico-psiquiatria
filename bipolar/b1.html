@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trastorno Bipolar - Bloque 1: Diagnóstico y Espectro (Slides 1-10)</title>
+  <style>
+    :root {
+      --bg-main: #ffffff;
+      --bg-card: #f8fafc;
+      --bg-card-alt: #f1f5f9;
+      --border-color: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #334155;
+      --accent-blue: #0284c7;
+      --accent-dark: #0369a1;
+      --accent-teal: #0f766e;
+      --accent-warn: #b45309;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #f1f5f9;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    /* Contenedor principal de la presentación */
+    .deck-container {
+      width: 100%;
+      max-width: 1150px;
+      height: 720px;
+      background: var(--bg-main);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Barra superior de estado */
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 24px;
+      background: #ffffff;
+      border-bottom: 2px solid var(--accent-blue);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .badge-module {
+      background: #e0f2fe;
+      color: var(--accent-dark);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    /* Diapositivas */
+    .slide-viewport {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      padding: 28px 36px 20px 36px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #ffffff;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    /* Encabezado de Diapositiva */
+    .slide-header {
+      margin-bottom: 16px;
+    }
+
+    .slide-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--accent-dark);
+      line-height: 1.25;
+      margin-bottom: 4px;
+    }
+
+    .slide-subtitle {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Cuerpo de Diapositiva: Grid de 2 o 3 columnas */
+    .slide-body {
+      flex: 1;
+      display: grid;
+      gap: 16px;
+      align-content: stretch;
+      margin-bottom: 14px;
+    }
+
+    .grid-2-col {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .grid-3-col {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .grid-2-1 {
+      grid-template-columns: 1.6fr 1fr;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      margin-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-content {
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: var(--text-main);
+      flex: 1;
+    }
+
+    .card-content ul {
+      list-style-type: none;
+    }
+
+    .card-content li {
+      margin-bottom: 8px;
+      position: relative;
+      padding-left: 14px;
+    }
+
+    .card-content li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--accent-blue);
+      font-weight: bold;
+    }
+
+    .highlight-term {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    /* Caja de reflexión al pie */
+    .reflection-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--accent-teal);
+      border-top: 1px solid var(--border-color);
+      border-right: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+      padding: 10px 16px;
+      border-radius: 0 6px 6px 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .reflection-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--accent-teal);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      padding-top: 2px;
+    }
+
+    .reflection-text {
+      font-size: 0.86rem;
+      color: var(--text-main);
+      font-style: italic;
+      line-height: 1.35;
+    }
+
+    /* Barra inferior de controles */
+    .footer-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 24px;
+      background: #ffffff;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .nav-controls {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-alt);
+      border-color: #94a3b8;
+    }
+
+    .btn-primary {
+      background: var(--accent-blue);
+      color: #ffffff;
+      border-color: var(--accent-blue);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
+    }
+
+    .slide-counter {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* Estilos para impresión */
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .deck-container {
+        border: none;
+        box-shadow: none;
+        height: auto;
+        max-width: 100%;
+      }
+      .header-bar, .footer-bar {
+        display: none;
+      }
+      .slide {
+        position: relative;
+        display: flex !important;
+        page-break-after: always;
+        height: 100vh;
+        border-bottom: 2px solid #ccc;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="deck-container">
+  <!-- Barra Superior -->
+  <div class="header-bar">
+    <span>Seminario de Residencia en Psiquiatría: Manejo Integral del Trastorno Bipolar</span>
+    <span class="badge-module">Bloque 1 de 4: Diagnóstico y Espectro</span>
+  </div>
+
+  <!-- Contenedor de Diapositivas -->
+  <div class="slide-viewport">
+
+    <!-- SLIDE 1 -->
+    <div class="slide active" data-index="1">
+      <div class="slide-header">
+        <h1 class="slide-title">1. Abordaje Integral del Trastorno Bipolar</h1>
+        <p class="slide-subtitle">Marco clínico, delimitación nosológica y objetivos de la clase</p>
+      </div>
+      <div class="slide-body grid-3-col">
+        <div class="card">
+          <div class="card-title">Retraso Diagnóstico</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Latencia promedio:</span> Entre 8 y 10 años desde el primer episodio hasta la instauración de un estabilizador.</li>
+              <li><span class="highlight-term">Diagnósticos erróneos:</span> Inicialmente rotulados como depresión unipolar, trastorno de personalidad limítrofe o ansiedad generalizada.</li>
+              <li><span class="highlight-term">Costo acumulado:</span> Cada año sin diagnóstico incrementa el daño ocupacional, relacional y el riesgo autolítico.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Objetivos para la Residencia</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Diagnóstico de precisión:</span> Superar la dicotomía unipolar/bipolar formal y buscar activamente la hipomanía egosintónica.</li>
+              <li><span class="highlight-term">Integración del sustrato:</span> Entender cómo el temperamento premórbido modula el curso de la enfermedad.</li>
+              <li><span class="highlight-term">Intervención por fase:</span> Fundamentar la elección farmacológica y no farmacológica según polaridad y estadio.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Enfoque Multidisciplinar</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Límites del psicofármaco:</span> El tratamiento biológico es condición necesaria pero insuficiente para la estabilidad funcional.</li>
+              <li><span class="highlight-term">Ejes transversales:</span> Cronorregulación, psicoeducación protocolizada y reestructuración del ambiente familiar.</li>
+              <li><span class="highlight-term">Prevención secundaria:</span> Frenar la neuroprogresión desde el primer episodio maníaco o depresivo.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">¿Por qué un paciente con hipomanía rara vez consulta por iniciativa propia y qué preguntas directas debemos hacerle para detectarla retrospectivamente?</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 2 -->
+    <div class="slide" data-index="2">
+      <div class="slide-header">
+        <h1 class="slide-title">2. De la Categoría al Espectro: Crítica al DSM-5</h1>
+        <p class="slide-subtitle">Límites de los umbrales de corte temporales frente a la realidad dimensional</p>
+      </div>
+      <div class="slide-body grid-2-col">
+        <div class="card">
+          <div class="card-title">Problemas del Umbral DSM-5</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">El corte de 4 días en hipomanía:</span> Convención estadística sin respaldo genético ni neurobiológico contrastado.</li>
+              <li><span class="highlight-term">Episodios subumbrales:</span> Períodos de 1 a 3 días de hiperactividad con menor necesidad de dormir tienen idéntica carga familiar y riesgo de viraje que los episodios de 4 días.</li>
+              <li><span class="highlight-term">Sesgo de estado:</span> En fase depresiva, el paciente tiende al recuerdo congruente con el humor, minimizando los períodos pasados de activación motora o euforia.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">La Perspectiva Dimensional</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Continuo biológico:</span> Desde la reactividad del humor hasta las formas psicóticas graves descritas por Kraepelin.</li>
+              <li><span class="highlight-term">Inestabilidad basal:</span> La bipolaridad debe conceptualizarse como una alteración en la homeostasis afectiva y circadiana, no como eventos discretos aislados.</li>
+              <li><span class="highlight-term">Riesgo iatrogénico:</span> Asumir unipolaridad ante la falta de hipomanías documentadas favorece la cronificación con antidepresivos.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">Si un paciente con depresión mayor ha presentado períodos de 48 horas de insomnio con hiperactividad tras una pérdida, ¿es prudente catalogarlo como depresivo unipolar puro?</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 3 -->
+    <div class="slide" data-index="3">
+      <div class="slide-header">
+        <h1 class="slide-title">3. Cartografía del Espectro Bipolar (Hagop Akiskal)</h1>
+        <p class="slide-subtitle">Clasificación clínica de la bipolaridad blanda y formas intermedias</p>
+      </div>
+      <div class="slide-body grid-3-col">
+        <div class="card">
+          <div class="card-title">Subtipos Nucleares (I a II½)</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Bipolar I:</span> Manía franca con o sin depresión mayor.</li>
+              <li><span class="highlight-term">Bipolar I ½:</span> Depresión mayor acompañada de hipomanías prolongadas no reconocidas.</li>
+              <li><span class="highlight-term">Bipolar II:</span> Depresión mayor episódica con hipomanías espontáneas breves.</li>
+              <li><span class="highlight-term">Bipolar II ½:</span> Depresiones mayores recurrentes sobre una base de <span class="highlight-term">temperamento ciclotímico</span>.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Subtipos Inducidos (III a IV)</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Bipolar III:</span> Virajes hipomaníacos o maníacos desencadenados exclusivamente por antidepresivos o estimulantes.</li>
+              <li><span class="highlight-term">Bipolar III ½:</span> Fluctuaciones anímicas e inestabilidad marcada asociada al abuso recurrente de sustancias.</li>
+              <li><span class="highlight-term">Bipolar IV:</span> Depresión tardía o severa superpuesta a un <span class="highlight-term">temperamento hipertímico</span> constitucional.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Implicación en Terapéutica</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">El viraje como marcador:</span> El switch farmacológico no es una reacción adversa alérgica; denota una diátesis latente del espectro.</li>
+              <li><span class="highlight-term">Precaución con monoaminas:</span> Los subtipos II½ y III son especialmente vulnerables a la ciclación rápida bajo monoterapia con ISRS.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">¿Por qué el viraje con antidepresivos debe considerarse una «prueba de esfuerzo farmacológica» que desenmascara la bipolaridad oculta?</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 4 -->
+    <div class="slide" data-index="4">
+      <div class="slide-header">
+        <h1 class="slide-title">4. La Matriz Temperamental (TEMPS-A)</h1>
+        <p class="slide-subtitle">Los 5 temperamentos como sustrato biológico subyacente</p>
+      </div>
+      <div class="slide-body grid-2-1">
+        <div class="card">
+          <div class="card-title">Definición y Tipologías de Akiskal</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Rasgo biológico:</span> El temperamento es la reactividad diencefálica innata, estable a lo largo del ciclo vital y genéticamente ligada a los trastornos del humor.</li>
+              <li><span class="highlight-term">Hipertímico:</span> Alta energía habitual, asertividad, poco sueño sin cansancio, optimismo persistente, propensión a riesgos.</li>
+              <li><span class="highlight-term">Ciclotímico:</span> Oscilaciones continuas en fases cortas de energía, vitalidad y socialización; humor impredecible.</li>
+              <li><span class="highlight-term">Distímico:</span> Pesimismo basal, tendencia a la pasividad, baja energía, necesidad estricta de orden y rutina.</li>
+              <li><span class="highlight-term">Irritable y Ansioso:</span> Disforia colérica ante frustración mínima o hiperreactividad autonómica constante.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Significado Clínico</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Deformación fásica:</span> El episodio afectivo agudo es una amplificación disfuncional del temperamento de base.</li>
+              <li><span class="highlight-term">Génesis de mixtos:</span> Una depresión sobre un temperamento hipertímico suele manifestarse como una depresión agitada o mixta.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">¿Cómo influye evaluar el temperamento premórbido del paciente en la decisión de suspender un antidepresivo y pautar un estabilizador?</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 5 -->
+    <div class="slide" data-index="5">
+      <div class="slide-header">
+        <h1 class="slide-title">5. Diagnóstico Diferencial: Bipolaridad vs. TLP vs. TDAH</h1>
+        <p class="slide-subtitle">Pautas para discriminar cuadros con inestabilidad emocional y descontrol conductual</p>
+      </div>
+      <div class="slide-body grid-3-col">
+        <div class="card">
+          <div class="card-title">Bipolar II / Ciclotimia</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Ritmo intrínseco:</span> Fluctuaciones autónomas que duran días o semanas, no ligadas enteramente a desencadenantes relacionales.</li>
+              <li><span class="highlight-term">Patrón de sueño:</span> Disminución real de la necesidad biológica de descanso con energía conservada durante el día.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Trastorno Límite (TLP)</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Labilidad reactiva:</span> Cambios de humor que duran horas o minutos, desencadenados por temor real o imaginado al rechazo o abandono.</li>
+              <li><span class="highlight-term">Identidad y vacío:</span> Sentimiento crónico de despersonalización, vacío interno y polarizaciones vinculares (idealización/devaluación).</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">TDAH del Adulto</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Curso continuo:</span> Síntomas atencionales y motrices presentes de forma persistente desde antes de los 12 años.</li>
+              <li><span class="highlight-term">Sin ciclicidad fásica:</span> Impulsividad e inquietud tónicas, sin fases francas de euforia o melancolía endógena.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">¿Qué datos de la anamnesis del sueño y de la biografía temprana permiten desenredar la sospecha cruzada entre Bipolaridad II y Rasgos Limítrofes?</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 6 -->
+    <div class="slide" data-index="6">
+      <div class="slide-header">
+        <h1 class="slide-title">6. Detección de Bipolaridad Oculta en la Depresión</h1>
+        <p class="slide-subtitle">Señales de alerta clínica («Soft Signs») en el paciente aparentemente unipolar</p>
+      </div>
+      <div class="slide-body grid-2-col">
+        <div class="card">
+          <div class="card-title">Marcadores Clínicos de Sospecha</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Edad temprana de debut:</span> Primer episodio depresivo antes de los 20-25 años de edad.</li>
+              <li><span class="highlight-term">Fenotipo atípico/melancólico:</span> Hipersomnia (>10 horas), hiperfagia, astenia extrema o inhibición psicomotora grave que roza el estupor.</li>
+              <li><span class="highlight-term">Psicosis congruente/incongruente:</span> Delirios de ruina o culpa en pacientes jóvenes.</li>
+              <li><span class="highlight-term">Depresión postparto:</span> Episodios depresivos de inicio fulminante en las primeras semanas tras el alumbramiento.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Respuesta a Tratamientos Previos</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Efecto «Luna de Miel»:</span> Remisión espectacular en las primeras 48-72 horas tras iniciar un ISRS, seguido de colapso rápido o disforia.</li>
+              <li><span class="highlight-term">Pérdida de eficacia («Poop-out»):</span> Fármaco que funciona meses y luego pierde efecto de manera sistemática.</li>
+              <li><span class="highlight-term">Resistencia paradójica:</span> Empeoramiento de la agitación motora o insomnio al subir dosis de antidepresivos.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">¿Cuántas veces interpretamos el empeoramiento ansioso o el insomnio tras un ISRS como «ansiedad de rebote» en lugar de un viraje menor del espectro?</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 7 -->
+    <div class="slide" data-index="7">
+      <div class="slide-header">
+        <h1 class="slide-title">7. Fenomenología y Riesgo de los Estados Mixtos</h1>
+        <p class="slide-subtitle">La paradoja de Koukopoulos: el motor maníaco en la mente depresiva</p>
+      </div>
+      <div class="slide-body grid-2-1">
+        <div class="card">
+          <div class="card-title">El Concepto de Koukopoulos y Akiskal</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Fallo del criterio DSM-5:</span> Excluir la agitación psicomotriz, la irritabilidad y la distractibilidad deja fuera las formas mixtas más letales.</li>
+              <li><span class="highlight-term">Intrusión excitatoria:</span> La mezcla clínica nuclear consiste en <span class="highlight-term">activación psicomotora y taquipsiquia</span> coincidiendo con <span class="highlight-term">desesperanza, culpa e ideación de ruina</span>.</li>
+              <li><span class="highlight-term">Manía disfórica:</span> Pensamientos acelerados que giran exclusivamente sobre temáticas negativas, con tensión interna insoportable.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Peligro Autolítico</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Pérdida del freno motor:</span> En la melancolía pura, la inhibición limita la ejecución suicida. En el estado mixto, el motor biológico está acelerado.</li>
+              <li><span class="highlight-term">Emergencia médica:</span> Requiere intervención inmediata, retirada estricta de antidepresivos y consideración de TEC o antipsicóticos.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">¿Cómo podemos diferenciar de forma rápida en la sala de urgencias una crisis de angustia con agitación de un estado mixto disfórico?</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 8 -->
+    <div class="slide" data-index="8">
+      <div class="slide-header">
+        <h1 class="slide-title">8. Fisiopatología y Genómica: Arquitectura Biológica</h1>
+        <p class="slide-subtitle">Bases moleculares de la susceptibilidad y desregulación sináptica</p>
+      </div>
+      <div class="slide-body grid-3-col">
+        <div class="card">
+          <div class="card-title">Heredabilidad y GWAS</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Heredabilidad alta:</span> Entre el 70% y el 85% en estudios de gemelos monocigotos.</li>
+              <li><span class="highlight-term">Solapamiento:</span> Mayor correlación genética con la esquizofrenia (r ≈ 0.70) que con la depresión unipolar común.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Canales Iónicos y Andamiaje</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">CACNA1C:</span> Polimorfismos en subunidades del canal de calcio tipo L aumentan la excitabilidad celular intrínseca.</li>
+              <li><span class="highlight-term">ANK3 (Anquirina-G):</span> Alteración en el ensamblaje de canales de sodio en el axón, afectando el disparo coordinado.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Desconexión Frontolímbica</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Fallo Top-Down:</span> Hipoactividad de la corteza prefrontal dorsolateral combinada con hiperreactividad amigdalina.</li>
+              <li><span class="highlight-term">Inadecuada modulación:</span> Pérdida del control inhibitorio sobre las respuestas afectivas y motoras.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">Considerando la alteración en los canales de calcio dependientes de voltaje, ¿qué implicaciones tiene este hallazgo para el mecanismo de acción de los estabilizadores?</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 9 -->
+    <div class="slide" data-index="9">
+      <div class="slide-header">
+        <h1 class="slide-title">9. Neuroprogresión y Carga Alostática</h1>
+        <p class="slide-subtitle">De la reactividad psicosocial a la autonomía del ciclo afectivo</p>
+      </div>
+      <div class="slide-body grid-2-col">
+        <div class="card">
+          <div class="card-title">El Fenómeno de Kindling (Robert Post)</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Fase temprana:</span> Los primeros episodios suelen asociarse a estresores ambientales o psicosociales claros (duelos, conflictos).</li>
+              <li><span class="highlight-term">Encarrilamiento:</span> Con cada recurrencia disminuye el umbral electrofisiológico y epigenético necesario para descompensar el sistema.</li>
+              <li><span class="highlight-term">Autonomía funcional:</span> En fases avanzadas, las recaídas emergen de forma automática, independizándose del entorno.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Carga Alostática y Daño Residual</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Toxicidad acumulada:</span> Disminución sostenida de BDNF interepisódico, elevación de citoquinas proinflamatorias y estrés oxidativo.</li>
+              <li><span class="highlight-term">Deterioro estructural:</span> Pérdida progresiva de volumen hipocámpico y adelgazamiento prefrontal tras episodios maníacos múltiples.</li>
+              <li><span class="highlight-term">Reserva cognitiva:</span> Caída en memoria verbal y funciones ejecutivas no atribuible exclusivamente a la medicación.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">¿De qué manera el concepto de neuroprogresión cambia la meta del tratamiento: de mitigar el malestar subjetivo a ofrecer neuroprotección celular?</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 10 -->
+    <div class="slide" data-index="10">
+      <div class="slide-header">
+        <h1 class="slide-title">10. Estadificación Clínica y Cronobiología</h1>
+        <p class="slide-subtitle">Modelo de Staging de Vieta & Berk y el marcapasos circadiano</p>
+      </div>
+      <div class="slide-body grid-2-1">
+        <div class="card">
+          <div class="card-title">Estadios Clínicos (Staging de Vieta & Berk)</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Estadio 0:</span> Sujeto asintomático con antecedente familiar de primer grado (vulnerabilidad genética pura).</li>
+              <li><span class="highlight-term">Estadio 1:</span> Pródromos inespecíficos, labilidad atenuada o temperamento ciclotímico disruptivo.</li>
+              <li><span class="highlight-term">Estadio 2:</span> Primer episodio afectivo formal (manía o depresión bipolar franca). Ventana clave para el pronóstico.</li>
+              <li><span class="highlight-term">Estadio 3:</span> Recurrencias periódicas con síntomas residuales interepisódicos y pérdida sutil de memoria de trabajo.</li>
+              <li><span class="highlight-term">Estadio 4:</span> Refractariedad terapéutica, secuelas neurocognitivas y comorbilidad médica metabólica consolidada.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">El Eje Circadiano</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Oscilador maestro:</span> Inestabilidad del bucle CLOCK/BMAL1 en el núcleo supraquiasmático.</li>
+              <li><span class="highlight-term">Disrupción aguda:</span> La pérdida forzada de una noche de sueño es el desencadenante biológico más rápido de manía por desinhibición dopaminérgica.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">¿Por qué regular el patrón de sueño y vigilia durante las primeras 72 horas es más eficaz para abortar una hipomanía que titular empíricamente un psicofármaco?</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Barra Inferior de Navegación -->
+  <div class="footer-bar">
+    <div class="nav-controls">
+      <button class="btn" id="btn-prev" onclick="changeSlide(-1)">◀ Anterior</button>
+      <button class="btn btn-primary" id="btn-next" onclick="changeSlide(1)">Siguiente ▶</button>
+    </div>
+    <div class="slide-counter" id="slide-indicator">Diapositiva 1 de 10</div>
+  </div>
+</div>
+
+<script>
+  let currentSlide = 1;
+  const totalSlides = 10;
+
+  function showSlide(index) {
+    const slides = document.querySelectorAll('.slide');
+    if (index < 1) index = 1;
+    if (index > totalSlides) index = totalSlides;
+
+    currentSlide = index;
+
+    slides.forEach(slide => {
+      slide.classList.remove('active');
+      if (parseInt(slide.getAttribute('data-index')) === currentSlide) {
+        slide.classList.add('active');
+      }
+    });
+
+    // Actualizar indicador
+    document.getElementById('slide-indicator').textContent = `Diapositiva ${currentSlide} de ${totalSlides}`;
+
+    // Estado de botones
+    document.getElementById('btn-prev').disabled = (currentSlide === 1);
+    document.getElementById('btn-next').disabled = (currentSlide === totalSlides);
+  }
+
+  function changeSlide(direction) {
+    showSlide(currentSlide + direction);
+  }
+
+  // Soporte para flechas del teclado
+  document.addEventListener('keydown', function(event) {
+    if (event.key === 'ArrowLeft') {
+      changeSlide(-1);
+    } else if (event.key === 'ArrowRight' || event.key === ' ') {
+      changeSlide(1);
+    }
+  });
+
+  // Inicializar estado
+  showSlide(1);
+</script>
+
+</body>
+</html>

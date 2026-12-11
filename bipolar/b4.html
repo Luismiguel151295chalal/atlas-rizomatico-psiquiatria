@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Trastorno Bipolar - Bloque 3: Depresión Bipolar y Mantenimiento (Slides 21-30)</title>
+  <style>
+    :root {
+      --bg-main: #ffffff;
+      --bg-card: #f8fafc;
+      --bg-card-alt: #f1f5f9;
+      --border-color: #cbd5e1;
+      --text-main: #0f172a;
+      --text-muted: #334155;
+      --accent-blue: #0284c7;
+      --accent-dark: #0369a1;
+      --accent-teal: #0f766e;
+      --accent-warn: #b45309;
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #f1f5f9;
+      color: var(--text-main);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .deck-container {
+      width: 100%;
+      max-width: 1150px;
+      height: 720px;
+      background: var(--bg-main);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 24px;
+      background: #ffffff;
+      border-bottom: 2px solid var(--accent-blue);
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .badge-module {
+      background: #e0f2fe;
+      color: var(--accent-dark);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .slide-viewport {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      padding: 28px 36px 20px 36px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      background: #ffffff;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    .slide-header {
+      margin-bottom: 16px;
+    }
+
+    .slide-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--accent-dark);
+      line-height: 1.25;
+      margin-bottom: 4px;
+    }
+
+    .slide-subtitle {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .slide-body {
+      flex: 1;
+      display: grid;
+      gap: 16px;
+      align-content: stretch;
+      margin-bottom: 14px;
+    }
+
+    .grid-2-col {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .grid-3-col {
+      grid-template-columns: 1fr 1fr 1fr;
+    }
+
+    .grid-2-1 {
+      grid-template-columns: 1.6fr 1fr;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+      margin-bottom: 8px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .card-content {
+      font-size: 0.88rem;
+      line-height: 1.45;
+      color: var(--text-main);
+      flex: 1;
+    }
+
+    .card-content ul {
+      list-style-type: none;
+    }
+
+    .card-content li {
+      margin-bottom: 8px;
+      position: relative;
+      padding-left: 14px;
+    }
+
+    .card-content li::before {
+      content: "•";
+      position: absolute;
+      left: 0;
+      color: var(--accent-blue);
+      font-weight: bold;
+    }
+
+    .highlight-term {
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .alert-card {
+      border-left: 4px solid var(--accent-warn);
+      background: #fffbeb;
+    }
+
+    .reflection-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--accent-teal);
+      border-top: 1px solid var(--border-color);
+      border-right: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+      padding: 10px 16px;
+      border-radius: 0 6px 6px 0;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .reflection-label {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: var(--accent-teal);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+      padding-top: 2px;
+    }
+
+    .reflection-text {
+      font-size: 0.86rem;
+      color: var(--text-main);
+      font-style: italic;
+      line-height: 1.35;
+    }
+
+    .footer-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 24px;
+      background: #ffffff;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .nav-controls {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 6px 14px;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-alt);
+      border-color: #94a3b8;
+    }
+
+    .btn-primary {
+      background: var(--accent-blue);
+      color: #ffffff;
+      border-color: var(--accent-blue);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
+    }
+
+    .slide-counter {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+        padding: 0;
+      }
+      .deck-container {
+        border: none;
+        box-shadow: none;
+        height: auto;
+        max-width: 100%;
+      }
+      .header-bar, .footer-bar {
+        display: none;
+      }
+      .slide {
+        position: relative;
+        display: flex !important;
+        page-break-after: always;
+        height: 100vh;
+        border-bottom: 2px solid #ccc;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div class="deck-container">
+  <!-- Barra Superior -->
+  <div class="header-bar">
+    <span>Seminario de Residencia en Psiquiatría: Manejo Integral del Trastorno Bipolar</span>
+    <span class="badge-module">Bloque 3 de 4: Depresión y Mantenimiento</span>
+  </div>
+
+  <!-- Contenedor de Diapositivas -->
+  <div class="slide-viewport">
+
+    <!-- SLIDE 21 -->
+    <div class="slide active" data-index="21">
+      <div class="slide-header">
+        <h1 class="slide-title">21. Carga Clínica y Fenomenología de la Depresión Bipolar</h1>
+        <p class="slide-subtitle">El polo dominante de discapacidad y el fracaso del modelo unipolar</p>
+      </div>
+      <div class="slide-body grid-3-col">
+        <div class="card">
+          <div class="card-title">Carga Real de Enfermedad</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Tiempo sintomático:</span> Los pacientes con TB pasan hasta el <span class="highlight-term">75% del tiempo sintomático</span> en el polo depresivo (estudios de Judd y Akiskal).</li>
+              <li><span class="highlight-term">Coste social:</span> La depresión explica la pérdida laboral sostenida, el aislamiento interpersonal crónico y la mayor letalidad por suicidio.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Circuito de Recompensa</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Déficit dopaminérgico:</span> Disfunción estriatal ventral (núcleo accumbens) que se manifiesta como anhedonia profunda y abulia física.</li>
+              <li><span class="highlight-term">Fenotipo psicomotor:</span> Retraso psicomotor extremo, hipersomnia prolongada, hiperfagia y la clásica sensación física de «parálisis de plomo».</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Apatía Inducida por ISRS</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Mecanismo:</span> El aumento serotoninérgico cortical no selectivo inhibe por vía indirecta la liberación de dopamina frontal.</li>
+              <li><span class="highlight-term">Resultado clínico:</span> Se mitiga la tristeza aguda, pero el paciente queda fijado en una anhedonia indiferente y sin motivación vital.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">¿Por qué tratar una depresión bipolar con un ISRS puro a dosis altas suele transformar la tristeza en una apatía o síndrome amotivacional persistente?</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 22 -->
+    <div class="slide" data-index="22">
+      <div class="slide-header">
+        <h1 class="slide-title">22. Psicofarmacología de Choque: Antipsicóticos en Depresión Bipolar</h1>
+        <p class="slide-subtitle">Fármacos con evidencia clase A: Quetiapina, Lurasidona, Cariprazina y Lumateperona</p>
+      </div>
+      <div class="slide-body grid-2-col">
+        <div class="card">
+          <div class="card-title">Quetiapina y Lurasidona</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Quetiapina (300 mg/noche):</span> Eficacia mediada por su metabolito activo <span class="highlight-term">norquetiapina</span> (inhibición de NET y agonismo parcial 5-HT1A). Ideal en insomnio severo, ansiedad psicógena o bajo peso; vigilar perfil metabólico.</li>
+              <li><span class="highlight-term">Lurasidona (20-60 mg/día):</span> Alta afinidad antagonista por el receptor 5-HT7 (mejora circadiana y cognitiva) y perfil metabólico/lipídico neutro. <span class="highlight-term">Requisito obligatorio:</span> Ingerir junto a una comida de al menos 350 calorías para permitir su absorción.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Cariprazina, Lumateperona y OFC</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Cariprazina (1.5-3 mg/día):</span> Agonista parcial preferente por receptores D3 frente a D2; estimula el circuito motivacional del núcleo accumbens y reduce la anhedonia.</li>
+              <li><span class="highlight-term">Lumateperona (42 mg/día):</span> Modulación selectiva 5-HT2A y fosforilación de receptores NMDA/AMPA; perfil ponderal idéntico a placebo.</li>
+              <li><span class="highlight-term">Olanzapina/Fluoxetina (OFC):</span> Combinación pionera sinérgica; reservada para refractariedad grave por su elevado impacto cardiometabólico.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">Ante un paciente bipolar con sobrepeso y esteatosis hepática en episodio depresivo grave, ¿cómo ponderamos la elección entre Quetiapina y Lurasidona o Cariprazina?</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 23 -->
+    <div class="slide" data-index="23">
+      <div class="slide-header">
+        <h1 class="slide-title">23. El Litio en Depresión: Cimiento Profiláctico y Sinergias</h1>
+        <p class="slide-subtitle">Por qué no suspender el litio ante un episodio depresivo recurrente</p>
+      </div>
+      <div class="slide-body grid-2-1">
+        <div class="card">
+          <div class="card-title">El Concepto del «Suelo de Litio»</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Acción aguda modesta:</span> El litio en monoterapia tiene una latencia de respuesta en depresión de 6 a 8 semanas, siendo inferior a la quetiapina en alivio agudo.</li>
+              <li><span class="highlight-term">Ancla biológica obligatoria:</span> Mantener una litemia estable (<span class="highlight-term">0.6 a 0.8 mEq/L</span>) evita que la depresión vire hacia una manía psicótica o se desorganice en ciclación rápida al añadir otros agentes.</li>
+              <li><span class="highlight-term">Protección antisuicida:</span> Mantiene su efecto independiente de reducción del riesgo autolítico incluso en presencia de síntomas depresivos residuales.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Estrategias de Potenciación</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Litio + Lamotrigina:</span> La combinación más balanceada; el litio protege «desde arriba» y la lamotrigina sostiene «desde abajo».</li>
+              <li><span class="highlight-term">Litio + Pramipexol (0.7-2.1 mg):</span> Agonismo dopaminérgico D3 de rescate en cuadros melancólicos anhedónicos refractarios a atípicos.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">Cuando un paciente en mantenimiento con litio presenta un episodio depresivo mayor, ¿por qué retirar el litio suele ser el detonante de una ciclación incontrolable?</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 24 -->
+    <div class="slide" data-index="24">
+      <div class="slide-header">
+        <h1 class="slide-title">24. La Controversia de los Antidepresivos: Hallazgos del STEP-BD</h1>
+        <p class="slide-subtitle">Por qué las guías internacionales prohíben la monoterapia monoaminérgica</p>
+      </div>
+      <div class="slide-body grid-3-col">
+        <div class="card">
+          <div class="card-title">El Estudio STEP-BD</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Ensayo pivotal:</span> Estudio prospectivo aleatorizado que evaluó la adición de Paroxetina o Bupropión a estabilizadores del humor.</li>
+              <li><span class="highlight-term">Resultado:</span> El uso de antidepresivos contemporáneos <span class="highlight-term">no superó al placebo</span> en recuperación duradera (23.5% vs. 27.3%) ni acortó el tiempo de remisión.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">La Crítica de Akiskal</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">El switch subclínico:</span> No solo inducen manía eufórica franca; generan con mayor frecuencia irritabilidad, hipomanía disfórica e insomnio terminal.</li>
+              <li><span class="highlight-term">Aceleración de ciclos:</span> Desestabilizan el curso longitudinal, transformando pacientes episódicos en cicladores rápidos.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card alert-card">
+          <div class="card-title">Consenso Restrictivo</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Monoterapia proscrita:</span> Contraindicación absoluta de antidepresivos solos en Bipolar I y II.</li>
+              <li><span class="highlight-term">Selección prudente:</span> Si se usan como coadyuvantes, preferir Bupropión o Sertralina; evitar tricíclicos y duales (Venlafaxina/Duloxetina).</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">Si los antidepresivos muestran una eficacia tan modesta en ensayos como el STEP-BD y conllevan riesgo de switch, ¿por qué siguen siendo el tratamiento más prescrito en atención primaria para pacientes bipolares?</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 25 -->
+    <div class="slide" data-index="25">
+      <div class="slide-header">
+        <h1 class="slide-title">25. Titulación de Lamotrigina y Manejo del Riesgo Cutáneo</h1>
+        <p class="slide-subtitle">Reglas farmacocinéticas inviolables para evitar el Síndrome de Stevens-Johnson</p>
+      </div>
+      <div class="slide-body grid-2-col">
+        <div class="card">
+          <div class="card-title">Pautas de Titulación Estricta</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Monoterapia o con Litio:</span> Semanas 1-2: 25 mg/día; Semanas 3-4: 50 mg/día; Semana 5: 100 mg/día; Semana 6: 200 mg/día (dosis objetivo: 200-400 mg/día).</li>
+              <li><span class="highlight-term">Coadministración con Valproato:</span> El valproato inhibe la glucuronidación hepática vía UGT1A4 y duplica los niveles de lamotrigina. <span class="highlight-term">Reducir dosis a la mitad:</span> 25 mg cada 48h las primeras dos semanas, luego 25 mg/día, objetivo 100 mg/día.</li>
+              <li><span class="highlight-term">Con inductores (Carbamazepina):</span> Duplicar la pauta habitual (objetivo: 300-400 mg/día).</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Alertas Cutáneas y Regla de Reinicio</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Regla de las 5 vidas medias:</span> Si el paciente suspende la lamotrigina por <span class="highlight-term">más de 5 días seguidos</span>, se pierde la tolerancia inmunológica y es obligatorio reiniciar la titulación desde 25 mg.</li>
+              <li><span class="highlight-term">Rash benigno vs. Stevens-Johnson:</span> El exantema con fiebre, linfadenopatía, dolor dérmico o compromiso de mucosas (oral, conjuntival, genital) exige suspensión hospitalaria inmediata y prohibición de reexposición.</li>
+              <li><span class="highlight-term">Límites:</span> Carece de propiedades antimaniacas agudas; es un estabilizador de predominio depresivo.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">¿Cómo le explicamos a un paciente ansioso la necesidad biológica de esperar 6 semanas de titulación de lamotrigina sin saltarse ninguna etapa?</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 26 -->
+    <div class="slide" data-index="26">
+      <div class="slide-header">
+        <h1 class="slide-title">26. Mantenimiento a Largo Plazo: El Litio como Estándar de Oro</h1>
+        <p class="slide-subtitle">Cascada neurobiológica, reducción comprobada del suicidio y pauta nocturna</p>
+      </div>
+      <div class="slide-body grid-3-col">
+        <div class="card">
+          <div class="card-title">Cascada Neurobiológica</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Inhibición de GSK-3β:</span> Desinhibe la β-catenina, estimula la síntesis de BDNF y activa la proteína antiapoptótica Bcl-2 en el hipocampo.</li>
+              <li><span class="highlight-term">Neuroprotección estructural:</span> Previene el adelgazamiento cortical progresivo y preserva el volumen de sustancia gris en comparación con otros fármacos.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Efecto Antisuicida Clase A</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Reducción del 60-70%:</span> Disminución demostrada en mortalidad por suicidio e intentos autolíticos (Baldessarini, Cipriani).</li>
+              <li><span class="highlight-term">Efecto específico:</span> Su acción antisuicida opera de forma independiente de si el paciente alcanza o no la remisión afectiva total.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Pauta en Dosis Única Nocturna</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Preservación renal:</span> La toma única nocturna permite niveles basales diurnos bajos, facilitando el descanso de los receptores de vasopresina tubulares.</li>
+              <li><span class="highlight-term">Menor toxicidad crónica:</span> Reduce la incidencia de poliuria, polidipsia y fibrosis tubulointersticial a largo plazo.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">Si el litio es el único fármaco con efecto neuroprotector y antisuicida clase A demostrado, ¿qué barreras clínicas explican su progresivo abandono frente a moléculas con menor evidencia profiláctica?</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 27 -->
+    <div class="slide" data-index="27">
+      <div class="slide-header">
+        <h1 class="slide-title">27. Monitorización Analítica y Manejo de la Toxicidad por Litio</h1>
+        <p class="slide-subtitle">El rango estrecho, el cuarteto farmacológico de riesgo y criterios de hemodiálisis</p>
+      </div>
+      <div class="slide-body grid-2-col">
+        <div class="card">
+          <div class="card-title">Monitorización Estricta y Rango</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Regla de las 12 horas:</span> Extracción analítica exactamente 12 horas post-toma nocturna.</li>
+              <li><span class="highlight-term">Nivel en mantenimiento:</span> <span class="highlight-term">0.6 a 0.8 mEq/L</span> (0.4-0.6 mEq/L en adultos mayores; hasta 1.0 mEq/L si hay recurrencias frecuentes).</li>
+              <li><span class="highlight-term">Control basal y semestral:</span> Creatinina sérica, Tasa de Filtración Glomerular (TFG), ionograma y TSH/T4 libre. Manejar el hipotiroidismo con levotiroxina sin suspender el litio.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card alert-card">
+          <div class="card-title">⚠️ Cuarteto de Riesgo y Hemodiálisis</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Fármacos precipitantes:</span> AINEs (elevan litemia 30-60%), Tiazidas (elevan hasta 100%), IECAs y ARA-II, sumados a deshidratación o diarrea aguda.</li>
+              <li><span class="highlight-term">Tríada diagnóstica:</span> Ataxia cerebelosa + Disartria + Diarrea de inicio reciente.</li>
+              <li><span class="highlight-term">Criterios de Hemodiálisis de Urgencia:</span>
+                1. Litemia <span class="highlight-term">> 4.0 mEq/L</span> en cualquier circunstancia.
+                2. Litemia <span class="highlight-term">> 2.5 mEq/L</span> con neurotoxicidad grave (estupor, convulsiones) o insuficiencia renal aguda.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">Ante un paciente en tratamiento con litio que inicia tratamiento antihipertensivo en medicina interna, ¿cuál es el plan coordinado de ajuste de dosis para prevenir una intoxicación iatrogénica?</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 28 -->
+    <div class="slide" data-index="28">
+      <div class="slide-header">
+        <h1 class="slide-title">28. Anticonvulsivantes en Mantenimiento: Valproato y Carbamazepina</h1>
+        <p class="slide-subtitle">Monitorización de valproemia, hiperamonemia, teratogenia estricta e interacciones CYP3A4</p>
+      </div>
+      <div class="slide-body grid-2-col">
+        <div class="card">
+          <div class="card-title">Valproato / Divalproato</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Nivel sérico objetivo:</span> <span class="highlight-term">50 a 100 mcg/mL</span> en valle. Niveles >125 mcg/mL incrementan riesgo de trombocitopenia y alopecia.</li>
+              <li><span class="highlight-term">Encefalopatía Hiperamonémica:</span> Letargia y desorientación con transaminasas y valproemia normales; medir amonio sérico y tratar con L-carnitina.</li>
+              <li><span class="highlight-term">Alerta teratogénica mayor:</span> Malformaciones congénitas en el 10.7% (tubo neural) y reducción demostrada de 8-10 puntos de CI en el niño expuesto. Contraindicado en mujeres con potencial fértil.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Carbamazepina</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Indicaciones selectivas:</span> Manías mixtas refractarias a litio, comorbilidad con epilepsia o lesiones de lóbulo temporal. Rango: <span class="highlight-term">4 a 12 mcg/mL</span>.</li>
+              <li><span class="highlight-term">Autoinducción e interacciones:</span> Inductor universal de CYP3A4; acelera su propio metabolismo tras 2-4 semanas y reduce niveles de anticonceptivos y atípicos.</li>
+              <li><span class="highlight-term">Vigilancia:</span> Hiponatremia dilucional por SIADH, agranulocitosis idiopática y tipificación previa de <span class="highlight-term">HLA-B*1502</span> / <span class="highlight-term">HLA-A*3101</span> para prevenir SSJ.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">Si una mujer joven estabilizada con valproato planea un embarazo a mediano plazo, ¿cómo y en qué plazos debe realizarse la transición hacia una alternativa terapéutica segura?</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 29 -->
+    <div class="slide" data-index="29">
+      <div class="slide-header">
+        <h1 class="slide-title">29. Antipsicóticos Atípicos en Mantenimiento y el Rol de los LAI</h1>
+        <p class="slide-subtitle">Superación de la anosognosia, control de recaídas maníacas y alianza familiar</p>
+      </div>
+      <div class="slide-body grid-2-1">
+        <div class="card">
+          <div class="card-title">Selección por Perfil de Polaridad</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Aripiprazol (oral / LAI):</span> Alta protección profiláctica contra recaídas maníacas; baja protección preventiva en polo depresivo grave. Neutro metabólicamente.</li>
+              <li><span class="highlight-term">Quetiapina (300 mg/día):</span> Eficacia bimarginal demostrada (previene manía y depresión); limitada a largo plazo por aumento ponderal y somnolencia.</li>
+              <li><span class="highlight-term">Olanzapina:</span> Excelente estabilizador de ambos polos, pero con alta tasa de discontinuación por síndrome metabólico, esteatohepatitis y dislipidemia.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">El Paradigma de los LAI</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Frecuencia de abandono:</span> Entre el 50% y 65% de los pacientes bipolares suspenden la medicación oral a los 2 años del alta por anosognosia frontal o añoranza de la hipomanía.</li>
+              <li><span class="highlight-term">Opciones mensuales:</span> Aripiprazol mensual (Maintena 400 mg) o Palmitato de Paliperidona en subtipos esquizoafectivos.</li>
+              <li><span class="highlight-term">Protección vincular:</span> Elimina el conflicto doméstico diario («¿te tomaste la pastilla?»), reduciendo la emoción expresada en el hogar.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">¿Por qué prescribir un inyectable de larga duración en un paciente con buena respuesta a la medicación oral pero mala adherencia es una medida de protección de su autonomía y no un castigo conductual?</span>
+      </div>
+    </div>
+
+    <!-- SLIDE 30 -->
+    <div class="slide" data-index="30">
+      <div class="slide-header">
+        <h1 class="slide-title">30. Cicladores Rápidos y Manejo de la Refractariedad Longitudinal</h1>
+        <p class="slide-subtitle">Criterios diagnósticos, supresión de monoaminas y terapia con dosis altas de Levotiroxina</p>
+      </div>
+      <div class="slide-body grid-3-col">
+        <div class="card">
+          <div class="card-title">Criterio de Dunner & Fieve</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Definición:</span> Presencia de <span class="highlight-term">≥ 4 episodios afectivos mayores en 12 meses</span>. Representa el 15-20% de los pacientes bipolares (tres veces más común en mujeres).</li>
+              <li><span class="highlight-term">Formas ultrarrápidas:</span> Cambios de humor que oscilan cada pocos días, confundidos a menudo con trastorno límite de la personalidad.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card alert-card">
+          <div class="card-title">Paso 1: Retirada de Agresores</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Veto a monoaminas:</span> Supresión gradual y definitiva de todos los fármacos antidepresivos, inductores principales de ciclación continua.</li>
+              <li><span class="highlight-term">Descarte de tóxicos:</span> Pesquisa activa de consumo no declarado de cannabis, estimulantes y alcohol en fines de semana.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-title">Paso 2: Estrategia Biológica</div>
+          <div class="card-content">
+            <ul>
+              <li><span class="highlight-term">Politerapia racional:</span> La monoterapia suele fracasar; pautar esquemas combinados como <span class="highlight-term">Litio + Valproato</span> o <span class="highlight-term">Valproato + Lamotrigina</span>.</li>
+              <li><span class="highlight-term">Protocolo de Bauer & Whybrow:</span> Optimización tiroidea con levotiroxina a dosis altas para mantener TSH en rango suprimido bajo y regular la transcripción génica central.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="reflection-box">
+        <span class="reflection-label">Reflexión Clínica</span>
+        <span class="reflection-text">Frente a un cuadro de ciclación rápida refractaria en una mujer de 35 años, ¿qué pruebas de laboratorio inmunológicas y hormonales debemos solicitar antes de catalogarla como intratable?</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Barra Inferior de Navegación -->
+  <div class="footer-bar">
+    <div class="nav-controls">
+      <button class="btn" id="btn-prev" onclick="changeSlide(-1)">◀ Anterior</button>
+      <button class="btn btn-primary" id="btn-next" onclick="changeSlide(1)">Siguiente ▶</button>
+    </div>
+    <div class="slide-counter" id="slide-indicator">Diapositiva 21 de 30</div>
+  </div>
+</div>
+
+<script>
+  let currentSlide = 21;
+  const minSlide = 21;
+  const maxSlide = 30;
+
+  function showSlide(index) {
+    if (index < minSlide) index = minSlide;
+    if (index > maxSlide) index = maxSlide;
+
+    currentSlide = index;
+
+    const slides = document.querySelectorAll('.slide');
+    slides.forEach(slide => {
+      slide.classList.remove('active');
+      if (parseInt(slide.getAttribute('data-index')) === currentSlide) {
+        slide.classList.add('active');
+      }
+    });
+
+    // Actualizar indicador
+    document.getElementById('slide-indicator').textContent = `Diapositiva ${currentSlide} de ${maxSlide}`;
+
+    // Estado de botones
+    document.getElementById('btn-prev').disabled = (currentSlide === minSlide);
+    document.getElementById('btn-next').disabled = (currentSlide === maxSlide);
+  }
+
+  function changeSlide(direction) {
+    showSlide(currentSlide + direction);
+  }
+
+  // Soporte para flechas del teclado
+  document.addEventListener('keydown', function(event) {
+    if (event.key === 'ArrowLeft') {
+      changeSlide(-1);
+    } else if (event.key === 'ArrowRight' || event.key === ' ') {
+      changeSlide(1);
+    }
+  });
+
+  // Inicializar estado
+  showSlide(21);
+</script>
+
+</body>
+</html>
