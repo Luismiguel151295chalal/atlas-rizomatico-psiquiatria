@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La puerta giratoria: topología de la crisis, ecología familiar y máquina hospitalaria</title>
+<style>
+  :root {
+    --bg: #f6f3ec;
+    --paper: #fdfbf7;
+    --ink: #1e1b18;
+    --muted: #5c544b;
+    --rule: #ddd5c7;
+    --accent: #8f2424;
+    --teal: #175c57;
+    --gold: #9a6b16;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif; line-height: 1.72;
+  }
+  header {
+    border-bottom: 1px solid var(--rule); background: var(--paper);
+    padding: 36px 24px 28px;
+  }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  .kicker {
+    font-family: system-ui, sans-serif; font-size: 12px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.14em; color: var(--accent);
+  }
+  h1 { font-size: clamp(1.7rem, 3vw, 2.35rem); line-height: 1.18; margin: 10px 0 12px; font-weight: 700; }
+  .lead { font-size: 1.08rem; color: var(--muted); margin: 0; }
+  main { padding: 34px 24px 72px; }
+  h2 { font-size: 1.35rem; margin: 38px 0 12px; color: var(--ink); border-bottom: 1px solid var(--rule); padding-bottom: 6px; }
+  p { margin: 0 0 16px; font-size: 1.03rem; }
+  .quote {
+    border-left: 3px solid var(--accent); padding: 10px 18px; margin: 22px 0;
+    background: #f1ece2; font-style: italic; color: #362f29;
+  }
+  .stat-strip {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 12px; margin: 24px 0; font-family: system-ui, sans-serif;
+  }
+  .stat {
+    background: var(--paper); border: 1px solid var(--rule); border-radius: 6px; padding: 14px;
+  }
+  .stat .n { font-size: 1.55rem; font-weight: 700; color: var(--accent); line-height: 1.1; }
+  .stat .l { font-size: 0.8rem; color: var(--muted); margin-top: 5px; }
+  .diagram-box {
+    background: var(--paper); border: 1px solid var(--rule); border-radius: 8px;
+    padding: 20px; margin: 28px 0; font-family: system-ui, sans-serif;
+  }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .tab {
+    border: 1px solid var(--rule); background: var(--bg); color: var(--ink);
+    padding: 8px 14px; border-radius: 6px; cursor: pointer; font-size: 0.86rem; font-weight: 600;
+  }
+  .tab.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  svg { width: 100%; height: auto; display: block; }
+  .caption { font-size: 0.88rem; color: var(--muted); margin-top: 10px; line-height: 1.5; }
+  table { width: 100%; border-collapse: collapse; font-family: system-ui, sans-serif; font-size: 0.88rem; margin: 18px 0; background: var(--paper); }
+  th, td { padding: 10px 12px; border-bottom: 1px solid var(--rule); text-align: left; }
+  th { background: #efe9dc; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  footer {
+    border-top: 1px solid var(--rule); padding: 24px; text-align: center;
+    font-family: system-ui, sans-serif; font-size: 0.84rem; color: var(--muted);
+  }
+  a { color: var(--teal); }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="kicker">Atlas Rizomático de Psiquiatría · Ensayo Clínico-Topológico</div>
+    <h1>La puerta giratoria: desterritorialización familiar, pasaje al acto y máquina de captura hospitalaria</h1>
+    <p class="lead">Qué revela el análisis topológico agregado de 1,498 episodios clínicos agudos cuando se lee simultáneamente con bioestadística médica, Lacan y Deleuze.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <p>La psiquiatría hospitalaria suele pensarse a sí misma como una disciplina de entidades discretas: un paciente entra con un código CIE-10, recibe un psicofármaco calibrado para ese código y egresa compensado. Sin embargo, cuando uno reconstruye la topología matemática real de casi mil quinientas valoraciones de urgencias, hospitalización e interconsulta —limpiando las notas de negaciones automáticas y copias burocráticas de censos diarios—, emerge otra geometría: <strong>la crisis no habita únicamente dentro del cráneo del sujeto; circula en el ensamblaje entre su historia temprana, la fractura del vínculo familiar y las respuestas estandarizadas de la institución.</strong></p>
+
+  <div class="stat-strip">
+    <div class="stat"><div class="n">OR 3.27</div><div class="l">Conducta suicida asociada a trauma o abuso infantil (48.1% vs 22.1%)</div></div>
+    <div class="stat"><div class="n">OR 2.50</div><div class="l">Conducta suicida asociada a conflicto o violencia familiar (41.2% vs 21.9%)</div></div>
+    <div class="stat"><div class="n">4.5×</div><div class="l">Mayor rescate con biperideno bajo polifarmacia antipsicótica (32.5% vs 7.3%)</div></div>
+    <div class="stat"><div class="n">48</div><div class="l">Pacientes sin suicidalidad inicial que la desarrollaron en seguimiento</div></div>
+  </div>
+
+  <h2>1. El pasaje al acto allí donde fracasa el Otro familiar</h2>
+  <p>En la lectura lacaniana clásica, el <em>acting out</em> sigue montado sobre la escena del Otro —muestra algo dirigido a alguien, pide lectura—, mientras que el <em>pasaje al acto</em> precipita al sujeto fuera de la escena cuando la trama simbólica que lo sostenía se vuelve irrespirable. Lo notable es que esa distinción conceptual adquiere peso estadístico duro en los datos hospitalarios: aun manteniendo idéntico el diagnóstico psiquiátrico principal, la presencia de disfunción familiar o trauma temprano desplaza masivamente la curva hacia la conducta suicida.</p>
+
+  <table>
+    <tr><th>Diagnóstico categorial</th><th class="num">Suicidio con estrés familiar</th><th class="num">Suicidio sin estrés registrado</th><th class="num">Discapacidad (GBD DW) c/ estrés vs sin</th></tr>
+    <tr><td>Trastorno Límite de la Personalidad</td><td class="num"><strong>46.8%</strong></td><td class="num">34.5%</td><td class="num"><strong>0.610</strong> vs 0.466</td></tr>
+    <tr><td>Episodio Depresivo Mayor / Recurrente</td><td class="num"><strong>45.9%</strong></td><td class="num">34.2%</td><td class="num"><strong>0.619</strong> vs 0.574</td></tr>
+    <tr><td>Psicosis / Espectro Esquizofrénico</td><td class="num"><strong>15.0%</strong></td><td class="num">8.7%</td><td class="num"><strong>0.732</strong> vs 0.671</td></tr>
+  </table>
+
+  <p>Un mismo código nosológico produce cargas de discapacidad y urgencia vital radicalmente distintas según el territorio relacional en el que el cuerpo intenta sostenerse. La depresión o el trastorno límite sin red protectora no son simplemente «casos más graves» en abstracto: son sujetos desterritorializados cuya única línea de fuga frente a un campo familiar irrespirable es la ruptura corporal.</p>
+
+  <h2>2. La máquina de captura hospitalaria y sus efectos iatrogénicos</h2>
+  <p>Frente a esa desterritorialización aguda, el hospital público opera —con recursos limitados y presión asistencial constante— como una <strong>máquina de reterritorialización química</strong>. En lugar de poder reconfigurar la ecología doméstica o garantizar seguimiento psicoterapéutico intensivo tras el egreso, tiende a sobrecargar la respuesta farmacológica en el episodio agudo:</p>
+  <div class="quote">
+    «Cuando el vínculo no puede contener la crisis, se duplica el antipsicótico o se introduce un estabilizador de amplio espectro sin cerrar el circuito preventivo.»
+  </div>
+  <p>Las cifras agregadas de auditoría farmacológica muestran el costo medible de esa inercia institucional: la polifarmacia antipsicótica (presente en <strong>19.1%</strong> de las visitas) cuadruplica con creces la necesidad de rescate anticolinérgico por síntomas extrapiramidales (<strong>32.5% vs 7.3%</strong> con biperideno); entre mujeres de 12 a 49 años tratadas con valproato, menos de una de cada diez tenía diagnóstico bipolar frente a una mayoría con TLP o depresión y menos del 1% contaba con registro explícito de ácido fólico o anticoncepción; y dos de cada tres adultos mayores de 60 años recibían benzodiacepinas fuera de los criterios geriátricos de Beers.</p>
+
+  <div class="diagram-box">
+    <h2 style="margin-top:0;border:none;font-family:system-ui,sans-serif;font-size:1.05rem;">3. Simulador de Circuitos: Máquina de Puerta Giratoria vs. Ecología Escalonada</h2>
+    <div class="tabs">
+      <button class="tab active" id="btn-revolving" onclick="setMode('revolving')">Circuito actual: Puerta Giratoria (OR TLP 2.08)</button>
+      <button class="tab" id="btn-stepped" onclick="setMode('stepped')">Línea de fuga: Triage Ecológico + QALY (Stepped Care)</button>
+    </div>
+    <svg id="circuit-svg" viewBox="0 0 820 260"></svg>
+    <p class="caption" id="circuit-caption"></p>
+  </div>
+
+  <h2>4. Convertir la topología en herramienta clínica</h2>
+  <p>El hallazgo de <strong>48 pacientes</strong> que negaron toda ideación suicida en su primer contacto hospitalario pero regresaron después con conducta suicida —principalmente desde depresión y TLP en menores de 30 años— demuestra que el tamizaje transversal estático (<em>«¿piensa matarse hoy? No → alta»</em>) es clínicamente ciego si ignora el vector ecológico familiar. Precisamente para traducir esta topología en práctica operativa nacieron <a href="https://luismiguel151295chalal.github.io/triage-qaly-salud-mental/">Triage-QALY-MX</a> (estratificación escalonada que pondera APGAR familiar, trauma temprano y candados de farmacovigilancia) y <a href="https://github.com/Luismiguel151295chalal/lichtenberg-es-eval">Lichtenberg-ES</a> (evaluación abierta de modelos de lenguaje frente a delirium iatrogénico, acatisia y síndromes suicidas reales en español).</p>
+</main>
+
+<footer>
+  Dr. Luis Miguel Sánchez Ceniceros, M.D. · Síntesis teórico-empírica con parámetros poblacionales agregados (cero datos identificables de pacientes) · <a href="../index.html">Volver al Atlas Rizomático</a>
+</footer>
+
+<script>
+function setMode(mode) {
+  document.getElementById('btn-revolving').classList.toggle('active', mode === 'revolving');
+  document.getElementById('btn-stepped').classList.toggle('active', mode === 'stepped');
+  const svg = document.getElementById('circuit-svg');
+  const cap = document.getElementById('circuit-caption');
+  if (mode === 'revolving') {
+    svg.innerHTML = `
+      <defs><marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#8f2424"/></marker></defs>
+      <rect x="20" y="36" width="170" height="72" rx="8" fill="#fdfbf7" stroke="#8f2424" stroke-width="2"/>
+      <text x="105" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#1e1b18">Fractura Familiar</text>
+      <text x="105" y="86" text-anchor="middle" font-size="11.5" fill="#5c544b">Trauma OR 3.27 · Conflicto 2.50</text>
+
+      <rect x="240" y="36" width="165" height="72" rx="8" fill="#fdfbf7" stroke="#8f2424" stroke-width="2"/>
+      <text x="322" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#1e1b18">Pasaje al Acto / Urg.</text>
+      <text x="322" y="86" text-anchor="middle" font-size="11.5" fill="#5c544b">49 transiciones Urg → Hosp</text>
+
+      <rect x="455" y="36" width="175" height="72" rx="8" fill="#fdfbf7" stroke="#9a6b16" stroke-width="2"/>
+      <text x="542" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#1e1b18">Captura Química</text>
+      <text x="542" y="86" text-anchor="middle" font-size="11.5" fill="#5c544b">19.1% polifarmacia · 4.5x biper.</text>
+
+      <rect x="670" y="36" width="130" height="72" rx="8" fill="#fdfbf7" stroke="#5c544b" stroke-width="1.5"/>
+      <text x="735" y="66" text-anchor="middle" font-size="13" font-weight="700" fill="#1e1b18">Alta sin Red</text>
+      <text x="735" y="86" text-anchor="middle" font-size="11.5" fill="#5c544b">Mismo entorno intacto</text>
+
+      <line x1="190" y1="72" x2="236" y2="72" stroke="#8f2424" stroke-width="2" marker-end="url(#arr)"/>
+      <line x1="405" y1="72" x2="451" y2="72" stroke="#8f2424" stroke-width="2" marker-end="url(#arr)"/>
+      <line x1="630" y1="72" x2="666" y2="72" stroke="#8f2424" stroke-width="2" marker-end="url(#arr)"/>
+
+      <path d="M 735 110 C 735 215, 105 215, 105 112" fill="none" stroke="#8f2424" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#arr)"/>
+      <text x="420" y="206" text-anchor="middle" font-size="12.5" font-weight="700" fill="#8f2424">Reingreso / Puerta Giratoria (OR 2.08 en TLP · hasta 14 episodios · 48 casos de suicidalidad emergente)</text>
+    `;
+    cap.textContent = "Cuando la intervención ocurre solo sobre el cuerpo aislado en urgencias y el alta devuelve al sujeto al mismo agenciamiento familiar fracturado, la institución estabiliza el síntoma por días pero reproduce el ciclo de reingreso.";
+  } else {
+    svg.innerHTML = `
+      <defs><marker id="arrT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="#175c57"/></marker></defs>
+      <rect x="20" y="55" width="175" height="82" rx="8" fill="#fdfbf7" stroke="#175c57" stroke-width="2"/>
+      <text x="107" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#1e1b18">Tamizaje Ecológico</text>
+      <text x="107" y="106" text-anchor="middle" font-size="11.2" fill="#5c544b">PHQ-9 + APGAR + Trauma</text>
+      <text x="107" y="122" text-anchor="middle" font-size="11" fill="#175c57">Detecta riesgo oculto 2.5x</text>
+
+      <rect x="235" y="55" width="175" height="82" rx="8" fill="#fdfbf7" stroke="#175c57" stroke-width="2"/>
+      <text x="322" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#1e1b18">Candado Terapéutico</text>
+      <text x="322" y="106" text-anchor="middle" font-size="11.2" fill="#5c544b">Alerta Valproato 12-49</text>
+      <text x="322" y="122" text-anchor="middle" font-size="11" fill="#175c57">Alerta Beers & Polifarmacia</text>
+
+      <rect x="450" y="55" width="175" height="82" rx="8" fill="#fdfbf7" stroke="#175c57" stroke-width="2"/>
+      <text x="537" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#1e1b18">Intervención Sistémica</text>
+      <text x="537" y="106" text-anchor="middle" font-size="11.2" fill="#5c544b">DBT / Terapia Familiar</text>
+      <text x="537" y="122" text-anchor="middle" font-size="11" fill="#175c57">Ajuste laboral NOM-035</text>
+
+      <rect x="665" y="55" width="135" height="82" rx="8" fill="#175c57" stroke="#175c57" stroke-width="2"/>
+      <text x="732" y="88" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Salida del Bucle</text>
+      <text x="732" y="108" text-anchor="middle" font-size="11.2" fill="#d1fae5">Max. QALY / peso</text>
+      <text x="732" y="124" text-anchor="middle" font-size="11" fill="#d1fae5">Spillover familiar +</text>
+
+      <line x1="195" y1="96" x2="231" y2="96" stroke="#175c57" stroke-width="2" marker-end="url(#arrT)"/>
+      <line x1="410" y1="96" x2="446" y2="96" stroke="#175c57" stroke-width="2" marker-end="url(#arrT)"/>
+      <line x1="625" y1="96" x2="661" y2="96" stroke="#175c57" stroke-width="2" marker-end="url(#arrT)"/>
+      <text x="410" y="195" text-anchor="middle" font-size="12.5" font-weight="700" fill="#175c57">Línea de fuga clínica: reterritorializar la red de apoyo antes del pasaje al acto y evitar iatrogenia</text>
+    `;
+    cap.textContent = "Al ponderar la ecología familiar desde el primer contacto e introducir compuertas de farmacovigilancia, el sistema interviene sobre la estructura relacional que amplifica el síntoma y preserva QALYs en todo el hogar.";
+  }
+}
+setMode('revolving');
+</script>
+</body>
+</html>
