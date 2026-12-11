@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modelo 7: Adaptación Hebbiana, Figuras de Lichtenberg y Cristalización Semántica</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+    body {
+      background-color: #000000;
+      color: #ffffff;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+    }
+    #main-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: #000000;
+    }
+    #canvas-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background: #000000;
+      cursor: crosshair;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* HUD Superior de Diagnóstico */
+    #hud-top {
+      position: absolute;
+      top: 10px;
+      left: 15px;
+      right: 15px;
+      display: flex;
+      gap: 12px;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .hud-card {
+      background: rgba(4, 6, 18, 0.95);
+      border: 2px solid #00f0ff;
+      border-radius: 8px;
+      padding: 8px 14px;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+      flex: 1.3;
+    }
+    .hud-title {
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: #00f0ff;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .hud-phase {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #ffff00;
+      margin: 2px 0;
+    }
+    .hud-desc {
+      font-size: 0.82rem;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    /* Tarjeta de Métricas Biofísicas */
+    .metrics-card {
+      background: rgba(4, 6, 18, 0.95);
+      border: 2px solid #ff0055;
+      border-radius: 8px;
+      padding: 8px 14px;
+      box-shadow: 0 0 20px rgba(255, 0, 85, 0.35);
+      min-width: 320px;
+    }
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 3px 0;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .metric-bar-bg {
+      width: 95px;
+      height: 9px;
+      background: #111;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-left: 6px;
+      border: 1px solid #555;
+    }
+    .metric-bar-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.15s linear;
+    }
+
+    /* Cinta de Transcripción del Pensamiento / Discurso en Vivo */
+    #speech-tape {
+      position: absolute;
+      bottom: 64px;
+      left: 20px;
+      right: 20px;
+      background: rgba(5, 7, 20, 0.96);
+      border: 2.5px solid #ffff00;
+      border-radius: 8px;
+      padding: 9px 16px;
+      box-shadow: 0 0 25px rgba(255, 255, 0, 0.35);
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .tape-tag {
+      font-size: 0.75rem;
+      font-weight: 900;
+      color: #000;
+      background: #ffff00;
+      padding: 3px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+    }
+    .tape-text {
+      font-size: 1.15rem;
+      font-weight: 800;
+      font-family: 'Consolas', 'Courier New', monospace;
+      color: #ffffff;
+      letter-spacing: 0.8px;
+      text-shadow: 0 0 10px #ffff00;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Panel de Control Inferior */
+    #control-panel {
+      height: 52px;
+      background: rgba(5, 7, 15, 0.98);
+      border-top: 2px solid #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 0 15px;
+      z-index: 10;
+    }
+    button {
+      background: #0f172a;
+      color: #00f0ff;
+      border: 2px solid #00f0ff;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button:hover {
+      background: #00f0ff;
+      color: #000;
+      box-shadow: 0 0 10px #00f0ff;
+    }
+    button.active-btn {
+      background: #ffff00;
+      color: #000;
+      border-color: #ffff00;
+    }
+    input[type="range"] {
+      cursor: pointer;
+      accent-color: #00f0ff;
+      width: 180px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="main-container">
+    <div id="canvas-container">
+      <canvas id="simCanvas"></canvas>
+
+      <!-- HUD Superior -->
+      <div id="hud-top">
+        <div class="hud-card">
+          <div class="hud-title">Psiquiatría Computacional - Modelo 7</div>
+          <div class="hud-phase" id="ui-phase-title">Fase 1: Entropía Máxima (Ensalada de Palabras)</div>
+          <div class="hud-desc" id="ui-phase-desc">
+            Disparo estocástico no canalizado. Los pesos sinápticos son homogéneos y aleatorios; los impulsos rebotan erráticamente generando asociaciones incoherentes (ensalada de palabras / descarrilamiento del pensamiento).
+          </div>
+        </div>
+
+        <div class="metrics-card">
+          <div style="color: #ff0055; font-weight: 900; margin-bottom: 2px; font-size: 0.8rem;">DINÁMICA HEBBIANA Y FRACTAL</div>
+          <div class="metric-row">
+            <span>Entropía del Lenguaje (H):</span>
+            <span id="txt-entropy" style="color: #ff0055;">100% (Caos)</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-entropy" style="background: #ff0055;"></div></div>
+          </div>
+          <div class="metric-row">
+            <span>Potenciación Hebbiana (LTP):</span>
+            <span id="txt-ltp" style="color: #00f0ff;">0%</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-ltp" style="background: #00f0ff;"></div></div>
+          </div>
+          <div class="metric-row">
+            <span>Poda de Ramas (Regla de Oja):</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-prune" style="background: #ff0055;"></div></div>
+          </div>
+          <div class="metric-row">
+            <span>Coherencia del Atractor:</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-coherence" style="background: #ffff00;"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cinta de Transcripción del Pensamiento / Discurso -->
+      <div id="speech-tape">
+        <div class="tape-tag">DISCURSO EN VIVO</div>
+        <div class="tape-text" id="tape-content">"..."</div>
+      </div>
+    </div>
+
+    <!-- Panel de Control Inferior -->
+    <div id="control-panel">
+      <button id="btn-play">PAUSAR</button>
+      <button id="btn-reset">REINICIAR</button>
+
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <span style="font-size: 0.75rem; font-weight: 800; color: #888;">PLASTICIDAD:</span>
+        <input type="range" id="scrubber" min="0" max="84.0" step="0.1" value="0">
+      </div>
+
+      <div style="display: flex; gap: 5px;">
+        <button id="btn-f1">1: Ensalada Caótica</button>
+        <button id="btn-f2">2: Ruptura Hebbiana</button>
+        <button id="btn-f3">3: Poda de Oja</button>
+        <button id="btn-f4">4: Atractor Bifurcado</button>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 5px; font-size: 0.78rem;">
+        <span style="color: #aaa; font-weight: bold;">VEL:</span>
+        <button id="btn-speed">1.0x</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       CONFIGURACIÓN DEL CANVAS Y MOTOR VECTORIAL
+       ========================================================================== */
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const uiPhaseTitle = document.getElementById('ui-phase-title');
+    const uiPhaseDesc = document.getElementById('ui-phase-desc');
+    const txtEntropy = document.getElementById('txt-entropy');
+    const txtLTP = document.getElementById('txt-ltp');
+    const barEntropy = document.getElementById('bar-entropy');
+    const barLTP = document.getElementById('bar-ltp');
+    const barPrune = document.getElementById('bar-prune');
+    const barCoherence = document.getElementById('bar-coherence');
+    const tapeContent = document.getElementById('tape-content');
+    const scrubber = document.getElementById('scrubber');
+    const btnPlay = document.getElementById('btn-play');
+    const btnReset = document.getElementById('btn-reset');
+    const btnSpeed = document.getElementById('btn-speed');
+
+    let width = 0, height = 0, dpr = 1;
+
+    function resize() {
+      dpr = window.devicePixelRatio || 1;
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.scale(dpr, dpr);
+    }
+    window.addEventListener('resize', resize);
+
+    // Duración extendida a 84 segundos (~1.4 minutos) para lectura cómoda y pausada
+    const CYCLE_DURATION = 84.0;
+    let simTime = 0.0;
+    let isPlaying = true;
+    let timeScale = 1.0;
+    let lastFrame = performance.now();
+
+    /* ==========================================================================
+       TOPOLOGÍA DEL GRAFO LÉXICO (18 NODOS CON PLACAS MEMBRANOSAS)
+       ========================================================================== */
+    const nodes = [
+      // Tronco Común (Cian / Blanco)
+      { id: 0, word: "EL", x: -360, y: 0, isCore: true, branch: 'trunk', activeGlow: 0 },
+      { id: 1, word: "CEREBRO", x: -220, y: 0, isCore: true, branch: 'trunk', activeGlow: 0 },
+      { id: 2, word: "BUSCA", x: -80, y: 0, isCore: true, branch: 'hub', activeGlow: 0 }, // Hub de bifurcación
+
+      // Bifurcación Superior (Camino A: Orden en el Caos)
+      { id: 3, word: "ORDEN", x: 60, y: -95, isCore: true, branch: 'A', activeGlow: 0 },
+      { id: 4, word: "EN", x: 180, y: -95, isCore: true, branch: 'A', activeGlow: 0 },
+      { id: 5, word: "EL", x: 280, y: -95, isCore: true, branch: 'A', activeGlow: 0 },
+      { id: 6, word: "CAOS", x: 390, y: -95, isCore: true, branch: 'A', activeGlow: 0 },
+
+      // Bifurcación Inferior (Camino B: Patrones hacia la Luz)
+      { id: 7, word: "PATRONES", x: 60, y: 95, isCore: true, branch: 'B', activeGlow: 0 },
+      { id: 8, word: "HACIA", x: 180, y: 95, isCore: true, branch: 'B', activeGlow: 0 },
+      { id: 9, word: "LA", x: 280, y: 95, isCore: true, branch: 'B', activeGlow: 0 },
+      { id: 10, word: "LUZ", x: 390, y: 95, isCore: true, branch: 'B', activeGlow: 0 },
+
+      // Nodos Espurios / Ruido en Rojo Neón (LTD de Lichtenberg)
+      { id: 11, word: "vacío", x: -170, y: -140, isCore: false, branch: 'noise', activeGlow: 0 },
+      { id: 12, word: "sombra", x: -170, y: 140, isCore: false, branch: 'noise', activeGlow: 0 },
+      { id: 13, word: "dolor", x: -40, y: -160, isCore: false, branch: 'noise', activeGlow: 0 },
+      { id: 14, word: "quiebra", x: -40, y: 160, isCore: false, branch: 'noise', activeGlow: 0 },
+      { id: 15, word: "grita", x: 110, y: -180, isCore: false, branch: 'noise', activeGlow: 0 },
+      { id: 16, word: "roto", x: 110, y: 180, isCore: false, branch: 'noise', activeGlow: 0 },
+      { id: 17, word: "incierto", x: 230, y: 0, isCore: false, branch: 'noise', activeGlow: 0 }
+    ];
+
+    // Aristas Diana (Coherentes) vs Aristas Espurias (Rojo Neón)
+    const edges = [];
+    const targetPathA = [[0,1], [1,2], [2,3], [3,4], [4,5], [5,6]];
+    const targetPathB = [[0,1], [1,2], [2,7], [7,8], [8,9], [9,10]];
+
+    function initEdges() {
+      edges.length = 0;
+
+      // Aristas diana (tronco y bifurcaciones)
+      for (let p of targetPathA) {
+        if (!edges.some(e => e.from === p[0] && e.to === p[1])) {
+          edges.push({ from: p[0], to: p[1], isTarget: true, weight: 0.35, currentFired: false });
+        }
+      }
+      for (let p of targetPathB) {
+        if (!edges.some(e => e.from === p[0] && e.to === p[1])) {
+          edges.push({ from: p[0], to: p[1], isTarget: true, weight: 0.35, currentFired: false });
+        }
+      }
+
+      // Aristas espurias en rojo carmín (se podan)
+      const noisyPairs = [
+        [0, 11], [0, 12], [1, 11], [1, 12], [1, 13], [1, 14],
+        [11, 13], [12, 14], [13, 3], [14, 7], [13, 15], [14, 16],
+        [2, 17], [17, 5], [17, 9], [15, 6], [16, 10], [11, 2], [12, 2],
+        [3, 17], [7, 17], [15, 4], [16, 8]
+      ];
+      for (let p of noisyPairs) {
+        edges.push({ from: p[0], to: p[1], isTarget: false, weight: 0.55, currentFired: false });
+      }
+    }
+    initEdges();
+
+    /* ==========================================================================
+       MOTOR DE DESCARGA ELÉCTRICA PAUSADA (LECTURA CÓMODA)
+       ========================================================================== */
+    const electricBolts = [];
+    let currentSpeechBuffer = [];
+    let lastSpikeTime = 0;
+
+    function spawnElectricPulse(phase) {
+      let chosenPath = [];
+
+      if (phase < 21.0) {
+        // Fase 1: Caminata aleatoria caótica (Ensalada de palabras pura)
+        let curr = 0;
+        chosenPath.push(curr);
+        for (let step = 0; step < 5; step++) {
+          const neighbors = edges.filter(e => e.from === curr).map(e => e.to);
+          if (neighbors.length > 0) {
+            curr = neighbors[Math.floor(Math.random() * neighbors.length)];
+            chosenPath.push(curr);
+          }
+        }
+      } else if (phase < 42.0) {
+        // Fase 2: Camino semi-estructurado (Se mezclan nodos espurios y coherentes)
+        if (Math.random() < 0.6) {
+          chosenPath = [0, 1, 2, (Math.random() < 0.5 ? 3 : 7), (Math.random() < 0.5 ? 17 : 4), 6];
+        } else {
+          chosenPath = [0, 11, 13, 3, 4, 6];
+        }
+      } else {
+        // Fases 3 y 4: Canalización estricta por Lichtenberg (Bifurcación A o B)
+        const branchChoice = Math.random() < 0.5 ? 'A' : 'B';
+        if (branchChoice === 'A') {
+          chosenPath = [0, 1, 2, 3, 4, 5, 6];
+        } else {
+          chosenPath = [0, 1, 2, 7, 8, 9, 10];
+        }
+      }
+
+      // Velocidad calibrada para tardar ~1.1s por palabra
+      electricBolts.push({
+        path: chosenPath,
+        currentStep: 0,
+        tSub: 0.0,
+        speed: 0.85,
+        color: phase > 42.0 ? '#ffffff' : '#00f0ff'
+      });
+    }
+
+    /* ==========================================================================
+       CINÉTICA Y DINÁMICA DE LA SIMULACIÓN
+       ========================================================================== */
+    function updateSimulation(t, dt) {
+      // 1. Progresión Hebbiana a lo largo de los 84 segundos
+      const hebbProg = Math.min(1.0, t / 60.0);
+
+      for (let e of edges) {
+        if (e.isTarget) {
+          // LTP: Aumento progresivo de conductancia
+          e.weight = Math.min(1.0, 0.35 + hebbProg * 0.65);
+        } else {
+          // LTD / Oja: Poda activa de las conexiones rojas
+          if (t < 21.0) {
+            e.weight = 0.55;
+          } else {
+            const decay = (t - 21.0) / 36.0;
+            e.weight = Math.max(0.0, 0.55 - decay * 0.55);
+          }
+        }
+      }
+
+      // 2. Disparo de Rayos con cadencia pausada
+      if (t - lastSpikeTime > 7.5 / timeScale) {
+        spawnElectricPulse(t);
+        lastSpikeTime = t;
+        currentSpeechBuffer = []; // Limpiar para la nueva frase
+      }
+
+      // 3. Avance de los Rayos y Resaltado de Nodos
+      for (let i = electricBolts.length - 1; i >= 0; i--) {
+        const bolt = electricBolts[i];
+        bolt.tSub += bolt.speed * dt;
+
+        // Iluminar el nodo de partida
+        const originNode = nodes[bolt.path[bolt.currentStep]];
+        originNode.activeGlow = Math.max(originNode.activeGlow, 1.0 - bolt.tSub);
+
+        if (bolt.tSub >= 1.0) {
+          bolt.tSub = 0.0;
+          bolt.currentStep++;
+
+          if (bolt.currentStep < bolt.path.length) {
+            const nodeId = bolt.path[bolt.currentStep];
+            nodes[nodeId].activeGlow = 1.0;
+            currentSpeechBuffer.push(nodes[nodeId].word);
+          } else {
+            electricBolts.splice(i, 1);
+          }
+        }
+      }
+
+      // Decaimiento del resplandor de los nodos
+      for (let n of nodes) {
+        if (n.activeGlow > 0) n.activeGlow -= dt * 0.8;
+      }
+
+      // Actualizar cinta de transcripción inferior con cursor
+      if (currentSpeechBuffer.length > 0) {
+        tapeContent.innerText = '"' + currentSpeechBuffer.join(" ") + ' ▌"';
+      }
+
+      updateHUD(t);
+    }
+
+    function updateHUD(t) {
+      let entropyVal = Math.max(0.04, 1.0 - t / 60.0);
+      let ltpVal = Math.min(1.0, t / 60.0);
+      let pruneVal = Math.min(1.0, Math.max(0, (t - 21.0) / 36.0));
+      let coherenceVal = Math.min(1.0, Math.max(0, (t - 25.0) / 45.0));
+
+      txtEntropy.innerText = `${Math.round(entropyVal * 100)}% (${entropyVal > 0.4 ? 'Caos' : 'Mínima'})`;
+      txtLTP.innerText = `${Math.round(ltpVal * 100)}%`;
+
+      barEntropy.style.width = (entropyVal * 100) + '%';
+      barLTP.style.width = (ltpVal * 100) + '%';
+      barPrune.style.width = (pruneVal * 100) + '%';
+      barCoherence.style.width = (coherenceVal * 100) + '%';
+
+      if (t < 21.0) {
+        uiPhaseTitle.innerText = "Fase 1: Máxima Entropía (Ensalada de Palabras)";
+        uiPhaseTitle.style.color = "#ff0055";
+        uiPhaseDesc.innerText = "Pesos sinápticos homogéneos. Los impulsos saltan al azar entre las ramas rojas y cian, generando asociaciones caóticas y descarrilamiento psicótico del pensamiento.";
+      } else if (t < 42.0) {
+        uiPhaseTitle.innerText = "Fase 2: Ruptura Dieléctrica y Potenciación Hebbiana";
+        uiPhaseTitle.style.color = "#00f0ff";
+        uiPhaseDesc.innerText = "La co-activación secuencial aumenta el calibre de las vías gramaticales (LTP). La corriente comienza a quemar las ramas principales como un árbol de Lichtenberg.";
+      } else if (t < 63.0) {
+        uiPhaseTitle.innerText = "Fase 3: Poda Competitiva por Regla de Oja (LTD)";
+        uiPhaseTitle.style.color = "#ff0055";
+        uiPhaseDesc.innerText = "Las conexiones rojas espurias (dolor, vacío, sombra) sufren depresión a largo plazo por falta de sincronía temporal; chisporrotean en rojo y se extinguen como ceniza.";
+      } else {
+        uiPhaseTitle.innerText = "Fase 4: Atractor Fractal Cristalizado (Bifurcación Limpia)";
+        uiPhaseTitle.style.color = "#ffff00";
+        uiPhaseDesc.innerText = "Canalización de mínima resistencia. El rayo viaja por el tronco común y se bifurca alternadamente entre dos pensamientos coherentes: 'orden en el caos' o 'patrones hacia la luz'.";
+      }
+    }
+
+    /* ==========================================================================
+       RENDERIZADO VISUAL EN CANVAS: FIGURAS DE LICHTENBERG Y PLACAS LÉXICAS
+       ========================================================================== */
+    function render() {
+      ctx.save();
+      ctx.clearRect(0, 0, width, height);
+
+      const cx = width / 2;
+      const cy = height / 2 - 25;
+
+      ctx.translate(cx, cy);
+
+      // 1. DIBUJAR CONEXIONES AXÓNICAS (FIGURAS DE LICHTENBERG)
+      drawLichtenbergNetwork(simTime);
+
+      // 2. DIBUJAR RAYOS DE DESCARGA ELÉCTRICA EN TRÁNSITO
+      drawActiveLightningBolts();
+
+      // 3. DIBUJAR PLACAS LÉXICAS (CÁPSULAS DE PALABRAS DE ALTO CONTRASTE)
+      drawWordCapsules(simTime);
+
+      ctx.restore();
+    }
+
+    /* --------------------------------------------------------------------------
+       DIBUJO DE LAS ARISTAS TIPO LICHTENBERG (CIAN-BLANCO VS ROJO NEÓN)
+       -------------------------------------------------------------------------- */
+    function drawLichtenbergNetwork(t) {
+      for (let e of edges) {
+        if (e.weight <= 0.02) continue; // Conexión podada
+
+        const n1 = nodes[e.from];
+        const n2 = nodes[e.to];
+
+        ctx.save();
+
+        if (e.isTarget) {
+          // CANALES CONSOLIDADOS (LTP): RAYOS CIAN Y FILAMENTO BLANCO
+          const thick = 1.8 + e.weight * 4.0;
+
+          // Halo coronal violeta/cian
+          drawJaggedBolt(ctx, n1.x, n1.y, n2.x, n2.y, thick * 2.8, `rgba(168, 85, 247, ${e.weight * 0.4})`, t, 8);
+          // Núcleo del rayo cian
+          drawJaggedBolt(ctx, n1.x, n1.y, n2.x, n2.y, thick, `rgba(0, 240, 255, ${e.weight * 0.9})`, t, 5);
+          // Filamento central incandescente blanco
+          if (e.weight > 0.65) {
+            drawJaggedBolt(ctx, n1.x, n1.y, n2.x, n2.y, thick * 0.45, '#ffffff', t, 3);
+          }
+        } else {
+          // CONEXIONES ESPURIAS (LTD): RESALTADAS EN ROJO NEÓN INTENSO
+          const fadeAlpha = e.weight * 0.85;
+          const redThick = 1.4 + e.weight * 2.8;
+
+          // Resplandor rojo carmín incandescente
+          drawJaggedBolt(ctx, n1.x, n1.y, n2.x, n2.y, redThick * 2.2, `rgba(255, 0, 85, ${fadeAlpha * 0.5})`, t + e.from, 12);
+          // Núcleo del rayo rojo
+          drawJaggedBolt(ctx, n1.x, n1.y, n2.x, n2.y, redThick, `rgba(255, 23, 68, ${fadeAlpha})`, t + e.from, 7);
+        }
+
+        ctx.restore();
+      }
+    }
+
+    // Generador de fractales de Lichtenberg con micro-quiebres de alta tensión
+    function drawJaggedBolt(c, x1, y1, x2, y2, lineWidth, strokeStyle, seed, jitterScale) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const dist = Math.hypot(dx, dy);
+      const steps = Math.max(4, Math.floor(dist / 22));
+
+      const normalX = -dy / dist;
+      const normalY = dx / dist;
+
+      c.beginPath();
+      c.moveTo(x1, y1);
+
+      for (let i = 1; i < steps; i++) {
+        const prog = i / steps;
+        const bx = x1 + dx * prog;
+        const by = y1 + dy * prog;
+        // Quiebre fractal sinusoidal pseudo-estocástico
+        const wobble = Math.sin(seed * 6 + i * 4) * Math.cos(seed * 4 + i * 2.5) * jitterScale;
+        c.lineTo(bx + normalX * wobble, by + normalY * wobble);
+      }
+
+      c.lineTo(x2, y2);
+      c.strokeStyle = strokeStyle;
+      c.lineWidth = lineWidth;
+      c.lineCap = 'round';
+      c.stroke();
+    }
+
+    /* --------------------------------------------------------------------------
+       DIBUJO DE LOS RAYOS ELÉCTRICOS EN TRÁNSITO
+       -------------------------------------------------------------------------- */
+    function drawActiveLightningBolts() {
+      for (let bolt of electricBolts) {
+        if (bolt.currentStep >= bolt.path.length - 1) continue;
+
+        const n1 = nodes[bolt.path[bolt.currentStep]];
+        const n2 = nodes[bolt.path[bolt.currentStep + 1]];
+
+        const px = n1.x + (n2.x - n1.x) * bolt.tSub;
+        const py = n1.y + (n2.y - n1.y) * bolt.tSub;
+
+        // Bola de plasma de arco voltaico
+        ctx.beginPath();
+        ctx.arc(px, py, 7, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = '#00f0ff';
+        ctx.shadowBlur = 18;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Chispas divergentes
+        for (let a = 0; a < 4; a++) {
+          const ang = (a / 4) * Math.PI * 2 + Math.random();
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(px + Math.cos(ang) * 14, py + Math.sin(ang) * 14);
+          ctx.strokeStyle = '#ffff00';
+          ctx.lineWidth = 2.0;
+          ctx.stroke();
+        }
+      }
+    }
+
+    /* --------------------------------------------------------------------------
+       DIBUJO DE LAS PLACAS LÉXICAS (CÁPSULAS DE PALABRAS DE ALTO CONTRASTE)
+       -------------------------------------------------------------------------- */
+    function drawWordCapsules(t) {
+      for (let n of nodes) {
+        ctx.save();
+        ctx.translate(n.x, n.y);
+
+        const textWidth = ctx.measureText(n.word).width;
+        const pillW = Math.max(68, textWidth + 28);
+        const pillH = 30;
+
+        if (n.isCore) {
+          // NODOS DIANA: BORDE CIAN Y DESTELLO AMARILLO/BLANCO
+          const glow = n.activeGlow;
+
+          ctx.beginPath();
+          ctx.roundRect(-pillW / 2, -pillH / 2, pillW, pillH, 8);
+          ctx.fillStyle = glow > 0.3 ? 'rgba(0, 229, 255, 0.35)' : 'rgba(4, 12, 28, 0.96)';
+          ctx.strokeStyle = glow > 0.3 ? '#ffff00' : '#00f0ff';
+          ctx.lineWidth = glow > 0.3 ? 3.5 : 2.2;
+          ctx.shadowColor = glow > 0.3 ? '#ffff00' : '#00f0ff';
+          ctx.shadowBlur = glow > 0.3 ? 20 : 8;
+          ctx.fill();
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          // Texto de la palabra diana
+          ctx.fillStyle = glow > 0.3 ? '#ffff00' : '#ffffff';
+          ctx.font = 'bold 12.5px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(n.word, 0, 0);
+
+        } else {
+          // NODOS ESPURIOS: RESALTADOS EN ROJO CARMÍN NEÓN (SE APAGAN EN PODA)
+          const nodeAlpha = Math.max(0.08, 1.0 - t / 52.0);
+          const isFired = n.activeGlow > 0.3;
+
+          ctx.beginPath();
+          ctx.roundRect(-pillW / 2, -pillH / 2, pillW, pillH, 8);
+          ctx.fillStyle = isFired ? `rgba(255, 0, 85, 0.4)` : `rgba(25, 4, 10, ${nodeAlpha * 0.95})`;
+          ctx.strokeStyle = isFired ? '#ffffff' : `rgba(255, 0, 85, ${nodeAlpha})`;
+          ctx.lineWidth = isFired ? 3.0 : 2.0;
+          ctx.shadowColor = '#ff0055';
+          ctx.shadowBlur = isFired ? 18 : 6 * nodeAlpha;
+          ctx.fill();
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          // Texto de la palabra espuria
+          ctx.fillStyle = isFired ? '#ffffff' : `rgba(255, 120, 150, ${nodeAlpha})`;
+          ctx.font = 'bold 11.5px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(n.word, 0, 0);
+        }
+
+        ctx.restore();
+      }
+    }
+
+    /* ==========================================================================
+       BUCLE PRINCIPAL DE ANIMACIÓN
+       ========================================================================== */
+    function loop(now) {
+      const dt = Math.min((now - lastFrame) / 1000, 0.1);
+      lastFrame = now;
+
+      if (isPlaying) {
+        simTime += dt * timeScale;
+        if (simTime >= CYCLE_DURATION) {
+          simTime = 0.0;
+          initEdges();
+          currentSpeechBuffer = [];
+        }
+        scrubber.value = simTime;
+      }
+
+      updateSimulation(simTime, dt * timeScale);
+      render();
+
+      requestAnimationFrame(loop);
+    }
+    resize();
+    requestAnimationFrame(loop);
+
+    /* ==========================================================================
+       INTERACTIVIDAD Y CONTROL
+       ========================================================================== */
+    btnPlay.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      btnPlay.innerText = isPlaying ? 'PAUSAR' : 'REANUDAR';
+      btnPlay.classList.toggle('active-btn', !isPlaying);
+    });
+
+    btnReset.addEventListener('click', () => {
+      simTime = 0.0;
+      scrubber.value = 0;
+      initEdges();
+      currentSpeechBuffer = [];
+    });
+
+    scrubber.addEventListener('input', (e) => {
+      simTime = parseFloat(e.target.value);
+      updateSimulation(simTime, 0.01);
+    });
+
+    // Saltos directos a hitos del aprendizaje hebbiano (Escala de 84s)
+    document.getElementById('btn-f1').addEventListener('click', () => { simTime = 1.0; scrubber.value = simTime; });
+    document.getElementById('btn-f2').addEventListener('click', () => { simTime = 22.0; scrubber.value = simTime; });
+    document.getElementById('btn-f3').addEventListener('click', () => { simTime = 44.0; scrubber.value = simTime; });
+    document.getElementById('btn-f4').addEventListener('click', () => { simTime = 65.0; scrubber.value = simTime; });
+
+    // Selector de velocidad
+    const speeds = [0.5, 1.0, 2.0];
+    let spdIdx = 1;
+    btnSpeed.addEventListener('click', () => {
+      spdIdx = (spdIdx + 1) % speeds.length;
+      timeScale = speeds[spdIdx];
+      btnSpeed.innerText = timeScale.toFixed(1) + 'x';
+    });
+  </script>
+</body>
+</html>

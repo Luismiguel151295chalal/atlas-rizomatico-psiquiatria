@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modelo 10: Eje HPA, Toxicidad por Glucocorticoide y Atrofia Hipocámpica</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+    body {
+      background-color: #000000;
+      color: #ffffff;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+    }
+    #main-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: #000000;
+    }
+    #canvas-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background: #000000;
+      cursor: crosshair;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* HUD Superior de Diagnóstico */
+    #hud-top {
+      position: absolute;
+      top: 10px;
+      left: 15px;
+      right: 15px;
+      display: flex;
+      gap: 12px;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .hud-card {
+      background: rgba(4, 6, 18, 0.96);
+      border: 2px solid #00f0ff;
+      border-radius: 8px;
+      padding: 8px 14px;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+      flex: 1.3;
+    }
+    .hud-title {
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: #00f0ff;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .hud-desc {
+      font-size: 0.82rem;
+      color: #ffffff;
+      line-height: 1.35;
+      margin-top: 4px;
+    }
+
+    /* Gran Cartel Central de Fase Activa */
+    #phase-banner {
+      position: absolute;
+      top: 85px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(5, 10, 25, 0.96);
+      border: 3px solid #76ff03;
+      border-radius: 30px;
+      padding: 6px 24px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #76ff03;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      box-shadow: 0 0 25px rgba(118, 255, 3, 0.4);
+      pointer-events: none;
+      z-index: 6;
+      transition: all 0.2s ease;
+    }
+
+    /* Tarjeta de Métricas Bioquímicas */
+    .metrics-card {
+      background: rgba(4, 6, 18, 0.96);
+      border: 2px solid #ff0055;
+      border-radius: 8px;
+      padding: 8px 14px;
+      box-shadow: 0 0 20px rgba(255, 0, 85, 0.35);
+      min-width: 320px;
+    }
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 2px 0;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+    .metric-bar-bg {
+      width: 90px;
+      height: 8px;
+      background: #111;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-left: 6px;
+      border: 1px solid #555;
+    }
+    .metric-bar-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.15s linear;
+    }
+
+    /* Panel de Control Inferior */
+    #control-panel {
+      height: 52px;
+      background: rgba(5, 7, 15, 0.98);
+      border-top: 2px solid #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 0 15px;
+      z-index: 10;
+    }
+    button {
+      background: #0f172a;
+      color: #00f0ff;
+      border: 2px solid #00f0ff;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button:hover {
+      background: #00f0ff;
+      color: #000;
+      box-shadow: 0 0 10px #00f0ff;
+    }
+    button.active-btn {
+      background: #ffff00;
+      color: #000;
+      border-color: #ffff00;
+    }
+    input[type="range"] {
+      cursor: pointer;
+      accent-color: #00f0ff;
+      width: 170px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="main-container">
+    <div id="canvas-container">
+      <canvas id="simCanvas"></canvas>
+
+      <!-- HUD Superior -->
+      <div id="hud-top">
+        <div class="hud-card">
+          <div class="hud-title">Psiquiatría Computacional - Modelo 10</div>
+          <div class="hud-desc" id="ui-phase-desc">
+            Estrés agudo fisiológico. El eje HPA responde con liberación transitoria de Cortisol. El hipocampo detecta el nivel vía receptores MR y activa el freno GABAérgico cerrando el ciclo.
+          </div>
+        </div>
+
+        <!-- Tarjeta de Métricas -->
+        <div class="metrics-card">
+          <div style="color: #ff0055; font-weight: 900; font-size: 0.78rem; text-transform: uppercase; margin-bottom: 3px;">
+            BIOMARCADORES DE NEUROTOXICIDAD
+          </div>
+          <div class="metric-row">
+            <span>Cortisol Libre en Sangre:</span>
+            <span id="txt-cortisol" style="color: #ffea00;">Normal</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-cortisol" style="background: #ffea00;"></div></div>
+          </div>
+          <div class="metric-row">
+            <span>Ocupación Receptores GR:</span>
+            <span id="txt-gr" style="color: #ff0055;">15%</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-gr" style="background: #ff0055;"></div></div>
+          </div>
+          <div class="metric-row">
+            <span>Masa Dendrítica CA3 (Volumen):</span>
+            <span id="txt-arbor" style="color: #00e5ff;">100% (Roble)</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-arbor" style="background: #00e5ff;"></div></div>
+          </div>
+          <div class="metric-row">
+            <span>Fuerza del Freno Hipocámpico:</span>
+            <span id="txt-brake" style="color: #76ff03;">100% (Activo)</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-brake" style="background: #76ff03;"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cartel Central de Fase -->
+      <div id="phase-banner">FASE 1: HOMEOSTASIS / ESTRÉS AGUDO (FRENO FUNCIONAL)</div>
+    </div>
+
+    <!-- Panel de Control Inferior -->
+    <div id="control-panel">
+      <button id="btn-play">PAUSAR</button>
+      <button id="btn-reset">REINICIAR</button>
+
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <span style="font-size: 0.75rem; font-weight: 800; color: #888;">CRONOLOGÍA:</span>
+        <input type="range" id="scrubber" min="0" max="40.0" step="0.05" value="0">
+      </div>
+
+      <div style="display: flex; gap: 5px;">
+        <button id="btn-f1">1: Homeostasis</button>
+        <button id="btn-f2">2: Estrés Crónico</button>
+        <button id="btn-f3">3: Atrofia CA3</button>
+        <button id="btn-f4">4: Círculo Vicioso (Melancolía)</button>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 5px; font-size: 0.78rem;">
+        <span style="color: #aaa; font-weight: bold;">VEL:</span>
+        <button id="btn-speed">1.0x</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       CONFIGURACIÓN DEL CANVAS Y MOTOR VECTORIAL
+       ========================================================================== */
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const uiPhaseDesc = document.getElementById('ui-phase-desc');
+    const phaseBanner = document.getElementById('phase-banner');
+    const txtCortisol = document.getElementById('txt-cortisol');
+    const txtGR = document.getElementById('txt-gr');
+    const txtArbor = document.getElementById('txt-arbor');
+    const txtBrake = document.getElementById('txt-brake');
+
+    const barCortisol = document.getElementById('bar-cortisol');
+    const barGR = document.getElementById('bar-gr');
+    const barArbor = document.getElementById('bar-arbor');
+    const barBrake = document.getElementById('bar-brake');
+
+    const scrubber = document.getElementById('scrubber');
+    const btnPlay = document.getElementById('btn-play');
+    const btnReset = document.getElementById('btn-reset');
+    const btnSpeed = document.getElementById('btn-speed');
+
+    let width = 0, height = 0, dpr = 1;
+
+    function resize() {
+      dpr = window.devicePixelRatio || 1;
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.scale(dpr, dpr);
+    }
+    window.addEventListener('resize', resize);
+
+    const CYCLE_DURATION = 40.0;
+    let simTime = 0.0;
+    let isPlaying = true;
+    let timeScale = 1.0;
+    let lastFrame = performance.now();
+
+    /* ==========================================================================
+       LADO IZQUIERDO: NODOS DEL EJE HPA SISTÉMICO
+       ========================================================================== */
+    const hpaNodes = {
+      hippocampus: { name: 'Hipocampo', desc: 'Freno Inhibitorio GABA', x: -330, y: -150, r: 22, color: '#00e5ff' },
+      hypothalamus: { name: 'Hipotálamo (PVN)', desc: 'Gatillo Central de CRF', x: -330, y: -65, r: 18, color: '#ff1744' },
+      pituitary:    { name: 'Hipófisis Anterior', desc: 'Secreción de ACTH', x: -330, y: 15, r: 17, color: '#ff9100' },
+      adrenals:     { name: 'Glándula Suprarrenal', desc: 'Corteza: Fábrica de Cortisol', x: -330, y: 105, r: 20, color: '#ffea00' }
+    };
+
+    // Partículas hormonales del Eje HPA
+    const hpaParticles = [];
+    function emitHormone(type, fromX, fromY, toX, toY, color, speed) {
+      hpaParticles.push({
+        type,
+        x1: fromX, y1: fromY,
+        x2: toX, y2: toY,
+        t: 0.0,
+        speed: speed || 2.0,
+        color
+      });
+    }
+
+    /* ==========================================================================
+       LADO DERECHO: NEURONA PIRAMIDAL CA3 (ATROFIA Y RETRACCIÓN EN VIVO)
+       ========================================================================== */
+    const neuronSoma = { x: 140, y: 60 };
+
+    // Ramas dendríticas basales y apicales originales (Estado Roble 100%)
+    const originalDendrites = [
+      // Tronco apical principal
+      { x1: 0, y1: -12, x2: 0, y2: -90, thick: 5.5, level: 1 },
+      // Bifurcación apical secundaria izquierda y derecha
+      { x1: 0, y1: -90, x2: -45, y2: -155, thick: 4.0, level: 2 },
+      { x1: 0, y1: -90, x2: 45, y2: -155, thick: 4.0, level: 2 },
+      // Ramas terciarias distales (las primeras que se marchitan en toxicidad)
+      { x1: -45, y1: -155, x2: -80, y2: -205, thick: 2.5, level: 3 },
+      { x1: -45, y1: -155, x2: -20, y2: -210, thick: 2.5, level: 3 },
+      { x1: 45, y1: -155, x2: 20, y2: -210, thick: 2.5, level: 3 },
+      { x1: 45, y1: -155, x2: 80, y2: -205, thick: 2.5, level: 3 },
+      // Dendritas basales inferiores
+      { x1: -8, y1: 12, x2: -35, y2: 45, thick: 3.0, level: 1 },
+      { x1: 8, y1: 12, x2: 35, y2: 45, thick: 3.0, level: 1 }
+    ];
+
+    // Espinas dendríticas distribuidas
+    const dendriticSpines = [];
+    for (let i = 0; i < 34; i++) {
+      const parentBranch = originalDendrites[1 + (i % (originalDendrites.length - 3))];
+      const t = 0.2 + (i % 5) * 0.18;
+      dendriticSpines.push({
+        branch: parentBranch,
+        t,
+        side: i % 2 === 0 ? 1 : -1,
+        len: 8 + Math.random() * 6,
+        alive: true
+      });
+    }
+
+    // Moléculas de Cortisol entrando a la neurona
+    const steroidParticles = [];
+    for (let s = 0; s < 45; s++) {
+      steroidParticles.push({
+        x: 40 + Math.random() * 200,
+        y: -180 + Math.random() * 250,
+        vx: (Math.random() - 0.5) * 20,
+        vy: (Math.random() - 0.5) * 20
+      });
+    }
+
+    /* ==========================================================================
+       CINÉTICA Y DINÁMICA DE LA SIMULACIÓN
+       ========================================================================== */
+    function updateSimulation(t, dt) {
+      let cortisolLevel = 0.0;
+      let grSaturation = 0.0;
+      let arborIntegrity = 1.0;
+      let brakeStrength = 1.0;
+
+      /* -------------------------------------------------------------
+         FASE 1: HOMEOSTASIS Y ESTRÉS AGUDO (0s - 10s)
+         ------------------------------------------------------------- */
+      if (t < 10.0) {
+        const p1 = t / 10.0;
+        cortisolLevel = Math.sin(p1 * Math.PI) * 0.4;
+        grSaturation = cortisolLevel * 0.35;
+        arborIntegrity = 1.0;
+        brakeStrength = 1.0;
+
+        // Disparo fisiológico transitorio del eje HPA
+        if (Math.random() < 0.25) {
+          emitHormone('crf', hpaNodes.hypothalamus.x, hpaNodes.hypothalamus.y, hpaNodes.pituitary.x, hpaNodes.pituitary.y, '#ff1744', 2.5);
+          setTimeout(() => emitHormone('acth', hpaNodes.pituitary.x, hpaNodes.pituitary.y, hpaNodes.adrenals.x, hpaNodes.adrenals.y, '#ff9100', 2.5), 150);
+          setTimeout(() => emitHormone('cortisol', hpaNodes.adrenals.x, hpaNodes.adrenals.y, hpaNodes.hippocampus.x, hpaNodes.hippocampus.y, '#ffea00', 1.8), 350);
+        }
+
+        for (let sp of dendriticSpines) sp.alive = true;
+      }
+
+      /* -------------------------------------------------------------
+         FASE 2: ESTRÉS CRÓNICO SOSTENIDO / GR ↑ (10s - 20s)
+         ------------------------------------------------------------- */
+      else if (t >= 10.0 && t < 20.0) {
+        const p2 = (t - 10.0) / 10.0;
+        cortisolLevel = 0.4 + p2 * 0.45; // Cortisol crónicamente alto
+        grSaturation = 0.2 + p2 * 0.7;   // Inundación de receptores GR
+        arborIntegrity = Math.max(0.75, 1.0 - p2 * 0.25);
+        brakeStrength = Math.max(0.6, 1.0 - p2 * 0.4);
+
+        // Flujo continuo hormonal
+        if (Math.random() < 0.4) {
+          emitHormone('cortisol', hpaNodes.adrenals.x, hpaNodes.adrenals.y, hpaNodes.hippocampus.x, hpaNodes.hippocampus.y, '#ffea00', 2.2);
+        }
+
+        // Las espinas distales terciarias comienzan a perderse
+        for (let i = 0; i < dendriticSpines.length; i++) {
+          if (dendriticSpines[i].branch.level === 3 && Math.random() < p2 * 0.08) {
+            dendriticSpines[i].alive = false;
+          }
+        }
+      }
+
+      /* -------------------------------------------------------------
+         FASE 3: TOXICIDAD Y RETRACCIÓN DENDRÍTICA (20s - 30s)
+         ------------------------------------------------------------- */
+      else if (t >= 20.0 && t < 30.0) {
+        const p3 = (t - 20.0) / 10.0;
+        cortisolLevel = 0.85 + Math.sin(t * 4) * 0.1;
+        grSaturation = 0.95;
+        arborIntegrity = Math.max(0.38, 0.75 - p3 * 0.37); // Árbol se encoge al 38%
+        brakeStrength = Math.max(0.15, 0.6 - p3 * 0.45);   // Freno falla críticamente
+
+        // Gran pérdida de espinas
+        for (let sp of dendriticSpines) {
+          if (sp.branch.level >= 2 && Math.random() < p3 * 0.1) {
+            sp.alive = false;
+          }
+        }
+      }
+
+      /* -------------------------------------------------------------
+         FASE 4: CÍRCULO VICIOSO / DEPRESIÓN MELANCÓLICA (30s - 40s)
+         ------------------------------------------------------------- */
+      else {
+        const p4 = (t - 30.0) / 10.0;
+        cortisolLevel = 1.0; // Hipercortisolemia masiva sin control
+        grSaturation = 1.0;
+        arborIntegrity = 0.38;
+        brakeStrength = 0.0; // FRENO ROTO / DESCONECTADO
+
+        // Sin freno: el hipotálamo dispara ráfagas incesantes
+        if (Math.random() < 0.5) {
+          emitHormone('crf', hpaNodes.hypothalamus.x, hpaNodes.hypothalamus.y, hpaNodes.pituitary.x, hpaNodes.pituitary.y, '#ff1744', 3.0);
+          emitHormone('acth', hpaNodes.pituitary.x, hpaNodes.pituitary.y, hpaNodes.adrenals.x, hpaNodes.adrenals.y, '#ff9100', 3.0);
+          emitHormone('cortisol', hpaNodes.adrenals.x, hpaNodes.adrenals.y, hpaNodes.hippocampus.x, hpaNodes.hippocampus.y, '#ffea00', 2.5);
+        }
+      }
+
+      // Actualizar paquetes de hormonas en circulación
+      for (let i = hpaParticles.length - 1; i >= 0; i--) {
+        const p = hpaParticles[i];
+        p.t += p.speed * dt;
+        if (p.t >= 1.0) hpaParticles.splice(i, 1);
+      }
+
+      // Movimiento de partículas de cortisol cerca de la neurona
+      for (let sp of steroidParticles) {
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        if (sp.x < 30 || sp.x > 250) sp.vx *= -1;
+        if (sp.y < -190 || sp.y > 70) sp.vy *= -1;
+      }
+
+      updateHUD(t, cortisolLevel, grSaturation, arborIntegrity, brakeStrength);
+    }
+
+    function updateHUD(t, cortisol, gr, arbor, brake) {
+      txtCortisol.innerText = t < 10.0 ? "Normal" : (t < 20.0 ? "Elevado (+200%)" : "Tóxico (+400%)");
+      txtGR.innerText = `${Math.round(gr * 100)}%`;
+      txtArbor.innerText = `${Math.round(arbor * 100)}% (${arbor > 0.7 ? 'Roble' : 'Tronco Seco'})`;
+      txtBrake.innerText = brake > 0.3 ? `${Math.round(brake * 100)}%` : "0% (Freno Roto)";
+
+      barCortisol.style.width = (cortisol * 100) + '%';
+      barGR.style.width = (gr * 100) + '%';
+      barArbor.style.width = (arbor * 100) + '%';
+      barBrake.style.width = (brake * 100) + '%';
+
+      if (t < 10.0) {
+        phaseBanner.innerText = "FASE 1: HOMEOSTASIS / ESTRÉS AGUDO (FRENO FUNCIONAL)";
+        phaseBanner.style.borderColor = "#76ff03";
+        phaseBanner.style.color = "#76ff03";
+        phaseBanner.style.boxShadow = "0 0 25px rgba(118, 255, 3, 0.4)";
+
+        uiPhaseDesc.innerText = "Estrés agudo fisiológico. El eje HPA responde con liberación transitoria de Cortisol. El hipocampo detecta el nivel vía receptores MR y activa el freno GABAérgico cerrando el ciclo.";
+      } else if (t < 20.0) {
+        phaseBanner.innerText = "FASE 2: ESTRÉS CRÓNICO SOSTENIDO (SATURACIÓN DE GR Y CAÍDA DE BDNF)";
+        phaseBanner.style.borderColor = "#ffea00";
+        phaseBanner.style.color = "#ffea00";
+        phaseBanner.style.boxShadow = "0 0 25px rgba(255, 234, 0, 0.4)";
+
+        uiPhaseDesc.innerText = "Hipercortisolemia continua. Los receptores protectores MR se saturan al 100%; el cortisol invade los receptores GR de baja afinidad. En el núcleo celular, la transcripción de BDNF se apaga.";
+      } else if (t < 30.0) {
+        phaseBanner.innerText = "FASE 3: TOXICIDAD Y RETRACCIÓN DENDRÍTICA EN CA3 (EL ÁRBOL SE DESHOJA)";
+        phaseBanner.style.borderColor = "#ff9100";
+        phaseBanner.style.color = "#ff9100";
+        phaseBanner.style.boxShadow = "0 0 25px rgba(255, 145, 0, 0.4)";
+
+        uiPhaseDesc.innerText = "Cascada de Sapolsky: Sobrecarga de calcio intraneuronal y glutamato. Las espinas se desprenden y las ramas dendríticas apicales se retraen físicamente. Pérdida del 40% del volumen hipocámpico.";
+      } else {
+        phaseBanner.innerText = "FASE 4: CÍRCULO VICIOSO / COLAPSO ALOSTÁTICO (DEPRESIÓN MELANCÓLICA)";
+        phaseBanner.style.borderColor = "#ff0055";
+        phaseBanner.style.color = "#ff0055";
+        phaseBanner.style.boxShadow = "0 0 25px rgba(255, 0, 85, 0.45)";
+
+        uiPhaseDesc.innerText = "El pedal de freno se rompió por atrofia. Sin inhibición hipocámpica, el hipotálamo dispara CRF sin control. Fallo total en el Test de Dexametasona (No-supresión): depresión severa resistente.";
+      }
+    }
+
+    /* ==========================================================================
+       RENDERIZADO VISUAL EN CANVAS
+       ========================================================================== */
+    function render() {
+      ctx.save();
+      ctx.clearRect(0, 0, width, height);
+
+      const splitY = height * 0.60;
+
+      // 1. ESCENA SUPERIOR IZQUIERDA: BUCLE SISTÉMICO DEL EJE HPA
+      drawSystemicHPALoop(simTime, splitY);
+
+      // 2. ESCENA SUPERIOR DERECHA: MICROHISTOLOGÍA Y RETRACCIÓN EN CA3
+      drawHippocampalNeuronToxicity(simTime, splitY);
+
+      // 3. LÍNEA DIVISORIA VERTICAL Y HORIZONTAL
+      ctx.beginPath();
+      ctx.moveTo(20, splitY);
+      ctx.lineTo(width - 20, splitY);
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.25)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([8, 6]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 4. ESCENA INFERIOR: MONITOR CLÍNICO Y TEST DE DEXAMETASONA (DST)
+      drawClinicalDSTGraph(splitY + 12, height - 20, simTime);
+
+      ctx.restore();
+    }
+
+    /* --------------------------------------------------------------------------
+       LADO IZQUIERDO: BUCLE DEL EJE HPA Y FRENO FRACTURADO
+       -------------------------------------------------------------------------- */
+    function drawSystemicHPALoop(t, maxH) {
+      ctx.save();
+      const cx = width / 2;
+      const cy = maxH * 0.52;
+      ctx.translate(cx, cy);
+
+      const brakeFailing = t >= 20.0 && t < 30.0;
+      const brakeBroken = t >= 30.0;
+
+      // 1. Vías vasculares descendentes (CRF, ACTH)
+      drawTractArrow(hpaNodes.hypothalamus.x, hpaNodes.hypothalamus.y + 18, hpaNodes.pituitary.x, hpaNodes.pituitary.y - 17, '#ff1744', 'CRF');
+      drawTractArrow(hpaNodes.pituitary.x, hpaNodes.pituitary.y + 17, hpaNodes.adrenals.x, hpaNodes.adrenals.y - 20, '#ff9100', 'ACTH');
+
+      // 2. Vía ascendente de Cortisol en sangre
+      ctx.beginPath();
+      ctx.moveTo(hpaNodes.adrenals.x + 20, hpaNodes.adrenals.y);
+      ctx.bezierCurveTo(-260, 60, -260, -90, hpaNodes.hippocampus.x + 22, hpaNodes.hippocampus.y);
+      ctx.strokeStyle = 'rgba(255, 234, 0, 0.35)';
+      ctx.lineWidth = 3.0;
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffea00';
+      ctx.font = 'bold 9px sans-serif';
+      ctx.fillText('Cortisol en Sangre', -255, -20);
+
+      // 3. LÍNEA DEL FRENO NEGATIVO (Hipocampo -> Hipotálamo)
+      ctx.beginPath();
+      ctx.moveTo(hpaNodes.hippocampus.x, hpaNodes.hippocampus.y + 22);
+      ctx.lineTo(hpaNodes.hypothalamus.x, hpaNodes.hypothalamus.y - 18);
+
+      if (!brakeBroken) {
+        ctx.strokeStyle = brakeFailing ? 'rgba(255, 234, 0, 0.6)' : '#76ff03';
+        ctx.lineWidth = brakeFailing ? 2.5 : 4.0;
+        if (brakeFailing) ctx.setLineDash([6, 4]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      } else {
+        // FRENO SEVERAMENTE ROTO / DESCONECTADO
+        ctx.strokeStyle = 'rgba(255, 0, 85, 0.4)';
+        ctx.lineWidth = 2.0;
+        ctx.setLineDash([4, 6]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Cruz de Freno Roto
+        ctx.fillStyle = '#ff0055';
+        ctx.font = 'bold 16px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('✕ FRENO ROTO', -330, -105);
+      }
+
+      // 4. Hormonas en tránsito
+      for (let p of hpaParticles) {
+        const px = p.x1 + (p.x2 - p.x1) * p.t;
+        const py = p.y1 + (p.y2 - p.y1) * p.t;
+
+        ctx.beginPath();
+        ctx.arc(px, py, 3.8, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 10;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      // 5. Nodos del Eje HPA
+      for (let key in hpaNodes) {
+        const n = hpaNodes[key];
+        ctx.save();
+        ctx.translate(n.x, n.y);
+
+        ctx.beginPath();
+        ctx.arc(0, 0, n.r, 0, Math.PI * 2);
+        ctx.fillStyle = '#051020';
+        ctx.strokeStyle = n.color;
+        ctx.lineWidth = 3.0;
+        ctx.shadowColor = n.color;
+        ctx.shadowBlur = 12;
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // Placas de Texto Anti-Colisión
+        const pillW = 125;
+        const pillH = 26;
+        ctx.beginPath();
+        ctx.roundRect(-pillW - n.r - 8, -pillH/2, pillW, pillH, 5);
+        ctx.fillStyle = 'rgba(2, 6, 16, 0.94)';
+        ctx.strokeStyle = n.color;
+        ctx.lineWidth = 1.5;
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(n.name, -pillW/2 - n.r - 8, -pillH/2 + 10);
+
+        ctx.fillStyle = n.color;
+        ctx.font = '8px sans-serif';
+        ctx.fillText(n.desc, -pillW/2 - n.r - 8, -pillH/2 + 20);
+
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function drawTractArrow(fromX, fromY, toX, toY, color, label) {
+      ctx.beginPath();
+      ctx.moveTo(fromX, fromY);
+      ctx.lineTo(toX, toY);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      ctx.fillStyle = color;
+      ctx.font = 'bold 9px sans-serif';
+      ctx.fillText(label, fromX + 8, (fromY + toY) / 2);
+    }
+
+    /* --------------------------------------------------------------------------
+       LADO DERECHO: MICROHISTOLOGÍA EN CA3 Y RETRACCIÓN DENDRÍTICA
+       -------------------------------------------------------------------------- */
+    function drawHippocampalNeuronToxicity(t, maxH) {
+      ctx.save();
+      const cx = width / 2;
+      const cy = maxH * 0.52;
+      ctx.translate(cx, cy);
+
+      // Nivel de atrofia dendrítica (1.0 = Roble pleno, 0.4 = Retraído a tronco)
+      let arborScale = 1.0;
+      if (t >= 10.0 && t < 20.0) arborScale = 1.0 - ((t - 10.0) / 10.0) * 0.25;
+      else if (t >= 20.0) arborScale = Math.max(0.42, 0.75 - ((t - 20.0) / 10.0) * 0.33);
+
+      const isWithered = arborScale < 0.65;
+      const neuronColor = isWithered ? '#ff9100' : '#00f0ff';
+
+      // 1. Partículas de Cortisol bañando el neuropilo
+      for (let sp of steroidParticles) {
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, 3.0, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffea00';
+        ctx.shadowColor = '#ffea00';
+        ctx.shadowBlur = 6;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      ctx.save();
+      ctx.translate(neuronSoma.x, neuronSoma.y);
+
+      // 2. Árbol Dendrítico (Se retrae y marchita dinámicamente)
+      for (let d of originalDendrites) {
+        // Longitud escalada según el nivel de atrofia de Sapolsky
+        const curX2 = d.x1 + (d.x2 - d.x1) * (d.level === 3 ? Math.max(0.1, (arborScale - 0.4) / 0.6) : arborScale);
+        const curY2 = d.y1 + (d.y2 - d.y1) * (d.level === 3 ? Math.max(0.1, (arborScale - 0.4) / 0.6) : arborScale);
+
+        ctx.beginPath();
+        ctx.moveTo(d.x1, d.y1);
+        ctx.lineTo(curX2, curY2);
+        ctx.strokeStyle = isWithered ? 'rgba(255, 145, 0, 0.7)' : 'rgba(0, 240, 255, 0.75)';
+        ctx.lineWidth = d.thick * arborScale;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      }
+
+      // 3. Espinas Dendríticas (Se desprenden y desvanecen)
+      for (let s of dendriticSpines) {
+        if (!s.alive) continue;
+
+        const d = s.branch;
+        const curX2 = d.x1 + (d.x2 - d.x1) * arborScale;
+        const curY2 = d.y1 + (d.y2 - d.y1) * arborScale;
+
+        const bx = d.x1 + (curX2 - d.x1) * s.t;
+        const by = d.y1 + (curY2 - d.y1) * s.t;
+
+        const hx = bx + s.side * s.len * arborScale;
+        const hy = by;
+
+        ctx.beginPath();
+        ctx.moveTo(bx, by);
+        ctx.lineTo(hx, hy);
+        ctx.strokeStyle = isWithered ? '#ff9100' : '#76ff03';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(hx, hy, 2.5 * arborScale, 0, Math.PI * 2);
+        ctx.fillStyle = isWithered ? '#ff9100' : '#76ff03';
+        ctx.fill();
+      }
+
+      // 4. Soma de la Neurona Piramidal CA3
+      ctx.beginPath();
+      ctx.moveTo(0, -18);
+      ctx.lineTo(16, 12);
+      ctx.lineTo(-16, 12);
+      ctx.closePath();
+      ctx.fillStyle = isWithered ? '#3d1600' : '#041f2a';
+      ctx.strokeStyle = neuronColor;
+      ctx.lineWidth = 3.5;
+      ctx.shadowColor = neuronColor;
+      ctx.shadowBlur = 14;
+      ctx.fill();
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Núcleo Celular y Transcripción de BDNF
+      const bdnfActive = t < 15.0;
+      ctx.beginPath();
+      ctx.arc(0, 0, 7.5, 0, Math.PI * 2);
+      ctx.fillStyle = bdnfActive ? '#00e5ff' : '#444';
+      if (bdnfActive) {
+        ctx.shadowColor = '#00e5ff';
+        ctx.shadowBlur = 10;
+      }
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Rótulos de la Neurona
+      ctx.fillStyle = neuronColor;
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(isWithered ? 'NEURONA CA3 ATRÓFICA (Retracción)' : 'NEURONA CA3 (Árbol Sano)', 0, 36);
+
+      ctx.fillStyle = bdnfActive ? '#00e5ff' : '#ff0055';
+      ctx.font = '8.5px sans-serif';
+      ctx.fillText(bdnfActive ? 'BDNF Transcripción Activa' : 'BDNF Silenciado por GR', 0, 48);
+
+      ctx.restore();
+      ctx.restore();
+    }
+
+    /* --------------------------------------------------------------------------
+       INFERIOR: MONITOR CLÍNICO Y TEST DE SUPRESIÓN CON DEXAMETASONA (DST)
+       -------------------------------------------------------------------------- */
+    function drawClinicalDSTGraph(topY, bottomY, t) {
+      ctx.save();
+
+      const leftX = width * 0.08;
+      const rightX = width * 0.94;
+      const totalW = rightX - leftX;
+      const totalH = bottomY - topY;
+
+      // Fondo del panel clínico
+      ctx.fillStyle = 'rgba(2, 5, 14, 0.95)';
+      ctx.fillRect(leftX, topY, totalW, totalH);
+
+      // Marco
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(leftX, topY, totalW, totalH);
+
+      // Columnas sombreadas por fase
+      const phaseW = totalW / 4;
+      const zoneTints = [
+        'rgba(118, 255, 3, 0.05)',
+        'rgba(255, 234, 0, 0.05)',
+        'rgba(255, 145, 0, 0.06)',
+        'rgba(255, 0, 85, 0.08)'
+      ];
+      for (let p = 0; p < 4; p++) {
+        ctx.fillStyle = zoneTints[p];
+        ctx.fillRect(leftX + p * phaseW, topY, phaseW, totalH);
+
+        // Línea divisoria
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        ctx.beginPath();
+        ctx.moveTo(leftX + p * phaseW, topY);
+        ctx.lineTo(leftX + p * phaseW, bottomY);
+        ctx.stroke();
+      }
+
+      // Rótulos de fases en la base
+      const phaseNames = [
+        "1. HOMEOSTASIS AGUDA",
+        "2. ESTRÉS CRÓNICO (GR ↑)",
+        "3. ATROFIA CA3 / CALCIO",
+        "4. CÍRCULO VICIOSO MELANCÓLICO"
+      ];
+      for (let p = 0; p < 4; p++) {
+        ctx.fillStyle = (p === Math.floor(t / 10.0)) ? '#ffff00' : '#888';
+        ctx.font = 'bold 9.5px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(phaseNames[p], leftX + p * phaseW + phaseW / 2, topY + 14);
+      }
+
+      // Línea Cero / Normal
+      const zeroY = topY + totalH * 0.70;
+      ctx.beginPath();
+      ctx.moveTo(leftX, zeroY);
+      ctx.lineTo(rightX, zeroY);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // =========================================================================
+      // 1. CURVA DE CORTISOL PLASMÁTICO (AMARILLO ORO)
+      // =========================================================================
+      ctx.beginPath();
+      ctx.strokeStyle = '#ffea00';
+      ctx.lineWidth = 3.0;
+      ctx.shadowColor = '#ffea00';
+      ctx.shadowBlur = 8;
+      for (let x = 0; x <= totalW; x += 3) {
+        const timeAtX = (x / totalW) * 40.0;
+        let c = 0;
+        if (timeAtX < 10.0) {
+          c = Math.sin((timeAtX / 10.0) * Math.PI) * 0.35;
+        } else if (timeAtX < 20.0) {
+          c = 0.35 + ((timeAtX - 10.0) / 10.0) * 0.45;
+        } else if (timeAtX < 30.0) {
+          c = 0.80 + Math.sin(timeAtX * 3) * 0.08;
+        } else {
+          c = 0.95;
+        }
+        const py = zeroY - c * (totalH * 0.55);
+        if (x === 0) ctx.moveTo(leftX + x, py);
+        else ctx.lineTo(leftX + x, py);
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // =========================================================================
+      // 2. CURVA DE MASA DENDRÍTICA CA3 / VOLUMEN (CIAN ELÉCTRICO)
+      // =========================================================================
+      ctx.beginPath();
+      ctx.strokeStyle = '#00e5ff';
+      ctx.lineWidth = 2.8;
+      for (let x = 0; x <= totalW; x += 3) {
+        const timeAtX = (x / totalW) * 40.0;
+        let v = 1.0;
+        if (timeAtX >= 10.0 && timeAtX < 20.0) {
+          v = 1.0 - ((timeAtX - 10.0) / 10.0) * 0.25;
+        } else if (timeAtX >= 20.0 && timeAtX < 30.0) {
+          v = 0.75 - ((timeAtX - 20.0) / 10.0) * 0.35;
+        } else if (timeAtX >= 30.0) {
+          v = 0.40;
+        }
+        const py = topY + (1.0 - v) * (totalH * 0.65) + 25;
+        if (x === 0) ctx.moveTo(leftX + x, py);
+        else ctx.lineTo(leftX + x, py);
+      }
+      ctx.stroke();
+
+      // =========================================================================
+      // 3. CURVA DE EFICACIA DEL FRENO HIPOCÁMPICO (VERDE LIMA -> COLAPSO)
+      // =========================================================================
+      ctx.beginPath();
+      ctx.strokeStyle = '#76ff03';
+      ctx.lineWidth = 2.5;
+      for (let x = 0; x <= totalW; x += 3) {
+        const timeAtX = (x / totalW) * 40.0;
+        let b = 1.0;
+        if (timeAtX >= 10.0 && timeAtX < 20.0) {
+          b = 1.0 - ((timeAtX - 10.0) / 10.0) * 0.4;
+        } else if (timeAtX >= 20.0 && timeAtX < 30.0) {
+          b = 0.6 - ((timeAtX - 20.0) / 10.0) * 0.55;
+        } else if (timeAtX >= 30.0) {
+          b = 0.05;
+        }
+        const py = zeroY - b * (totalH * 0.45);
+        if (x === 0) ctx.moveTo(leftX + x, py);
+        else ctx.lineTo(leftX + x, py);
+      }
+      ctx.stroke();
+
+      // Rótulos explicativos en la gráfica
+      drawGraphBadge(leftX + phaseW * 0.45, zeroY - 25, "Cortisol Normal", "#ffea00", "#000");
+      drawGraphBadge(leftX + phaseW * 1.5, zeroY - 45, "Cortisol ↑↑ (Satura GR)", "#ffea00", "#000");
+      drawGraphBadge(leftX + phaseW * 2.5, topY + 50, "Atrofia CA3 (-40% Volumen)", "#00e5ff", "#000");
+      drawGraphBadge(leftX + phaseW * 3.5, zeroY + 12, "✕ FRENO HPA ROTO (DST No-Supresor)", "#ff0055", "#fff");
+
+      // 4. Cursor Temporal de la Simulación
+      const curX = leftX + (t / 40.0) * totalW;
+      ctx.beginPath();
+      ctx.moveTo(curX, topY);
+      ctx.lineTo(curX, bottomY);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.5;
+      ctx.shadowColor = '#ffff00';
+      ctx.shadowBlur = 10;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      ctx.restore();
+    }
+
+    function drawGraphBadge(x, y, text, bgColor, textColor) {
+      const w = ctx.measureText(text).width + 16;
+      ctx.beginPath();
+      ctx.roundRect(x - w/2, y - 9, w, 18, 4);
+      ctx.fillStyle = bgColor;
+      ctx.fill();
+      ctx.strokeStyle = '#000';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.fillStyle = textColor;
+      ctx.font = 'bold 9px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x, y);
+    }
+
+    /* ==========================================================================
+       BUCLE PRINCIPAL DE ANIMACIÓN
+       ========================================================================== */
+    function loop(now) {
+      const dt = Math.min((now - lastFrame) / 1000, 0.1);
+      lastFrame = now;
+
+      if (isPlaying) {
+        simTime += dt * timeScale;
+        if (simTime >= CYCLE_DURATION) {
+          simTime = 0.0;
+        }
+        scrubber.value = simTime;
+      }
+
+      updateSimulation(simTime, dt * timeScale);
+      render();
+
+      requestAnimationFrame(loop);
+    }
+    resize();
+    requestAnimationFrame(loop);
+
+    /* ==========================================================================
+       INTERACTIVIDAD Y EVENTOS
+       ========================================================================== */
+    btnPlay.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      btnPlay.innerText = isPlaying ? 'PAUSAR' : 'REANUDAR';
+      btnPlay.classList.toggle('active-btn', !isPlaying);
+    });
+
+    btnReset.addEventListener('click', () => {
+      simTime = 0.0;
+      scrubber.value = 0;
+      hpaParticles.length = 0;
+    });
+
+    scrubber.addEventListener('input', (e) => {
+      simTime = parseFloat(e.target.value);
+      updateSimulation(simTime, 0.01);
+    });
+
+    document.getElementById('btn-f1').addEventListener('click', () => { simTime = 0.5; scrubber.value = simTime; });
+    document.getElementById('btn-f2').addEventListener('click', () => { simTime = 12.0; scrubber.value = simTime; });
+    document.getElementById('btn-f3').addEventListener('click', () => { simTime = 22.0; scrubber.value = simTime; });
+    document.getElementById('btn-f4').addEventListener('click', () => { simTime = 32.0; scrubber.value = simTime; });
+
+    const speeds = [0.5, 1.0, 2.0];
+    let spdIdx = 1;
+    btnSpeed.addEventListener('click', () => {
+      spdIdx = (spdIdx + 1) % speeds.length;
+      timeScale = speeds[spdIdx];
+      btnSpeed.innerText = timeScale.toFixed(1) + 'x';
+    });
+  </script>
+</body>
+</html>

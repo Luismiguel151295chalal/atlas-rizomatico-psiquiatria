@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modelo 8: Histología Estratificada, Sinapsis Reales y Esclerosis Epiléptica</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+    body {
+      background-color: #000000;
+      color: #ffffff;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+    }
+    #main-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: #000000;
+    }
+    #canvas-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background: #000000;
+      cursor: crosshair;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* HUD Superior de Diagnóstico */
+    #hud-top {
+      position: absolute;
+      top: 10px;
+      left: 15px;
+      right: 15px;
+      display: flex;
+      gap: 12px;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .hud-card {
+      background: rgba(4, 6, 18, 0.95);
+      border: 2px solid #00f0ff;
+      border-radius: 8px;
+      padding: 8px 14px;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+      flex: 1.3;
+    }
+    .hud-title {
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: #00f0ff;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .hud-phase {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #ffff00;
+      margin: 2px 0;
+    }
+    .hud-desc {
+      font-size: 0.82rem;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    /* Monitor LFP / EEG */
+    .eeg-card {
+      background: rgba(4, 6, 18, 0.95);
+      border: 2px solid #76ff03;
+      border-radius: 8px;
+      padding: 8px 12px;
+      box-shadow: 0 0 20px rgba(118, 255, 3, 0.3);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* Tarjeta de Métricas Biofísicas */
+    .metrics-card {
+      background: rgba(4, 6, 18, 0.95);
+      border: 2px solid #ff0055;
+      border-radius: 8px;
+      padding: 8px 14px;
+      box-shadow: 0 0 20px rgba(255, 0, 85, 0.35);
+      min-width: 310px;
+    }
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 3px 0;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .metric-bar-bg {
+      width: 95px;
+      height: 9px;
+      background: #111;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-left: 6px;
+      border: 1px solid #555;
+    }
+    .metric-bar-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.15s linear;
+    }
+
+    /* Consola Fenomenológica Subjetiva */
+    #phenom-panel {
+      position: absolute;
+      bottom: 64px;
+      left: 20px;
+      right: 20px;
+      background: rgba(5, 7, 20, 0.96);
+      border: 2px solid #ffff00;
+      border-radius: 8px;
+      padding: 9px 16px;
+      box-shadow: 0 0 25px rgba(255, 255, 0, 0.35);
+      z-index: 5;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .phenom-tag {
+      font-size: 0.75rem;
+      font-weight: 900;
+      color: #000;
+      background: #ffff00;
+      padding: 3px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+    .phenom-text {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.35;
+      letter-spacing: 0.3px;
+      text-shadow: 0 0 8px #ffff00;
+      flex: 1;
+    }
+
+    /* Panel de Control Inferior */
+    #control-panel {
+      height: 52px;
+      background: rgba(5, 7, 15, 0.98);
+      border-top: 2px solid #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 0 15px;
+      z-index: 10;
+    }
+    button {
+      background: #0f172a;
+      color: #00f0ff;
+      border: 2px solid #00f0ff;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button:hover {
+      background: #00f0ff;
+      color: #000;
+      box-shadow: 0 0 10px #00f0ff;
+    }
+    button.active-btn {
+      background: #ffff00;
+      color: #000;
+      border-color: #ffff00;
+    }
+    input[type="range"] {
+      cursor: pointer;
+      accent-color: #00f0ff;
+      width: 170px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="main-container">
+    <div id="canvas-container">
+      <canvas id="simCanvas"></canvas>
+
+      <!-- HUD Superior -->
+      <div id="hud-top">
+        <div class="hud-card">
+          <div class="hud-title">Psiquiatría Computacional - Modelo 8</div>
+          <div class="hud-phase" id="ui-phase-title">Fase 1: Transmisión Sináptica y Estratificación Fisiológica</div>
+          <div class="hud-desc" id="ui-phase-desc">
+            Corte estratificado de hipocampo. Entrada por vía perforante ──> Giro Dentado ──> Schaffer en Estrato Radiado ──> Piramidales CA1. La inhibición perisomática GABAérgica limita la propagación.
+          </div>
+        </div>
+
+        <!-- Monitor LFP / EEG -->
+        <div class="eeg-card">
+          <div style="display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 900; color: #76ff03;">
+            <span>REGISTRO LFP ESTRATO RADIADO</span>
+            <span id="txt-eeg-band">RITMO THETA FISIOLÓGICO</span>
+          </div>
+          <div style="height: 38px; width: 100%; position: relative; margin-top: 2px;">
+            <canvas id="eegCanvas" style="width: 100%; height: 100%;"></canvas>
+          </div>
+        </div>
+
+        <!-- Métricas Biofísicas -->
+        <div class="metrics-card">
+          <div style="color: #ff0055; font-weight: 900; margin-bottom: 2px; font-size: 0.8rem;">DINÁMICA DE EPILEPTOGÉNESIS</div>
+          <div class="metric-row">
+            <span>Potasio [K+] Extracelular:</span>
+            <span id="txt-k" style="color: #ffff00;">3.8 mM</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-k" style="background: #ffff00;"></div></div>
+          </div>
+          <div class="metric-row">
+            <span>Hipersincronía Ictal:</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-sync" style="background: #ff0055;"></div></div>
+          </div>
+          <div class="metric-row">
+            <span>Necrosis CA1 (Esclerosis):</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-death" style="background: #a855f7;"></div></div>
+          </div>
+          <div class="metric-row">
+            <span>Sinapsis Recurrentes Sprouting:</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-sprout" style="background: #ff1744;"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Consola Fenomenológica Subjetiva -->
+      <div id="phenom-panel">
+        <div class="phenom-tag" id="phenom-badge">VIVENCIA SUBJETIVA</div>
+        <div class="phenom-text" id="phenom-content">"..."</div>
+      </div>
+    </div>
+
+    <!-- Panel de Control Inferior -->
+    <div id="control-panel">
+      <button id="btn-play">PAUSAR</button>
+      <button id="btn-reset">REINICIAR</button>
+
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <span style="font-size: 0.75rem; font-weight: 800; color: #888;">PROGRESIÓN:</span>
+        <input type="range" id="scrubber" min="0" max="40.0" step="0.05" value="0">
+      </div>
+
+      <div style="display: flex; gap: 5px;">
+        <button id="btn-f1">1: Fisiológico</button>
+        <button id="btn-f2">2: Aura / PDS</button>
+        <button id="btn-f3">3: Descarga Ictal</button>
+        <button id="btn-f4">4: Esclerosis & Sprouting</button>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 5px; font-size: 0.78rem;">
+        <span style="color: #aaa; font-weight: bold;">VEL:</span>
+        <button id="btn-speed">1.0x</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       CONFIGURACIÓN DEL CANVAS Y MOTOR VECTORIAL
+       ========================================================================== */
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const eegCanvas = document.getElementById('eegCanvas');
+    const eegCtx = eegCanvas.getContext('2d');
+
+    const uiPhaseTitle = document.getElementById('ui-phase-title');
+    const uiPhaseDesc = document.getElementById('ui-phase-desc');
+    const txtEEGBand = document.getElementById('txt-eeg-band');
+    const txtK = document.getElementById('txt-k');
+    const barK = document.getElementById('bar-k');
+    const barSync = document.getElementById('bar-sync');
+    const barDeath = document.getElementById('bar-death');
+    const barSprout = document.getElementById('bar-sprout');
+    const phenomBadge = document.getElementById('phenom-badge');
+    const phenomContent = document.getElementById('phenom-content');
+
+    const scrubber = document.getElementById('scrubber');
+    const btnPlay = document.getElementById('btn-play');
+    const btnReset = document.getElementById('btn-reset');
+    const btnSpeed = document.getElementById('btn-speed');
+
+    let width = 0, height = 0, dpr = 1;
+    let eegWidth = 0, eegHeight = 0;
+
+    function resize() {
+      dpr = window.devicePixelRatio || 1;
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.scale(dpr, dpr);
+
+      eegWidth = eegCanvas.clientWidth;
+      eegHeight = eegCanvas.clientHeight;
+      eegCanvas.width = eegWidth * dpr;
+      eegCanvas.height = eegHeight * dpr;
+      eegCtx.scale(dpr, dpr);
+    }
+    window.addEventListener('resize', resize);
+
+    const CYCLE_DURATION = 40.0;
+    let simTime = 0.0;
+    let isPlaying = true;
+    let timeScale = 1.0;
+    let lastFrame = performance.now();
+
+    /* ==========================================================================
+       LÁMINAS HISTOLÓGICAS PARALELAS ESTRATIFICADAS (CORTE DE HIPOCAMPO)
+       ========================================================================== */
+    // Coordenadas Y de cada estrato histológico en el lienzo:
+    // Y: -180 a -130 -> Stratum Oriens (SO)
+    // Y: -130 a -85  -> Stratum Pyramidale (SP - CA1)
+    // Y: -85 a -15   -> Stratum Radiatum (SR - Sinapsis de Schaffer)
+    // Y: -15 a 35    -> Stratum Lacunosum-Moleculare (SLM)
+    // Y: 35 a 80     -> Hilo Hipocámpico (Células musgosas y Basket)
+    // Y: 80 a 125    -> Stratum Granulosum (SG - Giro Dentado)
+    // Y: 125 a 175   -> Capa Molecular del Giro Dentado (ML-DG)
+
+    // 1. Neuronas Piramidales de CA1 (Estrato Piramidal)
+    const pyramidalNeurons = [];
+    const NUM_PYRAMIDAL = 18;
+    for (let i = 0; i < NUM_PYRAMIDAL; i++) {
+      const x = -380 + i * 45;
+      pyramidalNeurons.push({
+        id: i,
+        x: x,
+        y: -105,
+        alive: true,
+        voltage: 0,
+        calciumSurge: 0,
+        // Contactos sinápticos a lo largo del tallo dendrítico apical en Stratum Radiatum
+        spines: [
+          { offsetY: 25, side: -1, excited: 0 },
+          { offsetY: 45, side: 1, excited: 0 },
+          { offsetY: 65, side: -1, excited: 0 }
+        ]
+      });
+    }
+
+    // 2. Células Granulares del Giro Dentado (Estrato Granular)
+    const granuleCells = [];
+    const NUM_GRANULE = 26;
+    for (let j = 0; j < NUM_GRANULE; j++) {
+      const gx = -370 + j * 30;
+      granuleCells.push({
+        id: j,
+        x: gx,
+        y: 100,
+        voltage: 0,
+        // Sinapsis recurrentes aberrantes que brotan en la capa molecular
+        sproutedSynapses: []
+      });
+    }
+
+    // 3. Interneuronas Basket e Hiliares (Hilo Hipocámpico)
+    const hilarInterneurons = [
+      { x: -300, y: 55, alive: true, type: 'basket' },
+      { x: -160, y: 58, alive: true, type: 'mossy' },
+      { x: -20, y: 55, alive: true, type: 'basket' },
+      { x: 130, y: 58, alive: true, type: 'mossy' },
+      { x: 270, y: 55, alive: true, type: 'basket' }
+    ];
+
+    // 4. Astrocitos Distribuidos en Estrato Piramidal (Gliosis Reactiva / Esclerosis)
+    const astrocytes = [
+      { x: -330, y: -105, gfapLevel: 0 },
+      { x: -180, y: -105, gfapLevel: 0 },
+      { x: -30, y: -105, gfapLevel: 0 },
+      { x: 120, y: -105, gfapLevel: 0 },
+      { x: 260, y: -105, gfapLevel: 0 }
+    ];
+
+    /* ==========================================================================
+       CONDUCCIÓN Y POTENCIALES DE ACCIÓN EN TRÁNSITO
+       ========================================================================== */
+    const actionPulses = [];
+
+    function triggerSynapticPulse(x1, y1, x2, y2, color, speed, onHit) {
+      actionPulses.push({
+        x1, y1, x2, y2,
+        t: 0.0,
+        speed: speed || 2.2,
+        color: color || '#00f0ff',
+        onHit: onHit || null
+      });
+    }
+
+    // Buffer del Osciloscopio EEG / LFP
+    const EEG_POINTS = 160;
+    const eegBuffer = new Array(EEG_POINTS).fill(0);
+    let eegPhase = 0;
+
+    /* ==========================================================================
+       CINÉTICA Y DINÁMICA DE LA SIMULACIÓN
+       ========================================================================== */
+    function updateSimulation(t, dt) {
+      let kOut = 3.8;
+      let syncScore = 0.05;
+      let deathProg = 0.0;
+      let sproutProg = 0.0;
+
+      /* -------------------------------------------------------------
+         FASE 1: FISIOLÓGICO Y ESTRATIFICACIÓN BASAL (0s - 10s)
+         ------------------------------------------------------------- */
+      if (t < 10.0) {
+        kOut = 3.8 + Math.sin(t * 2) * 0.3;
+        syncScore = 0.06;
+
+        // Disparos fisiológicos aislados a lo largo del circuito
+        if (Math.random() < 0.15) {
+          const p = pyramidalNeurons[Math.floor(Math.random() * pyramidalNeurons.length)];
+          const spine = p.spines[Math.floor(Math.random() * p.spines.length)];
+
+          // Axón presináptico de Schaffer recorre Stratum Radiatum y golpea la espina
+          triggerSynapticPulse(p.x - 45, p.y + spine.offsetY, p.x + (spine.side * 8), p.y + spine.offsetY, '#ffff00', 3.0, () => {
+            spine.excited = 1.0;
+            p.voltage = 0.6;
+          });
+        }
+
+        // Células sanas
+        for (let p of pyramidalNeurons) { p.alive = true; p.voltage = 0; p.calciumSurge = 0; }
+        for (let h of hilarInterneurons) h.alive = true;
+        for (let a of astrocytes) a.gfapLevel = 0;
+        for (let g of granuleCells) g.sproutedSynapses.length = 0;
+      }
+
+      /* -------------------------------------------------------------
+         FASE 2: PREICTAL / AURA Y PDS (10s - 20s)
+         ------------------------------------------------------------- */
+      else if (t >= 10.0 && t < 20.0) {
+        const p2 = (t - 10.0) / 10.0;
+        kOut = 4.2 + p2 * 4.6; // Potasio extracelular asciende hasta 8.8 mM
+        syncScore = 0.35 + p2 * 0.35;
+
+        // Falla de interneuronas inhibidoras del hilo
+        if (p2 > 0.4) hilarInterneurons[0].alive = false;
+        if (p2 > 0.7) hilarInterneurons[2].alive = false;
+
+        // Despolarización paroxística PDS: Ráfagas masivas que inundan las espinas apicales
+        if (Math.random() < 0.35) {
+          for (let p of pyramidalNeurons) {
+            p.voltage = Math.sin(t * 10 + p.id * 0.4) > 0.1 ? 1.0 : 0.0;
+            for (let sp of p.spines) sp.excited = p.voltage;
+          }
+        }
+      }
+
+      /* -------------------------------------------------------------
+         FASE 3: ICTAL / CRISIS HIPERSINCRÓNICA (20s - 30s)
+         ------------------------------------------------------------- */
+      else if (t >= 20.0 && t < 30.0) {
+        kOut = 8.8 + Math.sin(t * 16) * 3.2; // Hasta 12.0 mM
+        syncScore = 1.0; // Máxima hipersincronía en fase
+
+        for (let h of hilarInterneurons) h.alive = false;
+
+        // Frente de onda viajero hipersincrónico en fase (Fast ripples de 80-250 Hz)
+        const wave = Math.sin(t * 24);
+        for (let p of pyramidalNeurons) {
+          p.voltage = wave > 0 ? 1.0 : 0.0;
+          p.calciumSurge = Math.min(1.0, p.calciumSurge + dt * 0.35);
+          for (let sp of p.spines) sp.excited = wave > 0 ? 1.0 : 0.0;
+        }
+        for (let g of granuleCells) {
+          g.voltage = wave > 0 ? 1.0 : 0.0;
+        }
+
+        // Descargas cruzadas continuas en el estrato radiado
+        if (Math.random() < 0.5) {
+          const p1 = pyramidalNeurons[Math.floor(Math.random() * pyramidalNeurons.length)];
+          const p2 = pyramidalNeurons[Math.floor(Math.random() * pyramidalNeurons.length)];
+          triggerSynapticPulse(p1.x, p1.y + 35, p2.x, p2.y + 35, '#ff0055', 4.5);
+        }
+      }
+
+      /* -------------------------------------------------------------
+         FASE 4: ESCLEROSIS DE AMMÓN Y BROTE RECURRENTE SPROUTING (30s - 40s)
+         ------------------------------------------------------------- */
+      else {
+        const p4 = (t - 30.0) / 10.0;
+        kOut = 4.1;
+        syncScore = 0.25;
+        deathProg = Math.min(1.0, p4 * 1.25);
+        sproutProg = Math.min(1.0, p4 * 1.15);
+
+        // Muerte excitotóxica en el 65% de neuronas piramidales CA1
+        for (let i = 0; i < pyramidalNeurons.length; i++) {
+          if (i % 3 !== 0) {
+            pyramidalNeurons[i].alive = false;
+          }
+          pyramidalNeurons[i].voltage = 0;
+          for (let sp of pyramidalNeurons[i].spines) sp.excited = 0;
+        }
+
+        // Brote de fibras musgosas: nacen sinapsis recurrentes directas DG -> DG
+        for (let g of granuleCells) {
+          if (g.sproutedSynapses.length === 0 && sproutProg > 0.2) {
+            g.sproutedSynapses.push({ targetX: g.x + (Math.random() > 0.5 ? 20 : -20), targetY: g.y + 45 });
+          }
+        }
+
+        // Reverberación aberrante recurrente en el giro dentado
+        if (Math.random() < 0.3 * sproutProg) {
+          const g = granuleCells[Math.floor(Math.random() * granuleCells.length)];
+          g.voltage = 1.0;
+          if (g.sproutedSynapses.length > 0) {
+            const syn = g.sproutedSynapses[0];
+            triggerSynapticPulse(g.x, g.y, syn.targetX, syn.targetY, '#ff1744', 3.0);
+          }
+        }
+
+        // Astrogliosis reactiva y cicatriz esclerótica
+        for (let a of astrocytes) {
+          a.gfapLevel = deathProg;
+        }
+      }
+
+      // Actualizar pulsos de acción en tránsito
+      for (let i = actionPulses.length - 1; i >= 0; i--) {
+        const ap = actionPulses[i];
+        ap.t += ap.speed * dt;
+        if (ap.t >= 1.0) {
+          if (ap.onHit) ap.onHit();
+          actionPulses.splice(i, 1);
+        }
+      }
+
+      // Decaimiento de voltaje en espinas y somas
+      for (let p of pyramidalNeurons) {
+        if (p.voltage > 0) p.voltage -= dt * 3.0;
+        for (let sp of p.spines) if (sp.excited > 0) sp.excited -= dt * 3.0;
+      }
+      for (let g of granuleCells) if (g.voltage > 0) g.voltage -= dt * 3.0;
+
+      updateEEGTrace(t, syncScore, dt);
+      updateHUD(t, kOut, syncScore, deathProg, sproutProg);
+    }
+
+    function updateEEGTrace(t, sync, dt) {
+      eegPhase += dt * 35.0;
+      let sample = 0;
+
+      if (t < 10.0) {
+        sample = Math.sin(eegPhase * 0.45) * 0.3 + (Math.random() - 0.5) * 0.12;
+        txtEEGBand.innerText = "RITMO THETA FISIOLÓGICO";
+        txtEEGBand.style.color = "#76ff03";
+      } else if (t < 20.0) {
+        sample = Math.sin(eegPhase * 1.4) * 0.75 + (Math.random() - 0.5) * 0.6;
+        txtEEGBand.innerText = "POLIESPIGAS RÍTMICAS (PDS)";
+        txtEEGBand.style.color = "#ffff00";
+      } else if (t < 30.0) {
+        sample = Math.sin(eegPhase * 4.2) * 1.45 + Math.sin(eegPhase * 8.5) * 0.6;
+        txtEEGBand.innerText = "DESCARGA ICTAL (FAST RIPPLES)";
+        txtEEGBand.style.color = "#ff0055";
+      } else {
+        const burst = Math.random() < 0.08 ? 1.0 : 0;
+        sample = Math.sin(eegPhase * 0.2) * 0.15 + burst;
+        txtEEGBand.innerText = "APLANAMIENTO ESCLERÓTICO";
+        txtEEGBand.style.color = "#a855f7";
+      }
+
+      eegBuffer.shift();
+      eegBuffer.push(sample);
+      drawEEGOscilloscope();
+    }
+
+    function drawEEGOscilloscope() {
+      eegCtx.clearRect(0, 0, eegWidth, eegHeight);
+
+      eegCtx.strokeStyle = 'rgba(118, 255, 3, 0.15)';
+      eegCtx.lineWidth = 1;
+      eegCtx.beginPath();
+      for (let x = 0; x < eegWidth; x += 25) {
+        eegCtx.moveTo(x, 0); eegCtx.lineTo(x, eegHeight);
+      }
+      eegCtx.moveTo(0, eegHeight / 2); eegCtx.lineTo(eegWidth, eegHeight / 2);
+      eegCtx.stroke();
+
+      eegCtx.beginPath();
+      eegCtx.strokeStyle = '#76ff03';
+      eegCtx.lineWidth = 2.0;
+      eegCtx.shadowColor = '#76ff03';
+      eegCtx.shadowBlur = 8;
+
+      const midY = eegHeight / 2;
+      const step = eegWidth / (EEG_POINTS - 1);
+
+      for (let i = 0; i < EEG_POINTS; i++) {
+        const val = eegBuffer[i];
+        const y = midY - val * (eegHeight * 0.38);
+        if (i === 0) eegCtx.moveTo(0, y);
+        else eegCtx.lineTo(i * step, y);
+      }
+      eegCtx.stroke();
+      eegCtx.shadowBlur = 0;
+    }
+
+    function updateHUD(t, k, sync, death, sprout) {
+      txtK.innerText = `${k.toFixed(1)} mM`;
+      barK.style.width = Math.min(100, ((k - 3.5) / 8.5) * 100) + '%';
+      barSync.style.width = (sync * 100) + '%';
+      barDeath.style.width = (death * 100) + '%';
+      barSprout.style.width = (sprout * 100) + '%';
+
+      if (t < 10.0) {
+        uiPhaseTitle.innerText = "Fase 1: Transmisión Sináptica y Estratificación Fisiológica";
+        uiPhaseTitle.style.color = "#00f0ff";
+        uiPhaseDesc.innerText = "Preparación histológica estratificada. Entrada por vía perforante ──> Giro Dentado ──> Schaffer en Estrato Radiado ──> Piramidales CA1. La inhibición perisomática limita la propagación.";
+
+        phenomBadge.innerText = "ESTADO INTERICTAL BASAL";
+        phenomBadge.style.background = "#00f0ff";
+        phenomContent.innerText = '"Conciencia lúcida. Las redes límbicas y ejecutivas operan con estabilidad; sin intrusión sensorial ni distorsión afectiva."';
+      } else if (t < 20.0) {
+        uiPhaseTitle.innerText = "Fase 2: Preictal / Aura y PDS (Despolarización Paroxística)";
+        uiPhaseTitle.style.color = "#ffff00";
+        uiPhaseDesc.innerText = "Falla de interneuronas hiliares. Cambio Paroxístico de Despolarización (PDS) gigante. El potasio se eleva y las espinas apicales del Estrato Radiado se inundan de calcio desencadenando el aura.";
+
+        phenomBadge.innerText = "AURA / PREICTAL";
+        phenomBadge.style.background = "#ffff00";
+        phenomContent.innerText = '"Siento una ola de calor que me sube desde la boca del estómago hacia la garganta (aura epigástrica)... Un déjà vu abrumador... Huele a neumático quemado... Me invade un terror visceral repentino y la certeza de muerte inminente."';
+      } else if (t < 30.0) {
+        uiPhaseTitle.innerText = "Fase 3: Ictal / Crisis Hipersincrónica (Fast Ripples)";
+        uiPhaseTitle.style.color = "#ff0055";
+        uiPhaseDesc.innerText = "Ruptura del cerrojo de inhibición envolvente. Emerge un frente de onda viajero hipersincrónico masivo (80-250 Hz) que barre el Estrato Piramidal. El influjo tóxico de calcio fractura el citoesqueleto.";
+
+        phenomBadge.innerText = "CRISIS ICTAL / ÉXTASIS";
+        phenomBadge.style.background = "#ff0055";
+        phenomContent.innerText = '"La realidad se quiebra... Una luz radiante inunda mi mente: comprendo el sentido cósmico del universo, una comunión divina y una dicha infinita (Éxtasis de Dostoievski)... (Desconexión, mirada fija, automatismos masticatorios)..."';
+      } else {
+        uiPhaseTitle.innerText = "Fase 4: Esclerosis de Ammón y Sinapsis Recurrentes Sprouting";
+        uiPhaseTitle.style.color = "#a855f7";
+        uiPhaseDesc.innerText = "Necrosis del 65% de neuronas en CA1. Los astrocitos forman una cicatriz esclerótica magenta rígida (GFAP+). Las fibras musgosas brotan axones en rojo fuego creando un bucle auto-excitatorio permanente.";
+
+        phenomBadge.innerText = "SÍNDROME DE GASTAUT-GESCHWIND";
+        phenomBadge.style.background = "#a855f7";
+        phenomContent.innerText = '"Meses después... Hipergrafía compulsiva: escribo cuadernos enteros sobre religión, moral y filosofía cósmica. Viscosidad interpersonal, hiposexualidad y susurros paranoides interictales (psicosis de la epilepsia)."';
+      }
+    }
+
+    /* ==========================================================================
+       RENDERIZADO HISTOLÓGICO Y SINÁPTICO EN CANVAS
+       ========================================================================== */
+    function render() {
+      ctx.save();
+      ctx.clearRect(0, 0, width, height);
+
+      const cx = width / 2;
+      const cy = height / 2 - 15;
+
+      ctx.translate(cx, cy);
+
+      const t = simTime;
+
+      // 1. DIBUJAR LÁMINAS ESTRATIFICADAS PARALELAS CON FONDOS DE TINCIÓN
+      drawStratifiedLaminarBands();
+
+      // 2. DIBUJAR FIBRAS AXÓNICAS QUE CRUZAN LOS ESTRATOS (SCHAFFER Y PERFORANTE)
+      drawCrossingAxonalTracts(t);
+
+      // 3. DIBUJAR CONDUCCIÓN SINÁPTICA EN TIEMPO REAL (PULSOS)
+      drawSynapticConductionPulses();
+
+      // 4. DIBUJAR NEURONAS HISTOLÓGICAS (PIRAMIDALES CON ESPINAS, GRANULARES, HILO)
+      drawHistologicalNeuronsAndSpines(t);
+
+      // 5. DIBUJAR ASTROCITOS Y CICATRIZ GLIAL ESCLERÓTICA (MAGENTA GFAP+)
+      drawAstrocytesAndSclerosis(t);
+
+      ctx.restore();
+    }
+
+    /* --------------------------------------------------------------------------
+       DIBUJO DE LAS LÁMINAS ESTRATIFICADAS PARALELAS (CORTES HISTOLÓGICOS)
+       -------------------------------------------------------------------------- */
+    function drawStratifiedLaminarBands() {
+      ctx.save();
+
+      const strata = [
+        { y: -180, h: 50, color: 'rgba(0, 240, 255, 0.03)', label: 'ESTRATO ORIENS (SO - Dendritas Basales)' },
+        { y: -130, h: 45, color: 'rgba(0, 240, 255, 0.08)', label: 'ESTRATO PIRAMIDAL CA1 (SP - Cuerno de Ammón)' },
+        { y: -85,  h: 70, color: 'rgba(255, 234, 0, 0.04)', label: 'ESTRATO RADIADO (SR - Sinapsis Colaterales de Schaffer)' },
+        { y: -15,  h: 50, color: 'rgba(0, 229, 255, 0.03)', label: 'ESTRATO LACUNOSO-MOLECULAR (SLM - Vía Perforante)' },
+        { y: 35,   h: 45, color: 'rgba(129, 140, 248, 0.05)', label: 'HILO HIPOCÁMPICO (Interneuronas Basket GABA e Hiliares)' },
+        { y: 80,   h: 45, color: 'rgba(118, 255, 3, 0.08)', label: 'ESTRATO GRANULAR DEL GIRO DENTADO (SG)' },
+        { y: 125,  h: 50, color: 'rgba(255, 23, 68, 0.04)', label: 'CAPA MOLECULAR DEL GIRO DENTADO (ML-DG - Brote Recurrente)' }
+      ];
+
+      for (let s of strata) {
+        ctx.fillStyle = s.color;
+        ctx.fillRect(-width/2, s.y, width, s.h);
+
+        // Borde de la lámina
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(-width/2, s.y);
+        ctx.lineTo(width/2, s.y);
+        ctx.stroke();
+
+        // Rótulo del estrato
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+        ctx.font = 'bold 9px sans-serif';
+        ctx.fillText(s.label, -width/2 + 20, s.y + 14);
+      }
+
+      ctx.restore();
+    }
+
+    /* --------------------------------------------------------------------------
+       DIBUJO DE FIBRAS AXÓNICAS QUE CRUZAN LOS ESTRATOS
+       -------------------------------------------------------------------------- */
+    function drawCrossingAxonalTracts(t) {
+      ctx.save();
+
+      // Fibras de Schaffer horizontales cruzando Stratum Radiatum (Y = -60)
+      ctx.strokeStyle = 'rgba(255, 234, 0, 0.25)';
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(-width/2, -60);
+      ctx.lineTo(width/2, -60);
+      ctx.stroke();
+
+      // Fibras de Vía Perforante horizontales en SLM (Y = 10)
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.2)';
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.moveTo(-width/2, 10);
+      ctx.lineTo(width/2, 10);
+      ctx.stroke();
+
+      // BROTE ABERRANTE RECURRENTE EN CAPA MOLECULAR (Mossy Fiber Sprouting - Y = 145)
+      if (t >= 30.0) {
+        const sproutProg = Math.min(1.0, (t - 30.0) / 10.0);
+        ctx.strokeStyle = `rgba(255, 23, 68, ${sproutProg * 0.85})`;
+        ctx.lineWidth = 2.5;
+        ctx.shadowColor = '#ff1744';
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.moveTo(-width/2, 145);
+        ctx.lineTo(width/2, 145);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        ctx.fillStyle = '#ff1744';
+        ctx.font = 'bold 9px monospace';
+        ctx.fillText('BUCLE AUTO-EXCITATORIO SPROUTING (DG ──> DG)', -width/2 + 20, 160);
+      }
+
+      ctx.restore();
+    }
+
+    /* --------------------------------------------------------------------------
+       DIBUJO DE LA CONDUCCIÓN SINÁPTICA EN TIEMPO REAL
+       -------------------------------------------------------------------------- */
+    function drawSynapticConductionPulses() {
+      ctx.save();
+      for (let ap of actionPulses) {
+        const px = ap.x1 + (ap.x2 - ap.x1) * ap.t;
+        const py = ap.y1 + (ap.y2 - ap.y1) * ap.t;
+
+        ctx.beginPath();
+        ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = ap.color;
+        ctx.shadowColor = ap.color;
+        ctx.shadowBlur = 12;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+      ctx.restore();
+    }
+
+    /* --------------------------------------------------------------------------
+       DIBUJO HISTOLÓGICO: NEURONAS, DENDRITAS Y ESPINAS SINÁPTICAS
+       -------------------------------------------------------------------------- */
+    function drawHistologicalNeuronsAndSpines(t) {
+      // =========================================================================
+      // A. NEURONAS PIRAMIDALES DE CA1 (ESTRATO PIRAMIDAL)
+      // =========================================================================
+      for (let p of pyramidalNeurons) {
+        ctx.save();
+        ctx.translate(p.x, p.y);
+
+        if (p.alive) {
+          // 1. Dendritas basales que ascienden hacia el Stratum Oriens
+          ctx.beginPath();
+          ctx.moveTo(0, -10);
+          ctx.lineTo(-12, -35);
+          ctx.moveTo(0, -10);
+          ctx.lineTo(12, -35);
+          ctx.strokeStyle = 'rgba(0, 240, 255, 0.45)';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+
+          // 2. Tronco dendrítico apical principal que desciende por Stratum Radiatum
+          ctx.beginPath();
+          ctx.moveTo(0, 8);
+          ctx.lineTo(0, 75); // Llega hasta el borde de SLM
+          // Ramas apicales oblicuas
+          ctx.lineTo(-16, 95);
+          ctx.moveTo(0, 75);
+          ctx.lineTo(16, 95);
+          ctx.strokeStyle = p.voltage > 0.2 ? '#ffff00' : 'rgba(0, 240, 255, 0.6)';
+          ctx.lineWidth = 2.0;
+          ctx.stroke();
+
+          // 3. Espinas dendríticas laterales a lo largo del tronco apical (Stratum Radiatum)
+          for (let sp of p.spines) {
+            const spX = sp.side * 10;
+            const spY = sp.offsetY;
+
+            ctx.beginPath();
+            ctx.moveTo(0, spY);
+            ctx.lineTo(spX, spY);
+            ctx.strokeStyle = sp.excited > 0.2 ? '#ffff00' : '#00e5ff';
+            ctx.lineWidth = 1.6;
+            ctx.stroke();
+
+            // Cabeza de la espina
+            ctx.beginPath();
+            ctx.arc(spX, spY, 2.8, 0, Math.PI * 2);
+            ctx.fillStyle = sp.excited > 0.2 ? '#ffff00' : '#00e5ff';
+            if (sp.excited > 0.2) {
+              ctx.shadowColor = '#ffff00';
+              ctx.shadowBlur = 10;
+            }
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            // Botón presináptico acoplado (contacto sináptico Schaffer)
+            ctx.beginPath();
+            ctx.arc(spX + sp.side * 4, spY, 2.2, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffea00';
+            ctx.fill();
+          }
+
+          // 4. Soma piramidal triangular (Stratum Pyramidale)
+          ctx.beginPath();
+          ctx.moveTo(0, 8);
+          ctx.lineTo(9, -8);
+          ctx.lineTo(-9, -8);
+          ctx.closePath();
+
+          if (t >= 20.0 && t < 30.0) {
+            // Descarga ictal incandescente en fase
+            ctx.fillStyle = '#ffffff';
+            ctx.strokeStyle = '#ff0055';
+            ctx.lineWidth = 3;
+            ctx.shadowColor = '#ffff00';
+            ctx.shadowBlur = 16;
+          } else if (p.voltage > 0.2) {
+            // PDS
+            ctx.fillStyle = '#ffff00';
+            ctx.strokeStyle = '#00f0ff';
+            ctx.lineWidth = 2.2;
+          } else {
+            // Basal
+            ctx.fillStyle = '#051828';
+            ctx.strokeStyle = '#00f0ff';
+            ctx.lineWidth = 2.0;
+          }
+          ctx.fill();
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          // Núcleo celular
+          ctx.beginPath();
+          ctx.arc(0, -2, 3, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+
+        } else {
+          // Hueco necrótico esclerótico en CA1 (Sombras picnóticas desintegradas)
+          ctx.beginPath();
+          ctx.arc(0, 0, 4, 0, Math.PI * 2);
+          ctx.strokeStyle = '#444444';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([2, 2]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // B. CÉLULAS DEL HILO HIPOCÁMPICO (INTERNEURONAS Y CÉLULAS MUSGOSAS)
+      // =========================================================================
+      for (let h of hilarInterneurons) {
+        ctx.save();
+        ctx.translate(h.x, h.y);
+
+        if (h.alive) {
+          ctx.beginPath();
+          ctx.arc(0, 0, 7.5, 0, Math.PI * 2);
+          ctx.fillStyle = h.type === 'basket' ? '#1e1b4b' : '#3d1a04';
+          ctx.strokeStyle = h.type === 'basket' ? '#818cf8' : '#fbbf24';
+          ctx.lineWidth = 2;
+          ctx.fill();
+          ctx.stroke();
+
+          // Axón inhibidor vertical perisomático
+          if (h.type === 'basket' && t < 20.0) {
+            ctx.beginPath();
+            ctx.moveTo(0, -8);
+            ctx.lineTo(0, -45);
+            ctx.strokeStyle = 'rgba(129, 140, 248, 0.5)';
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+          }
+        } else {
+          // Interneurona colapsada / muerta
+          ctx.beginPath();
+          ctx.arc(0, 0, 3, 0, Math.PI * 2);
+          ctx.strokeStyle = '#333333';
+          ctx.lineWidth = 1.2;
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // C. CÉLULAS GRANULARES DEL GIRO DENTADO (ESTRATO GRANULAR)
+      // =========================================================================
+      for (let g of granuleCells) {
+        ctx.save();
+        ctx.translate(g.x, g.y);
+
+        // Soma granular esférico compacto
+        ctx.beginPath();
+        ctx.arc(0, 0, 5.5, 0, Math.PI * 2);
+        ctx.fillStyle = g.voltage > 0.2 ? '#ffffff' : '#041f0c';
+        ctx.strokeStyle = '#76ff03';
+        ctx.lineWidth = 1.8;
+        ctx.fill();
+        ctx.stroke();
+
+        // Dendritas moleculares proyectando hacia abajo (ML-DG)
+        ctx.beginPath();
+        ctx.moveTo(0, 6);
+        ctx.lineTo(-6, 35);
+        ctx.moveTo(0, 6);
+        ctx.lineTo(6, 35);
+        ctx.strokeStyle = 'rgba(118, 255, 3, 0.45)';
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+
+        // Sinapsis recurrentes de Sprouting (Fibras musgosas aberrantes en rojo fuego)
+        for (let syn of g.sproutedSynapses) {
+          ctx.beginPath();
+          ctx.moveTo(0, -6);
+          // Axón aberrante dando media vuelta hacia la capa molecular
+          ctx.bezierCurveTo(18, -15, 24, 25, syn.targetX - g.x, syn.targetY - g.y);
+          ctx.strokeStyle = '#ff1744';
+          ctx.lineWidth = 2.2;
+          ctx.shadowColor = '#ff1744';
+          ctx.shadowBlur = 8;
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+
+          // Botón sináptico aberrante contactando la dendrita
+          ctx.beginPath();
+          ctx.arc(syn.targetX - g.x, syn.targetY - g.y, 3, 0, Math.PI * 2);
+          ctx.fillStyle = '#ff1744';
+          ctx.fill();
+        }
+
+        ctx.restore();
+      }
+    }
+
+    /* --------------------------------------------------------------------------
+       DIBUJO DE ASTROCITOS Y CICATRIZ GLIAL ESCLERÓTICA (MAGENTA GFAP+)
+       -------------------------------------------------------------------------- */
+    function drawAstrocytesAndSclerosis(t) {
+      for (let a of astrocytes) {
+        ctx.save();
+        ctx.translate(a.x, a.y);
+
+        const hyp = a.gfapLevel;
+        const rad = 5 + hyp * 8;
+
+        ctx.beginPath();
+        ctx.arc(0, 0, rad, 0, Math.PI * 2);
+        ctx.fillStyle = hyp > 0.3 ? '#4a044e' : '#1e1b4b';
+        ctx.strokeStyle = hyp > 0.3 ? '#d500f9' : '#818cf8';
+        ctx.lineWidth = 1.8 + hyp * 2.2;
+        if (hyp > 0.3) {
+          ctx.shadowColor = '#d500f9';
+          ctx.shadowBlur = 14;
+        }
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // Fibras gliales estrelladas hipertróficas que invaden el Estrato Piramidal
+        const numArms = 6 + Math.floor(hyp * 6);
+        for (let arm = 0; arm < numArms; arm++) {
+          const armAng = (arm / numArms) * Math.PI * 2;
+          const armDist = 16 + hyp * 38;
+
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(armAng) * armDist, Math.sin(armAng) * armDist);
+          ctx.strokeStyle = hyp > 0.3 ? '#d500f9' : 'rgba(129, 140, 248, 0.4)';
+          ctx.lineWidth = 1.2 + hyp * 1.8;
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+    }
+
+    /* ==========================================================================
+       BUCLE PRINCIPAL DE ANIMACIÓN
+       ========================================================================== */
+    function loop(now) {
+      const dt = Math.min((now - lastFrame) / 1000, 0.1);
+      lastFrame = now;
+
+      if (isPlaying) {
+        simTime += dt * timeScale;
+        if (simTime >= CYCLE_DURATION) {
+          simTime = 0.0;
+        }
+        scrubber.value = simTime;
+      }
+
+      updateSimulation(simTime, dt * timeScale);
+      render();
+
+      requestAnimationFrame(loop);
+    }
+    resize();
+    requestAnimationFrame(loop);
+
+    /* ==========================================================================
+       INTERACTIVIDAD Y CONTROL
+       ========================================================================== */
+    btnPlay.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      btnPlay.innerText = isPlaying ? 'PAUSAR' : 'REANUDAR';
+      btnPlay.classList.toggle('active-btn', !isPlaying);
+    });
+
+    btnReset.addEventListener('click', () => {
+      simTime = 0.0;
+      scrubber.value = 0;
+      actionPulses.length = 0;
+    });
+
+    scrubber.addEventListener('input', (e) => {
+      simTime = parseFloat(e.target.value);
+      updateSimulation(simTime, 0.01);
+    });
+
+    // Saltos directos a fases clínicas
+    document.getElementById('btn-f1').addEventListener('click', () => { simTime = 1.0; scrubber.value = simTime; });
+    document.getElementById('btn-f2').addEventListener('click', () => { simTime = 12.0; scrubber.value = simTime; });
+    document.getElementById('btn-f3').addEventListener('click', () => { simTime = 22.0; scrubber.value = simTime; });
+    document.getElementById('btn-f4').addEventListener('click', () => { simTime = 34.0; scrubber.value = simTime; });
+
+    // Selector de velocidad
+    const speeds = [0.5, 1.0, 2.0];
+    let spdIdx = 1;
+    btnSpeed.addEventListener('click', () => {
+      spdIdx = (spdIdx + 1) % speeds.length;
+      timeScale = speeds[spdIdx];
+      btnSpeed.innerText = timeScale.toFixed(1) + 'x';
+    });
+  </script>
+</body>
+</html>

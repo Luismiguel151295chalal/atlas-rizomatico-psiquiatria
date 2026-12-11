@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modelo 5 Avanzado: Red Multi-Neuronal, Depósito de Complemento y Retracción Sináptica</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+    body {
+      background-color: #000000;
+      color: #ffffff;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+    }
+    #main-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: #000000;
+    }
+    #canvas-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background: #000000;
+      cursor: crosshair;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* HUD Superior de Alto Contraste */
+    #hud-top {
+      position: absolute;
+      top: 10px;
+      left: 15px;
+      right: 15px;
+      display: flex;
+      gap: 12px;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .hud-card {
+      background: rgba(4, 7, 15, 0.95);
+      border: 2px solid #00f0ff;
+      border-radius: 8px;
+      padding: 8px 14px;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+      flex: 1.3;
+    }
+    .hud-title {
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: #00f0ff;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .hud-phase {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #ffff00;
+      margin: 2px 0;
+    }
+    .hud-desc {
+      font-size: 0.82rem;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    /* Tarjeta de Métricas */
+    .metrics-card {
+      background: rgba(4, 7, 15, 0.95);
+      border: 2px solid #ff0055;
+      border-radius: 8px;
+      padding: 8px 14px;
+      box-shadow: 0 0 20px rgba(255, 0, 85, 0.3);
+      min-width: 320px;
+    }
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 3px 0;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .metric-bar-bg {
+      width: 95px;
+      height: 9px;
+      background: #111;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-left: 6px;
+      border: 1px solid #555;
+    }
+    .metric-bar-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.15s linear;
+    }
+
+    /* Leyenda Molecular */
+    #molecular-legend {
+      position: absolute;
+      top: 110px;
+      left: 15px;
+      background: rgba(5, 10, 20, 0.92);
+      border: 1.5px solid #555;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    /* Panel de Control Inferior */
+    #control-panel {
+      height: 52px;
+      background: rgba(5, 7, 15, 0.98);
+      border-top: 2px solid #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 0 15px;
+      z-index: 10;
+    }
+    button {
+      background: #0f172a;
+      color: #00f0ff;
+      border: 2px solid #00f0ff;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button:hover {
+      background: #00f0ff;
+      color: #000;
+      box-shadow: 0 0 10px #00f0ff;
+    }
+    button.active-btn {
+      background: #ffff00;
+      color: #000;
+      border-color: #ffff00;
+    }
+    input[type="range"] {
+      cursor: pointer;
+      accent-color: #00f0ff;
+      width: 160px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="main-container">
+    <div id="canvas-container">
+      <canvas id="simCanvas"></canvas>
+
+      <!-- HUD Superior -->
+      <div id="hud-top">
+        <div class="hud-card">
+          <div class="hud-title">Psiquiatría Computacional - Modelo 5</div>
+          <div class="hud-phase" id="ui-phase-title">Fase 1: Matorral Hiperconectado (4 Neuronas en Red)</div>
+          <div class="hud-desc" id="ui-phase-desc">
+            Red densamente cruzada. Decenas de contactos axo-dendríticos generan diafonía y sobrecarga energética. Las sinapsis fuertes y débiles coexisten antes del marcaje.
+          </div>
+        </div>
+
+        <div class="metrics-card">
+          <div style="color: #ff0055; font-weight: 900; margin-bottom: 2px; font-size: 0.8rem;">ESTADO DEL NEUROPILO</div>
+          <div class="metric-row">
+            <span>Sinapsis Activas:</span>
+            <span id="txt-synapses" style="color: #00ff66;">100%</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-synapses" style="background: #00ff66;"></div></div>
+          </div>
+          <div class="metric-row">
+            <span>Balizamiento C1q / C3b:</span>
+            <span id="txt-c3" style="color: #ff0055;">0%</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-c3" style="background: #ff0055;"></div></div>
+          </div>
+          <div class="metric-row">
+            <span>Retracción ("Ojo Caracol"):</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-retract" style="background: #00f0ff;"></div></div>
+          </div>
+          <div class="metric-row">
+            <span>Relación Señal/Ruido:</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-snr" style="background: #ffff00;"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Leyenda Molecular -->
+      <div id="molecular-legend">
+        <div class="legend-item">
+          <div class="legend-dot" style="background: #00ff66;"></div>
+          <span>Sinapsis Fuerte (CD47: "Don't-Eat-Me")</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background: #ff0055;"></div>
+          <span>Sinapsis Opsonizada (C1q / C3b: "Eat-Me")</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background: #00f0ff;"></div>
+          <span>Microglía / Monocito Móvil (CR3)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background: #ffffff;"></div>
+          <span>Digestión Lisosomal (CD68+)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel de Control Inferior -->
+    <div id="control-panel">
+      <button id="btn-play">PAUSAR</button>
+      <button id="btn-reset">REINICIAR</button>
+
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <span style="font-size: 0.75rem; font-weight: 800; color: #888;">DESARROLLO:</span>
+        <input type="range" id="scrubber" min="0" max="32.0" step="0.05" value="0">
+      </div>
+
+      <div style="display: flex; gap: 5px;">
+        <button id="btn-f1">1. Matorral</button>
+        <button id="btn-f2">2. Marcaje C3b</button>
+        <button id="btn-f3">3. Poda y Retracción</button>
+        <button id="btn-f4">4. Red Madura</button>
+      </div>
+
+      <div style="display: flex; gap: 5px; margin-left: 8px; border-left: 1px solid #555; padding-left: 8px;">
+        <button id="mode-norm" class="active-btn">Fisiológico</button>
+        <button id="mode-scz">Esquizofrenia (C4A ↑)</button>
+        <button id="mode-asd">Autismo (Hipopoda)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       CONFIGURACIÓN DEL CANVAS Y MOTOR VECTORIAL
+       ========================================================================== */
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const uiPhaseTitle = document.getElementById('ui-phase-title');
+    const uiPhaseDesc = document.getElementById('ui-phase-desc');
+    const txtSynapses = document.getElementById('txt-synapses');
+    const txtC3 = document.getElementById('txt-c3');
+    const barSynapses = document.getElementById('bar-synapses');
+    const barC3 = document.getElementById('bar-c3');
+    const barRetract = document.getElementById('bar-retract');
+    const barSNR = document.getElementById('bar-snr');
+    const scrubber = document.getElementById('scrubber');
+    const btnPlay = document.getElementById('btn-play');
+    const btnReset = document.getElementById('btn-reset');
+
+    const modeNorm = document.getElementById('mode-norm');
+    const modeSCZ = document.getElementById('mode-scz');
+    const modeASD = document.getElementById('mode-asd');
+
+    let width = 0, height = 0, dpr = 1;
+
+    function resize() {
+      dpr = window.devicePixelRatio || 1;
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.scale(dpr, dpr);
+    }
+    window.addEventListener('resize', resize);
+
+    const CYCLE_DURATION = 32.0;
+    let simTime = 0.0;
+    let isPlaying = true;
+    let lastFrame = performance.now();
+    let currentMode = 'normal';
+
+    /* ==========================================================================
+       ARQUITECTURA MULTI-NEURONAL (4 SOMAS Y NEUROPILO ENTLAZADO)
+       ========================================================================== */
+    const neurons = [
+      { id: 0, x: -210, y: 140, color: '#00ff66', label: 'N1 (Piramidal)' },
+      { id: 1, x: 210, y: 140, color: '#00e5ff', label: 'N2 (Piramidal)' },
+      { id: 2, x: -140, y: -140, color: '#76ff03', label: 'N3 (Asociativa)' },
+      { id: 3, x: 160, y: -130, color: '#a7ffeb', label: 'N4 (Interneurona)' }
+    ];
+
+    // Ramas de cada neurona convergiendo en el neuropilo central
+    const branches = [
+      // De N1 hacia el centro y arriba
+      { neuronId: 0, x1: -210, y1: 140, x2: -90, y2: 40, thick: 7 },
+      { neuronId: 0, x1: -90, y1: 40, x2: -20, y2: -10, thick: 5 },
+      { neuronId: 0, x1: -90, y1: 40, x2: -120, y2: -30, thick: 4.5 },
+
+      // De N2 hacia el centro y arriba
+      { neuronId: 1, x1: 210, y1: 140, x2: 90, y2: 40, thick: 7 },
+      { neuronId: 1, x1: 90, y1: 40, x2: 20, y2: -10, thick: 5 },
+      { neuronId: 1, x1: 90, y1: 40, x2: 120, y2: -30, thick: 4.5 },
+
+      // De N3 hacia el centro y abajo
+      { neuronId: 2, x1: -140, y1: -140, x2: -50, y2: -50, thick: 6 },
+      { neuronId: 2, x1: -50, y1: -50, x2: 0, y2: 10, thick: 4.5 },
+      { neuronId: 2, x1: -50, y1: -50, x2: -60, y2: 30, thick: 4 },
+
+      // De N4 hacia el centro y abajo
+      { neuronId: 3, x1: 160, y1: -130, x2: 60, y2: -40, thick: 6 },
+      { neuronId: 3, x1: 60, y1: -40, x2: -10, y2: 10, thick: 4.5 },
+      { neuronId: 3, x1: 60, y1: -40, x2: 70, y2: 20, thick: 4 }
+    ];
+
+    // Contactos Sinápticos Reales en el Neuropilo Cruzado
+    const synapses = [];
+    const NUM_SYNAPSES = 36;
+
+    function initSynapses() {
+      synapses.length = 0;
+      for (let i = 0; i < NUM_SYNAPSES; i++) {
+        // Seleccionar dos ramas de diferentes neuronas que se cruzan en el centro
+        const b1 = branches[Math.floor(Math.random() * branches.length)];
+        let b2 = branches[Math.floor(Math.random() * branches.length)];
+        while (b2.neuronId === b1.neuronId) {
+          b2 = branches[Math.floor(Math.random() * branches.length)];
+        }
+
+        // Posición en el neuropilo central
+        const t1 = 0.3 + Math.random() * 0.6;
+        const t2 = 0.3 + Math.random() * 0.6;
+        const p1x = b1.x1 + (b1.x2 - b1.x1) * t1;
+        const p1y = b1.y1 + (b1.y2 - b1.y1) * t1;
+        const p2x = b2.x1 + (b2.x2 - b2.x1) * t2;
+        const p2y = b2.y1 + (b2.y2 - b2.y1) * t2;
+
+        const midX = (p1x + p2x) / 2 + (Math.random() - 0.5) * 15;
+        const midY = (p1y + p2y) / 2 + (Math.random() - 0.5) * 15;
+
+        // Clasificar entre sinapsis estructural nuclear (fuerte) vs contingente ruidosa (se podará)
+        const isCore = (i % 3 === 0);
+
+        synapses.push({
+          id: i,
+          b1, b2,
+          // Base del botón presináptico y base de la espina
+          basePreX: p1x, basePreY: p1y,
+          basePostX: p2x, basePostY: p2y,
+          // Punto de encuentro en la hendidura sináptica
+          midX, midY,
+          isCore,
+          c3bTagged: false,
+          retractionProg: 0.0, // 0.0 extendido -> 1.0 completamente retraído
+          pruned: false,
+          headR: 3.5 + Math.random() * 1.5,
+          complementDots: []
+        });
+      }
+    }
+    initSynapses();
+
+    /* ==========================================================================
+       MÚLTIPLES MICROGLÍAS Y MONOCITOS PATRULLEROS
+       ========================================================================== */
+    const microgliaCells = [
+      {
+        x: 40, y: -20, vx: 0.3, vy: 0.2, r: 15,
+        filopodia: [],
+        lysosomes: [{ x: -4, y: -3, flash: 0 }, { x: 4, y: 3, flash: 0 }]
+      },
+      {
+        x: -70, y: 50, vx: -0.2, vy: 0.3, r: 13,
+        filopodia: [],
+        lysosomes: [{ x: -3, y: 2, flash: 0 }, { x: 3, y: -2, flash: 0 }]
+      },
+      {
+        x: 90, y: 80, vx: 0.2, vy: -0.2, r: 11,
+        filopodia: [],
+        lysosomes: [{ x: 0, y: 2, flash: 0 }]
+      }
+    ];
+
+    // Inicializar brazos exploradores de las microglías
+    for (let mg of microgliaCells) {
+      for (let f = 0; f < 5; f++) {
+        mg.filopodia.push({
+          angle: (f / 5) * Math.PI * 2,
+          len: 30 + Math.random() * 20,
+          wobbleSeed: Math.random() * 20
+        });
+      }
+    }
+
+    // Paquetes de impulsos de potenciales de acción en tránsito
+    const actionPulses = [];
+    for (let p = 0; p < 14; p++) {
+      actionPulses.push({
+        branchIdx: Math.floor(Math.random() * branches.length),
+        t: Math.random(),
+        speed: 0.7 + Math.random() * 0.5
+      });
+    }
+
+    /* ==========================================================================
+       CINÉTICA DE LA SIMULACIÓN Y RETRACCIÓN
+       ========================================================================== */
+    function updateSimulation(time, dt) {
+      let targetPruneRatio = 0.50; // 50% en normal
+      if (currentMode === 'schizophrenia') targetPruneRatio = 0.85; // 85% en SCZ
+      if (currentMode === 'autism') targetPruneRatio = 0.10; // 10% en TEA
+
+      /* -------------------------------------------------------------
+         FASE 1 (0s - 7s): Matorral Inicial
+         ------------------------------------------------------------- */
+      if (time < 7.0) {
+        for (let s of synapses) {
+          s.c3bTagged = false;
+          s.retractionProg = 0.0;
+          s.pruned = false;
+          s.complementDots.length = 0;
+        }
+      }
+
+      /* -------------------------------------------------------------
+         FASE 2 (7s - 14s): Balizamiento por Cascada del Complemento
+         ------------------------------------------------------------- */
+      else if (time >= 7.0 && time < 14.0) {
+        const p2Prog = (time - 7.0) / 7.0;
+        for (let s of synapses) {
+          if (!s.isCore || (currentMode === 'schizophrenia' && Math.random() < 0.65)) {
+            if (s.id / NUM_SYNAPSES < targetPruneRatio * p2Prog * 1.2) {
+              if (!s.c3bTagged) {
+                s.c3bTagged = true;
+                // Generar partículas fluorescentes de C1q y C3b ancladas
+                for (let d = 0; d < 4; d++) {
+                  s.complementDots.push({
+                    x: s.midX + (Math.random() - 0.5) * 8,
+                    y: s.midY + (Math.random() - 0.5) * 8
+                  });
+                }
+              }
+            }
+          }
+        }
+      }
+
+      /* -------------------------------------------------------------
+         FASE 3 (14s - 24s): Poda Activa y Retracción "Ojo de Caracol"
+         ------------------------------------------------------------- */
+      else if (time >= 14.0 && time < 24.0) {
+        const p3Prog = (time - 14.0) / 10.0;
+
+        for (let s of synapses) {
+          if (s.c3bTagged && !s.pruned) {
+            if (s.id / NUM_SYNAPSES < targetPruneRatio * p3Prog * 1.15) {
+              // Animación suave de retracción telescopiada hacia las ramas base
+              s.retractionProg = Math.min(1.0, s.retractionProg + dt * 1.4);
+              if (s.retractionProg >= 0.95) {
+                s.pruned = true;
+                // Destello en lisosoma de la microglía más cercana
+                microgliaCells[0].lysosomes[0].flash = 1.0;
+              }
+            }
+          }
+        }
+      }
+
+      /* -------------------------------------------------------------
+         FASE 4 (24s - 32s): Red Madura Consolidada
+         ------------------------------------------------------------- */
+      else {
+        // Red limpia, sinapsis supervivientes fuertemente consolidadas
+      }
+
+      // Movimiento errante de las células microgliales
+      for (let mg of microgliaCells) {
+        mg.x += mg.vx * dt * 15;
+        mg.y += mg.vy * dt * 15;
+        if (Math.abs(mg.x) > 130) mg.vx *= -1;
+        if (Math.abs(mg.y) > 90) mg.vy *= -1;
+
+        for (let lys of mg.lysosomes) {
+          if (lys.flash > 0) lys.flash -= dt * 2.0;
+        }
+      }
+
+      // Impulsos eléctricos
+      for (let p of actionPulses) {
+        p.t += p.speed * dt;
+        if (p.t >= 1.0) p.t = 0.0;
+      }
+
+      updateHUD(time);
+    }
+
+    function updateHUD(t) {
+      const activeCount = synapses.filter(s => !s.pruned).length;
+      const taggedCount = synapses.filter(s => s.c3bTagged && !s.pruned).length;
+      const prunedCount = synapses.filter(s => s.pruned).length;
+
+      const density = Math.round((activeCount / NUM_SYNAPSES) * 100);
+      const tagged = Math.round((taggedCount / NUM_SYNAPSES) * 100);
+      const retractingAvg = synapses.reduce((acc, s) => acc + s.retractionProg, 0) / NUM_SYNAPSES;
+      const snr = Math.min(1.0, 0.25 + (prunedCount / (NUM_SYNAPSES * 0.5)) * 0.75);
+
+      txtSynapses.innerText = `${density}% (${activeCount}/${NUM_SYNAPSES})`;
+      txtC3.innerText = `${tagged}%`;
+
+      barSynapses.style.width = density + '%';
+      barC3.style.width = (tagged * 2) + '%';
+      barRetract.style.width = (retractingAvg * 100) + '%';
+      barSNR.style.width = (snr * 100) + '%';
+
+      if (t < 7.0) {
+        uiPhaseTitle.innerText = "Fase 1: Matorral Hiperconectado (4 Neuronas en Red)";
+        uiPhaseTitle.style.color = "#00ff66";
+        uiPhaseDesc.innerText = "Red cruzada altamente ruidosa. 4 neuronas establecen múltiples sinapsis redundantes con alto consumo energético. Todas retienen su señal de camuflaje CD47.";
+      } else if (t < 14.0) {
+        uiPhaseTitle.innerText = "Fase 2: Opsonización y Depósito de C1q / C3b";
+        uiPhaseTitle.style.color = "#ff0055";
+        uiPhaseDesc.innerText = "Las sinapsis con baja actividad pierden CD47 y atraen C1q. La cascada deposita balizas rojas de C3b en los puntos de contacto axo-dendríticos.";
+      } else if (t < 24.0) {
+        uiPhaseTitle.innerText = "Fase 3: Poda y Retracción Sináptica ('Ojo de Caracol')";
+        uiPhaseTitle.style.color = "#00f0ff";
+        uiPhaseDesc.innerText = "La microglía reconoce iC3b mediante su receptor CR3. Al iniciar la trogocitosis, la espina dendrítica y el botón se invaginan y retraen hacia el tallo como el ojo de un caracol.";
+      } else {
+        if (currentMode === 'normal') {
+          uiPhaseTitle.innerText = "Fase 4: Red Madura y Circuitos Consolidados (Fisiológico)";
+          uiPhaseTitle.style.color = "#76ff03";
+          uiPhaseDesc.innerText = "Poda del 50% completada. Las vías principales entre las 4 neuronas transmiten información nítida sin diafonía ni fugas de señal.";
+        } else if (currentMode === 'schizophrenia') {
+          uiPhaseTitle.innerText = "Fase 4 Patológica: Hiperpoda en Esquizofrenia (Sobreexpresión C4A)";
+          uiPhaseTitle.style.color = "#ff0055";
+          uiPhaseDesc.innerText = "Poda excesiva del 85%. Las 4 neuronas pierden conectividad funcional; desconexión cortico-cortical y colapso de la integración prefrontal.";
+        } else {
+          uiPhaseTitle.innerText = "Fase 4 Patológica: Falla de Poda en Autismo (Persistencia del Matorral)";
+          uiPhaseTitle.style.color = "#ffff00";
+          uiPhaseDesc.innerText = "Hipopoda por falla en la fagocitosis CR3. La red conserva el matorral infantil: hipersensibilidad, interferencia mutua y rigidez sináptica.";
+        }
+      }
+    }
+
+    /* ==========================================================================
+       RENDERIZADO VISUAL EN CANVAS
+       ========================================================================== */
+    function render() {
+      ctx.save();
+      ctx.clearRect(0, 0, width, height);
+
+      const cx = width / 2;
+      const cy = height / 2 + 10;
+
+      ctx.translate(cx, cy);
+
+      // 1. DIBUJAR RAMAS AXO-DENDRÍTICAS DE LAS 4 NEURONAS
+      drawBranches();
+
+      // 2. DIBUJAR CONTACTOS SINÁPTICOS CON RETRACCIÓN "OJO DE CARACOL"
+      drawSynapticJunctions();
+
+      // 3. DIBUJAR POTENCIALES DE ACCIÓN EN TRÁNSITO
+      drawActionPulses();
+
+      // 4. DIBUJAR SOMAS NEURONALES CON SUS NÚCLEOS
+      drawNeuronSomas();
+
+      // 5. DIBUJAR MÚLTIPLES MICROGLÍAS / MONOCITOS PATRULLEROS
+      drawMicrogliaCells(simTime);
+
+      ctx.restore();
+    }
+
+    /* --------------------------------------------------------------------------
+       DIBUJO DE LAS RAMIFICACIONES DEL NEUROPILO
+       -------------------------------------------------------------------------- */
+    function drawBranches() {
+      for (let b of branches) {
+        ctx.beginPath();
+        ctx.moveTo(b.x1, b.y1);
+        ctx.lineTo(b.x2, b.y2);
+
+        // Vaina exterior oscura
+        ctx.strokeStyle = '#051810';
+        ctx.lineWidth = b.thick + 4;
+        ctx.lineCap = 'round';
+        ctx.stroke();
+
+        // Tallo axónico/dendrítico interior
+        ctx.strokeStyle = neurons[b.neuronId].color;
+        ctx.lineWidth = b.thick;
+        ctx.stroke();
+      }
+    }
+
+    /* --------------------------------------------------------------------------
+       DIBUJO DE CONTACTOS SINÁPTICOS Y RETRACCIÓN "OJO DE CARACOL"
+       -------------------------------------------------------------------------- */
+    function drawSynapticJunctions() {
+      for (let s of synapses) {
+        if (s.pruned) continue;
+
+        // La retracción telescópica tipo ojo de caracol interpola desde midX/Y hacia basePre y basePost
+        const r = s.retractionProg; // 0 = extendido, 1 = completamente invaginado
+
+        // Posición actual del botón presináptico
+        const curPreX = s.midX * (1 - r) + s.basePreX * r;
+        const curPreY = s.midY * (1 - r) + s.basePreY * r;
+
+        // Posición actual de la cabeza de la espina postsináptica
+        const curPostX = s.midX * (1 - r) + s.basePostX * r;
+        const curPostY = s.midY * (1 - r) + s.basePostY * r;
+
+        // Radio telescópico que se encoge conforme se retrae
+        const curR = Math.max(0.5, s.headR * (1 - Math.pow(r, 1.4)));
+
+        // Tallo presináptico que se retrae
+        ctx.beginPath();
+        ctx.moveTo(s.basePreX, s.basePreY);
+        ctx.lineTo(curPreX, curPreY);
+        ctx.strokeStyle = s.c3bTagged ? 'rgba(255, 0, 85, 0.6)' : 'rgba(0, 255, 102, 0.5)';
+        ctx.lineWidth = Math.max(1, 2.5 * (1 - r));
+        ctx.stroke();
+
+        // Tallo de la espina postsináptica que se retrae
+        ctx.beginPath();
+        ctx.moveTo(s.basePostX, s.basePostY);
+        ctx.lineTo(curPostX, curPostY);
+        ctx.strokeStyle = s.c3bTagged ? 'rgba(255, 0, 85, 0.6)' : 'rgba(0, 255, 102, 0.5)';
+        ctx.lineWidth = Math.max(1, 2.5 * (1 - r));
+        ctx.stroke();
+
+        // Botón Presináptico
+        ctx.beginPath();
+        ctx.arc(curPreX, curPreY, curR, 0, Math.PI * 2);
+        ctx.fillStyle = s.c3bTagged ? '#ff0055' : '#00ff66';
+        ctx.shadowColor = s.c3bTagged ? '#ff0055' : '#00ff66';
+        ctx.shadowBlur = s.c3bTagged ? 10 : 6;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Cabeza de la Espina Postsináptica
+        ctx.beginPath();
+        ctx.arc(curPostX, curPostY, curR, 0, Math.PI * 2);
+        ctx.fillStyle = s.c3bTagged ? '#ff0055' : '#76ff03';
+        ctx.fill();
+
+        // Partículas fluorescentes de C1q y C3b ancladas en la hendidura
+        if (s.c3bTagged && r < 0.8) {
+          for (let d of s.complementDots) {
+            ctx.beginPath();
+            ctx.arc(d.x, d.y, 2 * (1 - r), 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.shadowColor = '#ff0055';
+            ctx.shadowBlur = 8;
+            ctx.fill();
+            ctx.shadowBlur = 0;
+          }
+        }
+      }
+    }
+
+    /* --------------------------------------------------------------------------
+       DIBUJO DE POTENCIALES DE ACCIÓN EN TRÁNSITO
+       -------------------------------------------------------------------------- */
+    function drawActionPulses() {
+      for (let p of actionPulses) {
+        const b = branches[p.branchIdx];
+        const px = b.x1 + (b.x2 - b.x1) * p.t;
+        const py = b.y1 + (b.y2 - b.y1) * p.t;
+
+        ctx.beginPath();
+        ctx.arc(px, py, 3.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = '#ffff00';
+        ctx.shadowBlur = 10;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+    }
+
+    /* --------------------------------------------------------------------------
+       DIBUJO DE LOS SOMAS NEURONALES
+       -------------------------------------------------------------------------- */
+    function drawNeuronSomas() {
+      for (let n of neurons) {
+        ctx.save();
+        ctx.translate(n.x, n.y);
+
+        // Halo somático
+        ctx.beginPath();
+        ctx.arc(0, 0, 22, 0, Math.PI * 2);
+        ctx.fillStyle = '#03140a';
+        ctx.strokeStyle = n.color;
+        ctx.lineWidth = 3.5;
+        ctx.shadowColor = n.color;
+        ctx.shadowBlur = 12;
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // Núcleo
+        ctx.beginPath();
+        ctx.arc(0, 0, 8, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.fill();
+
+        // Rótulo
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(n.label, 0, 34);
+
+        ctx.restore();
+      }
+    }
+
+    /* --------------------------------------------------------------------------
+       DIBUJO DE MÚLTIPLES MICROGLÍAS PATRULLERAS (CR3 Y LISOSOMAS CD68)
+       -------------------------------------------------------------------------- */
+    function drawMicrogliaCells(t) {
+      for (let i = 0; i < microgliaCells.length; i++) {
+        const mg = microgliaCells[i];
+        ctx.save();
+        ctx.translate(mg.x, mg.y);
+
+        // Filopodios sensoriales con receptores CR3
+        for (let fil of mg.filopodia) {
+          const curAng = fil.angle + Math.sin(t * 3 + fil.wobbleSeed) * 0.3;
+          const fx = Math.cos(curAng) * fil.len;
+          const fy = Math.sin(curAng) * fil.len;
+
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(fx * 0.5 + Math.sin(t * 4) * 6, fy * 0.5, fx, fy);
+          ctx.strokeStyle = 'rgba(0, 240, 255, 0.65)';
+          ctx.lineWidth = 2.0;
+          ctx.stroke();
+
+          // Receptor CR3 en la punta del filopodio
+          ctx.beginPath();
+          ctx.arc(fx, fy, 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#00f0ff';
+          ctx.fill();
+        }
+
+        // Cuerpo ameboide de la microglía
+        ctx.beginPath();
+        ctx.arc(0, 0, mg.r, 0, Math.PI * 2);
+        ctx.fillStyle = '#031422';
+        ctx.strokeStyle = '#00f0ff';
+        ctx.lineWidth = 3;
+        ctx.shadowColor = '#00f0ff';
+        ctx.shadowBlur = 10;
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // Lisosomas CD68 internos (digestión activa)
+        for (let lys of mg.lysosomes) {
+          ctx.beginPath();
+          ctx.arc(lys.x, lys.y, 3, 0, Math.PI * 2);
+          ctx.fillStyle = lys.flash > 0 ? '#ffffff' : '#00e5ff';
+          if (lys.flash > 0) {
+            ctx.shadowColor = '#ffffff';
+            ctx.shadowBlur = 12;
+          }
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+
+        // Rótulo solo en la célula principal
+        if (i === 0) {
+          ctx.fillStyle = '#00f0ff';
+          ctx.font = 'bold 9px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('MICROGLÍA (CR3)', 0, -mg.r - 8);
+        }
+
+        ctx.restore();
+      }
+    }
+
+    /* ==========================================================================
+       BUCLE PRINCIPAL DE ANIMACIÓN
+       ========================================================================== */
+    function loop(now) {
+      const dt = Math.min((now - lastFrame) / 1000, 0.1);
+      lastFrame = now;
+
+      if (isPlaying) {
+        simTime += dt * 1.0;
+        if (simTime >= CYCLE_DURATION) {
+          simTime = 0.0;
+          initSynapses();
+        }
+        scrubber.value = simTime;
+      }
+
+      updateSimulation(simTime, dt);
+      render();
+
+      requestAnimationFrame(loop);
+    }
+    resize();
+    requestAnimationFrame(loop);
+
+    /* ==========================================================================
+       INTERACTIVIDAD Y CONTROL
+       ========================================================================== */
+    btnPlay.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      btnPlay.innerText = isPlaying ? 'PAUSAR' : 'REANUDAR';
+      btnPlay.classList.toggle('active-btn', !isPlaying);
+    });
+
+    btnReset.addEventListener('click', () => {
+      simTime = 0.0;
+      scrubber.value = 0;
+      initSynapses();
+    });
+
+    scrubber.addEventListener('input', (e) => {
+      simTime = parseFloat(e.target.value);
+      updateSimulation(simTime, 0.01);
+    });
+
+    document.getElementById('btn-f1').addEventListener('click', () => { simTime = 1.0; scrubber.value = simTime; });
+    document.getElementById('btn-f2').addEventListener('click', () => { simTime = 8.0; scrubber.value = simTime; });
+    document.getElementById('btn-f3').addEventListener('click', () => { simTime = 15.0; scrubber.value = simTime; });
+    document.getElementById('btn-f4').addEventListener('click', () => { simTime = 25.0; scrubber.value = simTime; });
+
+    function setMode(mode, activeBtn) {
+      currentMode = mode;
+      [modeNorm, modeSCZ, modeASD].forEach(b => b.classList.remove('active-btn'));
+      activeBtn.classList.add('active-btn');
+      initSynapses();
+      simTime = 7.5; // Salto directo a la fase de marcaje
+      scrubber.value = simTime;
+    }
+
+    modeNorm.addEventListener('click', () => setMode('normal', modeNorm));
+    modeSCZ.addEventListener('click', () => setMode('schizophrenia', modeSCZ));
+    modeASD.addEventListener('click', () => setMode('autism', modeASD));
+  </script>
+</body>
+</html>

@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modelo 1 Avanzado: Toxicidad Dopaminérgica, Sinapsis Tripartita y Colapso Glial</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+    body {
+      background-color: #000000;
+      color: #ffffff;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+    }
+    #canvas-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      background: #000000;
+      cursor: crosshair;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+    /* HUD de Alto Contraste para Proyectores */
+    #hud-top {
+      position: absolute;
+      top: 15px;
+      left: 20px;
+      right: 20px;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .hud-card {
+      background: rgba(4, 7, 15, 0.95);
+      border: 3px solid #00f0ff;
+      border-radius: 10px;
+      padding: 12px 18px;
+      box-shadow: 0 0 25px rgba(0, 240, 255, 0.4);
+      max-width: 520px;
+    }
+    .hud-title {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #00f0ff;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+    .hud-phase {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #ffff00;
+      margin-bottom: 6px;
+    }
+    .hud-desc {
+      font-size: 0.92rem;
+      color: #ffffff;
+      line-height: 1.4;
+      font-weight: 500;
+    }
+    .metrics-card {
+      background: rgba(4, 7, 15, 0.95);
+      border: 3px solid #ff0055;
+      border-radius: 10px;
+      padding: 12px 16px;
+      box-shadow: 0 0 25px rgba(255, 0, 85, 0.4);
+      min-width: 270px;
+    }
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 5px 0;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+    .metric-bar-bg {
+      width: 110px;
+      height: 12px;
+      background: #111;
+      border-radius: 6px;
+      overflow: hidden;
+      margin-left: 8px;
+      border: 1px solid #666;
+    }
+    .metric-bar-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.1s linear;
+    }
+
+    /* Panel de Control */
+    #control-panel {
+      position: absolute;
+      bottom: 15px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(5, 7, 15, 0.96);
+      border: 2px solid #00f0ff;
+      border-radius: 12px;
+      padding: 10px 22px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      box-shadow: 0 0 25px rgba(0, 240, 255, 0.3);
+      z-index: 10;
+    }
+    button {
+      background: #0f172a;
+      color: #00f0ff;
+      border: 2px solid #00f0ff;
+      border-radius: 6px;
+      padding: 7px 13px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button:hover {
+      background: #00f0ff;
+      color: #000;
+      box-shadow: 0 0 12px #00f0ff;
+    }
+    button.active-btn {
+      background: #ffea00;
+      color: #000;
+      border-color: #ffea00;
+    }
+    input[type="range"] {
+      cursor: pointer;
+      accent-color: #00f0ff;
+      width: 220px;
+    }
+    #interactive-hint {
+      position: absolute;
+      bottom: 75px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.8);
+      color: #ffea00;
+      border: 1px solid #ffea00;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="canvas-container">
+    <canvas id="simCanvas"></canvas>
+
+    <div id="hud-top">
+      <div class="hud-card">
+        <div class="hud-title">Psiquiatría Computacional - Modelo 1</div>
+        <div class="hud-phase" id="phase-title">Fase 1: Transmisión y Catástrofe Mitocondrial</div>
+        <div class="hud-desc" id="phase-desc">
+          Citosol saturado. La DA expulsada al valle sináptico se une a receptores postsinápticos mientras DAT intenta la recaptura. En el botón, quinonas y H₂O₂ colapsan el poro mPTP.
+        </div>
+      </div>
+
+      <div class="metrics-card">
+        <div style="color: #ff0055; font-weight: 900; margin-bottom: 6px; font-size: 0.85rem;">VARIABLES BIOQUÍMICAS</div>
+        <div class="metric-row">
+          <span>[DA] Hendidura / Valle:</span>
+          <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-cleft" style="background: #00e5ff;"></div></div>
+        </div>
+        <div class="metric-row">
+          <span>Quinonas / ROS:</span>
+          <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-ros" style="background: #ff5500;"></div></div>
+        </div>
+        <div class="metric-row">
+          <span>Integridad de Red:</span>
+          <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-net" style="background: #00ff66;"></div></div>
+        </div>
+        <div class="metric-row">
+          <span>Fagocitosis / Burst:</span>
+          <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-phago" style="background: #ff0055;"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="interactive-hint">💡 TIP: Haz clic en la red para inducir un foco de micro-lesión excitotóxica</div>
+
+    <div id="control-panel">
+      <button id="btn-play">PAUSAR</button>
+      <button id="btn-reset">REINICIAR</button>
+
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <span style="font-size: 0.8rem; font-weight: 800; color: #888;">TIEMPO:</span>
+        <input type="range" id="scrubber" min="0" max="26" step="0.05" value="0">
+      </div>
+
+      <div style="display: flex; gap: 6px;">
+        <button id="jump-p1">1. Hendidura y DAT</button>
+        <button id="jump-p2">2. Dying-Back</button>
+        <button id="jump-p3">3. Matriz Estriatal</button>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 6px; font-size: 0.8rem;">
+        <span style="font-weight: bold; color: #aaa;">VEL:</span>
+        <button id="btn-speed">1.0x</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       CONFIGURACIÓN DEL CANVAS Y MOTOR VECTORIAL
+       ========================================================================== */
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const uiPhaseTitle = document.getElementById('phase-title');
+    const uiPhaseDesc = document.getElementById('phase-desc');
+    const barCleft = document.getElementById('bar-cleft');
+    const barROS = document.getElementById('bar-ros');
+    const barNet = document.getElementById('bar-net');
+    const barPhago = document.getElementById('bar-phago');
+    const scrubber = document.getElementById('scrubber');
+    const btnPlay = document.getElementById('btn-play');
+    const btnReset = document.getElementById('btn-reset');
+    const btnSpeed = document.getElementById('btn-speed');
+
+    let width = 0, height = 0, dpr = 1;
+
+    function resize() {
+      dpr = window.devicePixelRatio || 1;
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.scale(dpr, dpr);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    const CYCLE_DURATION = 26.0;
+    let simTime = 0.0;
+    let isPlaying = true;
+    let timeScale = 1.0;
+    let lastFrame = performance.now();
+
+    /* ==========================================================================
+       ESTRUCTURAS MOLECULARES: BOTÓN, HENDIDURA, DAT Y RECEPTORES
+       ========================================================================== */
+    // Mitocondrias con crestas y poros mPTP
+    const presynMito = [
+      { x: -100, y: -90, rx: 46, ry: 26, rot: 0.2, health: 1.0, vacuoles: [] },
+      { x: 50, y: -105, rx: 50, ry: 28, rot: -0.1, health: 1.0, vacuoles: [] }
+    ];
+
+    // Vesículas presinápticas
+    const vesicles = [
+      { x: -140, y: -10, r: 17, hasDA: true },
+      { x: -80, y: 15, r: 18, hasDA: true },
+      { x: -20, y: 10, r: 18, hasDA: true },
+      { x: 70, y: -5, r: 19, hasDA: true },
+      { x: -105, y: -45, r: 16, hasDA: true },
+      { x: 30, y: -40, r: 17, hasDA: true }
+    ];
+
+    // Receptores Dopaminérgicos Postsinápticos (Valle sináptico)
+    const postReceptors = [];
+    const NUM_RECEPTORS = 9;
+    for (let i = 0; i < NUM_RECEPTORS; i++) {
+      postReceptors.push({
+        x: -150 + i * 38,
+        y: 110,
+        w: 22,
+        h: 12,
+        boundTimer: 0.0
+      });
+    }
+
+    // Transportadores de Recaptación DAT (Membrana presináptica lateral)
+    const datTransporters = [
+      { x: -160, y: 65, active: false },
+      { x: 140, y: 65, active: false }
+    ];
+
+    // Partículas de Dopamina (Citosol, Hendidura, Recaptura)
+    const daPool = [];
+    const NUM_DA = 110;
+    for (let i = 0; i < NUM_DA; i++) {
+      daPool.push({
+        x: 0, y: 0,
+        vx: 0, vy: 0,
+        state: 'cytosol', // 'vesicle', 'cytosol', 'cleft', 'bound', 'reuptake'
+        isOxidized: false,
+        timer: 0
+      });
+    }
+
+    // Chispas del Estallido Respiratorio / Digestión Lisosomal
+    const respiratorySparks = [];
+
+    /* ==========================================================================
+       ESTRUCTURA DE RED: MATRIZ ESTRIATAL DENSA (GRAFO COMPLEJO)
+       ========================================================================== */
+    const NUM_NODES = 60;
+    const netNodes = [];
+    const netEdges = [];
+    const phagocytes = [];
+
+    function initStriatalMatrix() {
+      netNodes.length = 0;
+      netEdges.length = 0;
+      phagocytes.length = 0;
+      respiratorySparks.length = 0;
+
+      // Nodo 0: Terminal dopaminérgica focal (índice del zoom-in)
+      netNodes.push({
+        x: 0, y: 0,
+        r: 15,
+        alive: true,
+        isDAHub: true,
+        caStress: 0,
+        debris: []
+      });
+
+      // Generar neuronas espinosas medianas (MSNs) e interneuronas
+      for (let i = 1; i < NUM_NODES; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const dist = 60 + Math.pow(Math.random(), 0.7) * 440;
+        netNodes.push({
+          x: Math.cos(ang) * dist,
+          y: Math.sin(ang) * dist,
+          r: 7 + Math.random() * 5,
+          alive: true,
+          isDAHub: (i < 5), // Nodos vulnerables del conglomerado
+          caStress: 0,
+          debris: []
+        });
+      }
+
+      // Matriz de conectividad densa (pequeño mundo estriatal)
+      for (let i = 0; i < netNodes.length; i++) {
+        for (let j = i + 1; j < netNodes.length; j++) {
+          const dx = netNodes[i].x - netNodes[j].x;
+          const dy = netNodes[i].y - netNodes[j].y;
+          const d = Math.hypot(dx, dy);
+          if (d < 135 && Math.random() > 0.28) {
+            netEdges.push({
+              from: i, to: j, dist: d,
+              alive: true,
+              brokenProgress: 0.0
+            });
+          }
+        }
+      }
+
+      // Macrófagos / Microglías con morfología dinámica
+      const NUM_PHAGO = 6;
+      for (let k = 0; k < NUM_PHAGO; k++) {
+        const ang = (k / NUM_PHAGO) * Math.PI * 2 + 0.4;
+        const dist = 240 + Math.random() * 140;
+        phagocytes.push({
+          x: Math.cos(ang) * dist,
+          y: Math.sin(ang) * dist,
+          vx: 0, vy: 0,
+          targetNodeIdx: k % 4,
+          state: 'surveillance', // 'surveillance' -> 'amoeboid' -> 'burst'
+          radius: 14,
+          engulfed: 0,
+          wobbleSeed: Math.random() * 50
+        });
+      }
+
+      // Reinicio de DA Pool
+      for (let p of daPool) {
+        p.state = Math.random() < 0.35 ? 'cleft' : 'cytosol';
+        p.x = p.state === 'cleft' ? (Math.random() - 0.5) * 260 : (Math.random() - 0.5) * 220;
+        p.y = p.state === 'cleft' ? 78 + Math.random() * 25 : -90 + Math.random() * 120;
+        p.vx = (Math.random() - 0.5) * 45;
+        p.vy = (Math.random() - 0.5) * 40;
+        p.isOxidized = false;
+      }
+    }
+    initStriatalMatrix();
+
+    /* ==========================================================================
+       FÍSICA Y CINÉTICA DE LA SIMULACIÓN
+       ========================================================================== */
+    function updateSimulation(t, dt) {
+      const pNorm = t / CYCLE_DURATION;
+
+      // Variables Bioquímicas
+      let cleftDA = 0;
+      let rosVal = 0;
+      let netIntegrity = 1.0;
+      let phagoActivity = 0;
+
+      /* -------------------------------------------------------------
+         FASE 1: HENDIDURA, RECEPTORES, DAT Y CATÁSTROFE (0s - 9s)
+         ------------------------------------------------------------- */
+      if (t < 9.0) {
+        const p1Prog = t / 9.0;
+        cleftDA = Math.min(1.0, p1Prog * 1.4);
+        rosVal = Math.max(0, (p1Prog - 0.3) * 1.4);
+        netIntegrity = 1.0;
+        phagoActivity = Math.max(0, (p1Prog - 0.7) * 0.4);
+
+        // Dinámica de Dopamina en el Valle Sináptico y Receptores
+        for (let p of daPool) {
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+
+          if (p.state === 'cleft') {
+            // Rebotar en el valle sináptico
+            if (p.x < -160 || p.x > 160) p.vx *= -1;
+            if (p.y < 70) p.vy *= -1;
+
+            // Interacción con Receptores Postsinápticos (Y = 105)
+            if (p.y >= 102 && p.y <= 115) {
+              for (let rec of postReceptors) {
+                if (Math.abs(p.x - rec.x) < 14) {
+                  rec.boundTimer = 0.4; // Activa el receptor y la señal dendrítica
+                  p.vy = -Math.abs(p.vy); // Rebote
+                }
+              }
+            }
+
+            // Recaptación por Transportadores DAT laterales
+            for (let dat of datTransporters) {
+              const dx = dat.x - p.x;
+              const dy = dat.y - p.y;
+              if (Math.hypot(dx, dy) < 28) {
+                dat.active = true;
+                p.state = 'cytosol'; // Retorna al citosol presináptico
+                p.y = dat.y - 15;
+                p.vy = -35;
+              }
+            }
+          } else if (p.state === 'cytosol') {
+            // Citosol presináptico confinado
+            if (Math.abs(p.x) > 170) p.vx *= -1;
+            if (p.y < -130 || p.y > 65) p.vy *= -1;
+
+            // Autooxidación a Dopamino-Quinonas
+            if (p1Prog > 0.32 && Math.random() < 0.035) {
+              p.isOxidized = true;
+            }
+
+            // Exocitosis continua al valle sináptico
+            if (p.y > 55 && Math.random() < 0.05 && !p.isOxidized) {
+              p.state = 'cleft';
+              p.y = 75;
+              p.vy = 30 + Math.random() * 30;
+            }
+          }
+        }
+
+        // Decaimiento del temporizador de receptores unidos
+        for (let rec of postReceptors) {
+          if (rec.boundTimer > 0) rec.boundTimer -= dt;
+        }
+
+        // Daño a Mitocondrias Presinápticas
+        for (let m of presynMito) {
+          m.health = Math.max(0, 1.0 - Math.pow(p1Prog * 1.15, 2));
+          if (m.health < 0.35 && m.vacuoles.length < 6 && Math.random() < 0.08) {
+            m.vacuoles.push({
+              x: (Math.random() - 0.5) * m.rx * 1.2,
+              y: (Math.random() - 0.5) * m.ry * 1.2,
+              r: 5 + Math.random() * 9
+            });
+          }
+        }
+      }
+
+      /* -------------------------------------------------------------
+         FASE 2: AXONOPATÍA RETRÓGRADA (DYING BACK) (9s - 13s)
+         ------------------------------------------------------------- */
+      else if (t >= 9.0 && t < 13.0) {
+        const p2Prog = (t - 9.0) / 4.0;
+        cleftDA = Math.max(0, 1.0 - p2Prog);
+        rosVal = 1.0;
+        netIntegrity = Math.max(0.7, 1.0 - p2Prog * 0.3);
+        phagoActivity = 0.3 + p2Prog * 0.4;
+
+        // Foco índice (Nodo 0) experimenta sobrecarga catastrófica de Calcio
+        netNodes[0].caStress = Math.sin(p2Prog * Math.PI * 8) * (1.0 - p2Prog * 0.5);
+        if (p2Prog > 0.85) {
+          netNodes[0].alive = false;
+        }
+      }
+
+      /* -------------------------------------------------------------
+         FASE 3: COLAPSO DE RED Y ESTALLIDO RESPIRATORIO (13s - 26s)
+         ------------------------------------------------------------- */
+      else {
+        const p3Prog = (t - 13.0) / 13.0;
+        cleftDA = 0.05;
+        rosVal = Math.max(0, 1.0 - p3Prog * 1.1);
+        netIntegrity = Math.max(0.25, 0.7 - p3Prog * 0.45);
+        phagoActivity = Math.min(1.0, 0.7 + p3Prog * 0.3);
+
+        // Muerte programada de nodos vulnerables conectados al clúster
+        netNodes[0].alive = false;
+        if (p3Prog > 0.2) netNodes[1].alive = false;
+        if (p3Prog > 0.4) netNodes[2].alive = false;
+        if (p3Prog > 0.6) netNodes[3].alive = false;
+
+        // Romper y desvanecer axones conectados a neuronas muertas
+        for (let edge of netEdges) {
+          const n1 = netNodes[edge.from];
+          const n2 = netNodes[edge.to];
+          if (!n1.alive || !n2.alive) {
+            edge.alive = false;
+            edge.brokenProgress = Math.min(1.0, edge.brokenProgress + dt * 0.8);
+          }
+        }
+
+        // Generar detritos en los somas apoptóticos
+        for (let node of netNodes) {
+          if (!node.alive && node.debris.length === 0) {
+            for (let d = 0; d < 14; d++) {
+              node.debris.push({
+                x: (Math.random() - 0.5) * 30,
+                y: (Math.random() - 0.5) * 30,
+                eaten: false
+              });
+            }
+          }
+        }
+
+        // Quimiotaxis de Macrófagos / Microglías y Estallido Respiratorio
+        for (let ph of phagocytes) {
+          ph.state = 'amoeboid';
+          const target = netNodes[ph.targetNodeIdx];
+          const dx = target.x - ph.x;
+          const dy = target.y - ph.y;
+          const dist = Math.hypot(dx, dy);
+
+          if (dist > 18) {
+            ph.x += (dx / dist) * 52 * dt;
+            ph.y += (dy / dist) * 52 * dt;
+          } else {
+            // Contacto y Fagocitosis activa: Estallido de chispas blancas
+            if (target.debris) {
+              for (let d of target.debris) {
+                if (!d.eaten && Math.random() < 0.08) {
+                  d.eaten = true;
+                  ph.engulfed++;
+                  // Generar chispas del estallido respiratorio (respiratory burst)
+                  for (let s = 0; s < 7; s++) {
+                    const sparkAng = Math.random() * Math.PI * 2;
+                    respiratorySparks.push({
+                      x: ph.x + d.x,
+                      y: ph.y + d.y,
+                      vx: Math.cos(sparkAng) * (40 + Math.random() * 60),
+                      vy: Math.sin(sparkAng) * (40 + Math.random() * 60),
+                      life: 1.0,
+                      maxLife: 0.5 + Math.random() * 0.4
+                    });
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // Actualizar Chispas del Estallido Respiratorio
+      for (let i = respiratorySparks.length - 1; i >= 0; i--) {
+        const sp = respiratorySparks[i];
+        sp.x += sp.vx * dt;
+        sp.y += sp.vy * dt;
+        sp.life -= dt / sp.maxLife;
+        if (sp.life <= 0) respiratorySparks.splice(i, 1);
+      }
+
+      // Actualizar Medidores HUD
+      barCleft.style.width = (cleftDA * 100) + '%';
+      barROS.style.width = (rosVal * 100) + '%';
+      barNet.style.width = (netIntegrity * 100) + '%';
+      barPhago.style.width = (phagoActivity * 100) + '%';
+
+      updateHUDText(t);
+    }
+
+    function updateHUDText(t) {
+      if (t < 9.0) {
+        uiPhaseTitle.innerText = "Fase 1: Valle Sináptico, Recaptura DAT y Catástrofe";
+        uiPhaseTitle.style.color = "#00f0ff";
+        uiPhaseDesc.innerText = "Dopamina exocitada activa receptores postsinápticos (destellos amarillos). DAT intenta recapturar DA mientras en el citosol se acumulan quinonas y se perfora la mitocondria (mPTP).";
+      } else if (t < 13.0) {
+        uiPhaseTitle.innerText = "Fase 2: Retracción Axonal Retrógrada (Dying-Back)";
+        uiPhaseTitle.style.color = "#ffff00";
+        uiPhaseDesc.innerText = "El citoesqueleto del botón se descompone y viaja hacia el soma. La neurona central sufre oleadas hiperluminiscentes de toxicidad por Calcio antes de fracturarse.";
+      } else {
+        uiPhaseTitle.innerText = "Fase 3: Colapso de Matriz Estriatal y Estallido Fagocítico";
+        uiPhaseTitle.style.color = "#ff0055";
+        uiPhaseDesc.innerText = "Pérdida de conectividad masiva en la red estriatal. Monocitos y microglías ameboides ejecutan el aclaramiento: fagocitan detritos emitiendo chispas de estallido respiratorio (ROS lisosomal).";
+      }
+    }
+
+    /* ==========================================================================
+       RENDERIZADO VISUAL EN EL CANVAS (ALTO CONTRASTE)
+       ========================================================================== */
+    function render() {
+      ctx.save();
+      ctx.clearRect(0, 0, width, height);
+
+      const cx = width / 2;
+      const cy = height / 2;
+
+      // Cámara Continua con Suavizado
+      let scale = 1.0;
+      let panX = 0, panY = 0;
+
+      if (simTime < 9.0) {
+        scale = 2.2;
+        panY = 40;
+      } else if (simTime >= 9.0 && simTime < 13.0) {
+        const prog = (simTime - 9.0) / 4.0;
+        const smooth = prog * prog * (3 - 2 * prog);
+        scale = 2.2 - smooth * 1.25; // De 2.2x a 0.95x
+        panY = 40 * (1.0 - smooth);
+      } else {
+        scale = 0.95;
+        panY = 0;
+      }
+
+      ctx.translate(cx + panX, cy + panY);
+      ctx.scale(scale, scale);
+
+      // 1. CAPA MACRO: MATRIZ ESTRIATAL DENSA (FONDO PERMANENTE)
+      drawDenseStriatalNetwork(simTime);
+
+      // 2. CAPA MICRO: BOTÓN SINÁPTICO, VALLE, DAT Y RECEPTORES
+      if (simTime < 13.0) {
+        let alpha = 1.0;
+        if (simTime >= 9.0) {
+          alpha = Math.max(0, 1.0 - (simTime - 9.0) / 3.0);
+        }
+        ctx.globalAlpha = alpha;
+        drawSynapticCleftAndBouton(simTime);
+        ctx.globalAlpha = 1.0;
+      }
+
+      // 3. CAPA DE CHISPAS: ESTALLIDO RESPIRATORIO GLIAL
+      drawRespiratorySparks();
+
+      ctx.restore();
+    }
+
+    /* --------------------------------------------------------------------------
+       DIBUJO DE LA SINAPSIS TRIPARTITA Y VALLE SINÁPTICO
+       -------------------------------------------------------------------------- */
+    function drawSynapticCleftAndBouton(t) {
+      // A. Astrocito Tripartito (Membrana lateral amortiguadora)
+      ctx.beginPath();
+      ctx.strokeStyle = '#d500f9';
+      ctx.lineWidth = 4;
+      ctx.fillStyle = 'rgba(213, 0, 249, 0.12)';
+      ctx.moveTo(-210, -140);
+      ctx.bezierCurveTo(-240, -20, -220, 80, -180, 120);
+      ctx.bezierCurveTo(-140, 140, -110, 120, -110, 150);
+      ctx.stroke();
+      ctx.fill();
+
+      ctx.fillStyle = '#d500f9';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillText('ASTROCITO (Reserva GSH Agotada)', -250, -150);
+
+      // B. Membrana Postsináptica y Valle Sináptico
+      ctx.beginPath();
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 5;
+      ctx.fillStyle = '#060d1a';
+      ctx.rect(-175, 115, 350, 45);
+      ctx.stroke();
+      ctx.fill();
+
+      // C. Receptores Dopaminérgicos (Bolsillos en el Valle Sináptico)
+      for (let rec of postReceptors) {
+        ctx.save();
+        ctx.translate(rec.x, rec.y);
+
+        const isBound = rec.boundTimer > 0;
+        ctx.beginPath();
+        // Forma de receptor en "U"
+        ctx.rect(-rec.w/2, 0, rec.w, rec.h);
+        ctx.fillStyle = isBound ? '#ffea00' : '#00b0ff';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.shadowColor = isBound ? '#ffea00' : '#00b0ff';
+        ctx.shadowBlur = isBound ? 15 : 0;
+        ctx.fill();
+        ctx.stroke();
+
+        // Cascada de señalización intracelular postsináptica
+        if (isBound) {
+          ctx.beginPath();
+          ctx.arc(0, 24, 6, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffea00';
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      // Rótulo del Valle Sináptico
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText('VALLE SINÁPTICO (Hendidura 20nm)', -90, 95);
+
+      // D. Membrana Presináptica y Transportadores DAT
+      ctx.beginPath();
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 4.5;
+      ctx.fillStyle = '#050a14';
+      ctx.moveTo(-60, -180);
+      ctx.lineTo(-60, -130);
+      ctx.bezierCurveTo(-180, -100, -180, 60, -70, 65);
+      // Hendidura de liberación central
+      ctx.lineTo(70, 65);
+      ctx.bezierCurveTo(180, 60, 180, -100, 60, -130);
+      ctx.lineTo(60, -180);
+      ctx.stroke();
+      ctx.fill();
+
+      // Canales de Recaptación DAT
+      for (let dat of datTransporters) {
+        ctx.save();
+        ctx.translate(dat.x, dat.y);
+        ctx.fillStyle = '#ff9100';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.fillRect(-12, -8, 24, 16);
+        ctx.strokeRect(-12, -8, 24, 16);
+        ctx.fillStyle = '#000';
+        ctx.fillRect(-4, -8, 8, 16); // Poro central de transporte
+
+        ctx.fillStyle = '#ff9100';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.fillText('DAT', -10, -12);
+        ctx.restore();
+      }
+
+      // E. Vesículas y VMAT2
+      for (let v of vesicles) {
+        ctx.beginPath();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2.5;
+        ctx.fillStyle = 'rgba(0, 229, 255, 0.25)';
+        ctx.arc(v.x, v.y, v.r, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fill();
+
+        // Transportador vesicular VMAT2
+        ctx.fillStyle = '#ff0055';
+        ctx.beginPath();
+        ctx.arc(v.x + v.r * 0.7, v.y, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // F. Mitocondrias Presinápticas y Vacuolas mPTP
+      for (let m of presynMito) {
+        ctx.save();
+        ctx.translate(m.x, m.y);
+        ctx.rotate(m.rot);
+
+        let mColor = m.health > 0.6 ? '#00ff66' : (m.health > 0.25 ? '#ffea00' : '#555555');
+        let mFill = m.health > 0.6 ? 'rgba(0,255,102,0.3)' : (m.health > 0.25 ? 'rgba(255,234,0,0.3)' : 'rgba(85,85,85,0.4)');
+
+        ctx.beginPath();
+        ctx.ellipse(0, 0, m.rx, m.ry, 0, 0, Math.PI * 2);
+        ctx.strokeStyle = mColor;
+        ctx.lineWidth = 3.5;
+        ctx.fillStyle = mFill;
+        ctx.stroke();
+        ctx.fill();
+
+        // Crestas
+        if (m.health > 0.3) {
+          ctx.strokeStyle = mColor;
+          ctx.lineWidth = 2;
+          for (let x = -m.rx * 0.6; x <= m.rx * 0.6; x += 15) {
+            ctx.beginPath();
+            ctx.moveTo(x, -m.ry * 0.6);
+            ctx.lineTo(x, m.ry * 0.6);
+            ctx.stroke();
+          }
+        }
+
+        // Vacuolas osmóticas
+        for (let vac of m.vacuoles) {
+          ctx.beginPath();
+          ctx.arc(vac.x, vac.y, vac.r, 0, Math.PI * 2);
+          ctx.fillStyle = '#000000';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // G. Moléculas de Dopamina y Quinonas
+      for (let p of daPool) {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.isOxidized ? 4 : 3, 0, Math.PI * 2);
+        ctx.fillStyle = p.isOxidized ? '#ff3d00' : '#00e5ff';
+        ctx.shadowColor = p.isOxidized ? '#ff3d00' : '#00e5ff';
+        ctx.shadowBlur = 8;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+    }
+
+    /* --------------------------------------------------------------------------
+       DIBUJO DE LA MATRIZ ESTRIATAL HIPER-INTERCONECTADA (RED)
+       -------------------------------------------------------------------------- */
+    function drawDenseStriatalNetwork(t) {
+      // 1. Dibujar Axones y Conexiones Sinápticas
+      for (let edge of netEdges) {
+        const n1 = netNodes[edge.from];
+        const n2 = netNodes[edge.to];
+
+        ctx.beginPath();
+        ctx.moveTo(n1.x, n1.y);
+        ctx.lineTo(n2.x, n2.y);
+
+        if (edge.alive) {
+          ctx.strokeStyle = 'rgba(0, 240, 255, 0.45)';
+          ctx.lineWidth = 2.0;
+          ctx.setLineDash([]);
+        } else {
+          // Conexión destruida: Línea discontinua que se apaga
+          const fade = Math.max(0, 1.0 - edge.brokenProgress);
+          ctx.strokeStyle = `rgba(255, 61, 0, ${fade * 0.5})`;
+          ctx.lineWidth = 1.2;
+          ctx.setLineDash([4, 6]);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Pulsos de Potencial de Acción a través de la matriz
+        if (edge.alive && (Math.sin(t * 5 + edge.dist) > 0.7)) {
+          const prog = (Math.sin(t * 4 + edge.dist) + 1) / 2;
+          const px = n1.x + (n2.x - n1.x) * prog;
+          const py = n1.y + (n2.y - n1.y) * prog;
+          ctx.beginPath();
+          ctx.arc(px, py, 2.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+        }
+      }
+
+      // 2. Dibujar Somas Neuronales
+      for (let i = 0; i < netNodes.length; i++) {
+        const n = netNodes[i];
+        ctx.save();
+        ctx.translate(n.x, n.y);
+
+        if (n.alive) {
+          ctx.beginPath();
+          ctx.arc(0, 0, n.r, 0, Math.PI * 2);
+          ctx.fillStyle = n.isDAHub ? '#00e5ff' : '#0091ea';
+          ctx.shadowColor = '#00e5ff';
+          ctx.shadowBlur = 12;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+
+          // Sobrecarga de Calcio antes del colapso
+          if (n.caStress > 0) {
+            ctx.beginPath();
+            ctx.arc(0, 0, n.r + n.caStress * 22, 0, Math.PI * 2);
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 3.5;
+            ctx.stroke();
+          }
+        } else {
+          // Nodo Muerto / Apagado
+          ctx.beginPath();
+          ctx.arc(0, 0, n.r * 0.6, 0, Math.PI * 2);
+          ctx.strokeStyle = '#444444';
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+
+          // Ondas de DAMPs (Señales quimiotácticas para fagocitos)
+          if (t > 12.0 && t < 22.0) {
+            const waveProg = ((t * 2 + i) % 3) / 3;
+            ctx.beginPath();
+            ctx.arc(0, 0, waveProg * 140, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(255, 23, 68, ${1.0 - waveProg})`;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+
+          // Detritos celulares
+          if (n.debris) {
+            for (let d of n.debris) {
+              if (!d.eaten) {
+                ctx.fillStyle = '#ff3d00';
+                ctx.fillRect(d.x, d.y, 4, 4);
+              }
+            }
+          }
+        }
+        ctx.restore();
+      }
+
+      // 3. Fagocitos: Macrófagos y Microglía con Membranas Ameboides
+      if (t >= 8.0) {
+        for (let ph of phagocytes) {
+          ctx.save();
+          ctx.translate(ph.x, ph.y);
+
+          // Membrana ameboide ondulante realista
+          ctx.beginPath();
+          ctx.fillStyle = '#ff1744';
+          ctx.shadowColor = '#ff1744';
+          ctx.shadowBlur = 14;
+
+          const numPoints = 12;
+          for (let p = 0; p < numPoints; p++) {
+            const angle = (p / numPoints) * Math.PI * 2;
+            const wobble = Math.sin(t * 7 + p * 3 + ph.wobbleSeed) * 4;
+            const rad = ph.radius + wobble;
+            const px = Math.cos(angle) * rad;
+            const py = Math.sin(angle) * rad;
+            if (p === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.shadowBlur = 0;
+
+          // Núcleo fagocítico
+          ctx.beginPath();
+          ctx.arc(0, 0, 4, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.fill();
+
+          ctx.restore();
+        }
+      }
+    }
+
+    /* --------------------------------------------------------------------------
+       DIBUJO DEL ESTALLIDO RESPIRATORIO (CHISPAS BLANCAS LISOSOMALES)
+       -------------------------------------------------------------------------- */
+    function drawRespiratorySparks() {
+      for (let sp of respiratorySparks) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, 2.5 * sp.life, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = '#ffff00';
+        ctx.shadowBlur = 10;
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    /* ==========================================================================
+       BUCLE PRINCIPAL DE ANIMACIÓN
+       ========================================================================== */
+    function loop(now) {
+      const dt = Math.min((now - lastFrame) / 1000, 0.1);
+      lastFrame = now;
+
+      if (isPlaying) {
+        simTime += dt * timeScale;
+        if (simTime >= CYCLE_DURATION) {
+          simTime = 0.0;
+          initStriatalMatrix();
+        }
+        scrubber.value = simTime;
+      }
+
+      updateSimulation(simTime, dt * timeScale);
+      render();
+
+      requestAnimationFrame(loop);
+    }
+    requestAnimationFrame(loop);
+
+    /* ==========================================================================
+       INTERACTIVIDAD CLÍNICA
+       ========================================================================== */
+    btnPlay.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      btnPlay.innerText = isPlaying ? 'PAUSAR' : 'REANUDAR';
+      btnPlay.classList.toggle('active-btn', !isPlaying);
+    });
+
+    btnReset.addEventListener('click', () => {
+      simTime = 0.0;
+      scrubber.value = 0;
+      initStriatalMatrix();
+      for (let m of presynMito) { m.health = 1.0; m.vacuoles = []; }
+    });
+
+    scrubber.addEventListener('input', (e) => {
+      simTime = parseFloat(e.target.value);
+      updateSimulation(simTime, 0.01);
+    });
+
+    document.getElementById('jump-p1').addEventListener('click', () => {
+      simTime = 0.5;
+      scrubber.value = simTime;
+    });
+    document.getElementById('jump-p2').addEventListener('click', () => {
+      simTime = 9.5;
+      scrubber.value = simTime;
+    });
+    document.getElementById('jump-p3').addEventListener('click', () => {
+      simTime = 14.0;
+      scrubber.value = simTime;
+    });
+
+    const speeds = [0.5, 1.0, 2.0];
+    let spdIdx = 1;
+    btnSpeed.addEventListener('click', () => {
+      spdIdx = (spdIdx + 1) % speeds.length;
+      timeScale = speeds[spdIdx];
+      btnSpeed.innerText = timeScale.toFixed(1) + 'x';
+    });
+
+    // Clic para inducir micro-lesión excitotóxica en cualquier nodo del estriado
+    canvas.addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const mouseX = (e.clientX - rect.left) * dpr;
+      const mouseY = (e.clientY - rect.top) * dpr;
+
+      const cx = width / 2;
+      const cy = height / 2;
+
+      // Convertir a coordenadas de la simulación
+      const worldX = (mouseX / dpr - cx);
+      const worldY = (mouseY / dpr - cy);
+
+      // Buscar nodo más cercano
+      for (let n of netNodes) {
+        if (Math.hypot(n.x - worldX, n.y - worldY) < 30) {
+          n.alive = false;
+          n.caStress = 1.0;
+          // Atraer al macrófago más cercano
+          phagocytes[0].targetNodeIdx = netNodes.indexOf(n);
+          break;
+        }
+      }
+    });
+  </script>
+</body>
+</html>

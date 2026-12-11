@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modelo 4: Sueño NREM, Hipnograma y Factorización Matricial de Grafos</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+    body {
+      background-color: #000000;
+      color: #ffffff;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+    }
+    #main-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: #000000;
+    }
+    #canvas-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background: #000000;
+      cursor: crosshair;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* HUD Superior de Diagnóstico y Métricas */
+    #hud-top {
+      position: absolute;
+      top: 10px;
+      left: 15px;
+      right: 15px;
+      display: flex;
+      gap: 12px;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .hud-card {
+      background: rgba(4, 7, 15, 0.95);
+      border: 2px solid #00f0ff;
+      border-radius: 8px;
+      padding: 8px 14px;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+      flex: 1.3;
+    }
+    .hud-title {
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: #00f0ff;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .hud-phase {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #ffff00;
+      margin: 2px 0;
+    }
+    .hud-desc {
+      font-size: 0.82rem;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    /* Tarjeta de Métricas de Álgebra Lineal y Neurofisiología */
+    .metrics-card {
+      background: rgba(4, 7, 15, 0.95);
+      border: 2px solid #76ff03;
+      border-radius: 8px;
+      padding: 8px 14px;
+      box-shadow: 0 0 20px rgba(118, 255, 3, 0.3);
+      min-width: 320px;
+    }
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 3px 0;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .metric-bar-bg {
+      width: 90px;
+      height: 9px;
+      background: #111;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-left: 6px;
+      border: 1px solid #555;
+    }
+    .metric-bar-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.15s linear;
+    }
+
+    /* Panel de Control Inferior */
+    #control-panel {
+      height: 52px;
+      background: rgba(5, 7, 15, 0.98);
+      border-top: 2px solid #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 0 15px;
+      z-index: 10;
+    }
+    button {
+      background: #0f172a;
+      color: #00f0ff;
+      border: 2px solid #00f0ff;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button:hover {
+      background: #00f0ff;
+      color: #000;
+      box-shadow: 0 0 10px #00f0ff;
+    }
+    button.active-btn {
+      background: #ffff00;
+      color: #000;
+      border-color: #ffff00;
+    }
+    input[type="range"] {
+      cursor: pointer;
+      accent-color: #00f0ff;
+      width: 170px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="main-container">
+    <div id="canvas-container">
+      <canvas id="simCanvas"></canvas>
+
+      <!-- HUD Superior -->
+      <div id="hud-top">
+        <div class="hud-card">
+          <div class="hud-title">Psiquiatría Computacional - Modelo 4</div>
+          <div class="hud-phase" id="ui-phase-title">Ciclo 1: Sueño N3 / SWS (Factorización Matricial Activa)</div>
+          <div class="hud-desc" id="ui-phase-desc">
+            Acoplamiento de Ondas Lentas (<1Hz) y Spindles talámicos. Los Sharp-Wave Ripples hipocámpicos (150-250Hz) transmiten el recuerdo episódico en Replay ultrarrápido para su factorización en esquemas semánticos.
+          </div>
+        </div>
+
+        <div class="metrics-card">
+          <div style="color: #76ff03; font-weight: 900; margin-bottom: 2px; font-size: 0.8rem;">ESTADO MATRICIAL Y HOMEOSTASIS</div>
+          <div class="metric-row">
+            <span>Rango Efectivo Matriz:</span>
+            <span id="txt-rank" style="color: #ffff00;">k = 12 (Denso)</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-rank" style="background: #ffff00;"></div></div>
+          </div>
+          <div class="metric-row">
+            <span>Poda Sináptica (SHY de Tononi):</span>
+            <span id="txt-prune" style="color: #ff0055;">-0%</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-prune" style="background: #ff0055;"></div></div>
+          </div>
+          <div class="metric-row">
+            <span>Actividad SWRs (Hipocampo):</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-swr" style="background: #00e5ff;"></div></div>
+          </div>
+          <div class="metric-row">
+            <span>Consolidación Neocortical:</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-cons" style="background: #76ff03;"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel de Control Inferior -->
+    <div id="control-panel">
+      <button id="btn-play">PAUSAR</button>
+      <button id="btn-reset">REINICIAR</button>
+
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <span style="font-size: 0.75rem; font-weight: 800; color: #888;">NOCHE (8H):</span>
+        <input type="range" id="scrubber" min="0" max="8.0" step="0.02" value="0">
+      </div>
+
+      <div style="display: flex; gap: 5px;">
+        <button id="jump-w">0h: Vigilia</button>
+        <button id="jump-s1">2h: N3 (Factorizar)</button>
+        <button id="jump-s2">4h: Poda Sináptica</button>
+        <button id="jump-rem">6h: REM (Integrar)</button>
+        <button id="jump-end">8h: Despertar</button>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 5px; font-size: 0.78rem;">
+        <span style="color: #aaa; font-weight: bold;">VEL:</span>
+        <button id="btn-speed">1.0x</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       CONFIGURACIÓN DEL CANVAS Y MOTOR VECTORIAL
+       ========================================================================== */
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const uiPhaseTitle = document.getElementById('ui-phase-title');
+    const uiPhaseDesc = document.getElementById('ui-phase-desc');
+    const txtRank = document.getElementById('txt-rank');
+    const txtPrune = document.getElementById('txt-prune');
+    const barRank = document.getElementById('bar-rank');
+    const barPrune = document.getElementById('bar-prune');
+    const barSWR = document.getElementById('bar-swr');
+    const barCons = document.getElementById('bar-cons');
+    const scrubber = document.getElementById('scrubber');
+    const btnPlay = document.getElementById('btn-play');
+    const btnReset = document.getElementById('btn-reset');
+    const btnSpeed = document.getElementById('btn-speed');
+
+    let width = 0, height = 0, dpr = 1;
+
+    function resize() {
+      dpr = window.devicePixelRatio || 1;
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.scale(dpr, dpr);
+    }
+    window.addEventListener('resize', resize);
+
+    const NIGHT_HOURS = 8.0;
+    const CYCLE_REAL_SECONDS = 32.0; // 32 segundos simulan las 8 horas de noche
+    let simHours = 0.0;
+    let isPlaying = true;
+    let timeScale = 1.0;
+    let lastFrame = performance.now();
+
+    /* ==========================================================================
+       DEFINICIÓN DEL HIPNOGRAMA CLÍNICO NOCTURNO (8 HORAS)
+       ========================================================================== */
+    // Niveles Y del Hipnograma: 0: Vigilia, 1: REM, 2: N1, 3: N2, 4: N3 (SWS)
+    const hypnoPoints = [
+      { t: 0.00, stage: 0 }, // Vigilia inicial
+      { t: 0.20, stage: 2 }, // N1
+      { t: 0.40, stage: 3 }, // N2
+      { t: 0.70, stage: 4 }, // N3 (Ciclo 1 profundo)
+      { t: 1.40, stage: 4 },
+      { t: 1.60, stage: 3 }, // N2
+      { t: 1.75, stage: 1 }, // REM 1 (breve)
+      { t: 1.95, stage: 1 },
+      { t: 2.10, stage: 3 }, // N2
+      { t: 2.30, stage: 4 }, // N3 (Ciclo 2 profundo)
+      { t: 3.10, stage: 4 },
+      { t: 3.30, stage: 3 }, // N2
+      { t: 3.50, stage: 1 }, // REM 2
+      { t: 3.90, stage: 1 },
+      { t: 4.10, stage: 3 }, // N2
+      { t: 4.40, stage: 4 }, // N3 breve
+      { t: 4.80, stage: 3 }, // N2
+      { t: 5.10, stage: 1 }, // REM 3 (más prolongado)
+      { t: 5.70, stage: 1 },
+      { t: 5.90, stage: 3 }, // N2
+      { t: 6.40, stage: 1 }, // REM 4 (largo matutino)
+      { t: 7.30, stage: 1 },
+      { t: 7.60, stage: 2 }, // N1
+      { t: 7.90, stage: 0 }, // Despertar
+      { t: 8.00, stage: 0 }
+    ];
+
+    function getSleepStage(hour) {
+      if (hour <= 0) return 0;
+      if (hour >= 8) return 0;
+      for (let i = 0; i < hypnoPoints.length - 1; i++) {
+        if (hour >= hypnoPoints[i].t && hour <= hypnoPoints[i + 1].t) {
+          return hypnoPoints[i].stage; // Estado discreto de la época de sueño
+        }
+      }
+      return 3;
+    }
+
+    /* ==========================================================================
+       ESTRUCTURA DE GRAFOS: HIPOCAMPO VS NEOCORTEZA
+       ========================================================================== */
+    // 1. Grafo Episódico Hipocámpico (CA3/CA1) - Enredado, alta densidad
+    const hipNodes = [];
+    const hipEdges = [];
+    const NUM_HIP_NODES = 14;
+
+    for (let i = 0; i < NUM_HIP_NODES; i++) {
+      const ang = (i / NUM_HIP_NODES) * Math.PI * 2;
+      const dist = 30 + Math.random() * 55;
+      hipNodes.push({
+        origX: Math.cos(ang) * dist,
+        origY: Math.sin(ang) * dist,
+        x: 0, y: 0
+      });
+    }
+    for (let i = 0; i < NUM_HIP_NODES; i++) {
+      for (let j = i + 1; j < NUM_HIP_NODES; j++) {
+        const d = Math.hypot(hipNodes[i].origX - hipNodes[j].origX, hipNodes[i].origY - hipNodes[j].origY);
+        if (d < 75 && Math.random() > 0.25) {
+          hipEdges.push({ from: i, to: j });
+        }
+      }
+    }
+
+    // 2. Grafo Neocortical - Factorización en 3 Clústeres Semánticos (Motivos Canónicos W)
+    const neoNodes = [];
+    const neoEdges = [];
+    const NUM_NEO_NODES = 15;
+
+    // Centros canónicos de los 3 esquemas latentes (Triángulo equilátero de conceptos)
+    const schemaCenters = [
+      { x: -60, y: -45, color: '#00e5ff' }, // Esquema 1
+      { x: 60, y: -45, color: '#ffff00' },  // Esquema 2
+      { x: 0, y: 55, color: '#76ff03' }     // Esquema 3
+    ];
+
+    for (let i = 0; i < NUM_NEO_NODES; i++) {
+      const clusterIdx = i % 3;
+      const center = schemaCenters[clusterIdx];
+      // Posición canónica factorizada
+      const canX = center.x + (Math.random() - 0.5) * 45;
+      const canY = center.y + (Math.random() - 0.5) * 45;
+      // Posición inicial aleatoria/ruidosa
+      const ang = Math.random() * Math.PI * 2;
+      const dist = 30 + Math.random() * 70;
+      const unorgX = Math.cos(ang) * dist;
+      const unorgY = Math.sin(ang) * dist;
+
+      neoNodes.push({
+        cluster: clusterIdx,
+        unorgX, unorgY,
+        canX, canY,
+        x: unorgX, y: unorgY
+      });
+    }
+
+    // Aristas Neocorticales: Algunas son "Núcleo Esquemático" y otras son "Ruido Contingente"
+    for (let i = 0; i < NUM_NEO_NODES; i++) {
+      for (let j = i + 1; j < NUM_NEO_NODES; j++) {
+        const sameCluster = (neoNodes[i].cluster === neoNodes[j].cluster);
+        if (sameCluster) {
+          // Arista canónica del esquema (pertenece a la matriz W)
+          neoEdges.push({ from: i, to: j, isCore: true, pruneAlpha: 1.0 });
+        } else if (Math.random() < 0.28) {
+          // Arista de contingencia ruidosa diurna (candidata a poda de Tononi)
+          neoEdges.push({ from: i, to: j, isCore: false, pruneAlpha: 1.0 });
+        }
+      }
+    }
+
+    // Paquetes de Sharp-Wave Ripples (SWRs) viajando por el Fórnix
+    const swrPackets = [];
+
+    /* ==========================================================================
+       CINÉTICA Y FACTORIZACIÓN EN FUNCIÓN DEL TIEMPO NOCTURNO
+       ========================================================================== */
+    function updateSimulation(hour, dt) {
+      const stage = getSleepStage(hour);
+
+      // Métricas Fisiológicas Derivadas
+      let effectiveRank = 12;
+      let pruningRate = 0;
+      let swrIntensity = 0;
+      let consolidation = Math.min(1.0, hour / 7.5);
+
+      /* -------------------------------------------------------------
+         CÁLCULO DEL FACTOR DE FACTORIZACIÓN Y PODA
+         ------------------------------------------------------------- */
+      // La factorización ocurre fundamentalmente en N3 / SWS (Horas 1 a 4)
+      const n3Accumulation = Math.min(1.0, Math.max(0, (hour - 0.7) / 2.8));
+      effectiveRank = Math.round(12 - n3Accumulation * 9); // De k=12 a k=3
+      pruningRate = Math.min(22, Math.round(n3Accumulation * 22)); // Poda del 22%
+
+      if (stage === 4) {
+        // N3: Ráfagas masivas de SWRs
+        swrIntensity = 0.95;
+        if (Math.random() < 0.4) {
+          swrPackets.push({ prog: 0.0, speed: 2.2 + Math.random() * 1.5 });
+        }
+      } else if (stage === 3) {
+        // N2: Husos de sueño y SWRs intermedios
+        swrIntensity = 0.45;
+        if (Math.random() < 0.15) {
+          swrPackets.push({ prog: 0.0, speed: 1.8 });
+        }
+      } else if (stage === 1) {
+        // REM: Hipocampo silenciado para SWRs, integración asociativa
+        swrIntensity = 0.05;
+      } else {
+        swrIntensity = 0.0;
+      }
+
+      // Actualizar paquetes de Replay ultrarrápido
+      for (let i = swrPackets.length - 1; i >= 0; i--) {
+        const p = swrPackets[i];
+        p.prog += p.speed * dt;
+        if (p.prog >= 1.0) swrPackets.splice(i, 1);
+      }
+
+      // Reorganización espacial Neocortical (Migración a clústeres canónicos)
+      for (let n of neoNodes) {
+        n.x = n.unorgX + (n.canX - n.unorgX) * n3Accumulation;
+        n.y = n.unorgY + (n.canY - n.unorgY) * n3Accumulation;
+      }
+
+      // Poda Sináptica Física en las aristas no esenciales
+      for (let e of neoEdges) {
+        if (!e.isCore) {
+          e.pruneAlpha = Math.max(0.0, 1.0 - n3Accumulation * 1.1);
+        }
+      }
+
+      // Vaciado progresivo del hipocampo (Clearance diurno)
+      const hipFade = Math.max(0.2, 1.0 - hour / 7.0);
+
+      // Actualizar HUD
+      updateHUD(hour, stage, effectiveRank, pruningRate, swrIntensity, consolidation);
+    }
+
+    function updateHUD(hour, stage, rank, prune, swr, cons) {
+      const stageNames = ["Vigilia", "Sueño REM", "N1 (Transición)", "N2 (Husos de Sueño)", "N3 / SWS (Ondas Lentas)"];
+      const hStr = Math.floor(hour);
+      const mStr = Math.floor((hour % 1) * 60).toString().padStart(2, '0');
+
+      uiPhaseTitle.innerText = `${hStr}h ${mStr}m — ${stageNames[stage]}`;
+
+      if (stage === 4) {
+        uiPhaseTitle.style.color = "#00e5ff";
+        uiPhaseDesc.innerText = "Sincronía máxima. Ondas lentas neocorticales (<1Hz) y husos talámicos abren las ventanas de plasticidad. SWRs hipocámpicos inyectan el Replay para factorizar la matriz densa en esquemas k=3.";
+      } else if (stage === 1) {
+        uiPhaseTitle.style.color = "#ff007f";
+        uiPhaseDesc.innerText = "Sueño REM. Desconexión hipocámpica. La neocorteza integra los esquemas factorizados con las redes semánticas autobiográficas preexistentes sin interferencia de datos crudos.";
+      } else if (stage === 3) {
+        uiPhaseTitle.style.color = "#ffff00";
+        uiPhaseDesc.innerText = "Sueño N2. Husos de sueño (11-16Hz) y complejos K. Poda sináptica activa (Downscaling de Tononi): las conexiones débiles no factorizadas son eliminadas.";
+      } else {
+        uiPhaseTitle.style.color = "#76ff03";
+        uiPhaseDesc.innerText = "Vigilia / Despertar. La matriz cortical ha alcanzado bajo rango. El hipocampo queda vacío y libre de saturación sináptica, listo para nuevo aprendizaje.";
+      }
+
+      txtRank.innerText = `k = ${rank} (${rank <= 3 ? 'Bajo Rango' : 'Denso'})`;
+      txtPrune.innerText = `-${prune}%`;
+      barRank.style.width = ((rank / 12) * 100) + '%';
+      barPrune.style.width = ((prune / 22) * 100) + '%';
+      barSWR.style.width = (swr * 100) + '%';
+      barCons.style.width = (cons * 100) + '%';
+    }
+
+    /* ==========================================================================
+       RENDERIZADO VISUAL EN EL CANVAS
+       ========================================================================== */
+    function render() {
+      ctx.save();
+      ctx.clearRect(0, 0, width, height);
+
+      // Coordenadas espaciales de la división
+      const splitY = height * 0.62; // 62% arriba para grafos, 38% abajo para hipnograma
+      const hipCenter = { x: width * 0.22, y: splitY * 0.52 };
+      const neoCenter = { x: width * 0.76, y: splitY * 0.52 };
+
+      // 1. ESCENA SUPERIOR: DIÁLOGO HIPOCAMPO-NEOCORTEZA
+      drawMemoryDialogue(hipCenter, neoCenter, splitY);
+
+      // 2. LÍNEA DIVISORIA ESTILIZADA
+      ctx.beginPath();
+      ctx.moveTo(20, splitY);
+      ctx.lineTo(width - 20, splitY);
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.3)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([8, 6]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 3. ESCENA INFERIOR: HIPNOGRAMA CLÍNICO NOCTURNO
+      drawHypnogram(splitY + 15, height - 25);
+
+      ctx.restore();
+    }
+
+    /* --------------------------------------------------------------------------
+       DIBUJO DEL DIÁLOGO DE MEMORIA Y FACTORIZACIÓN MATRICIAL
+       -------------------------------------------------------------------------- */
+    function drawMemoryDialogue(hip, neo, maxY) {
+      // A. Haz de Proyección / Fórnix (Puente de Replay ultrarrápido)
+      ctx.beginPath();
+      ctx.moveTo(hip.x + 80, hip.y);
+      ctx.quadraticCurveTo(width * 0.49, hip.y - 65, neo.x - 80, neo.y);
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.25)';
+      ctx.lineWidth = 3.5;
+      ctx.stroke();
+
+      // Rótulo del Puente
+      ctx.fillStyle = '#00f0ff';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('FÓRNIX / VÍA TÉMPORO-CORTICAL', width * 0.49, hip.y - 75);
+      ctx.fillStyle = '#888';
+      ctx.font = '8.5px sans-serif';
+      ctx.fillText('Replay x20 (SWRs 150-250 Hz)', width * 0.49, hip.y - 62);
+
+      // Paquetes luminosos de SWRs viajando por el puente
+      for (let p of swrPackets) {
+        const inv = 1 - p.prog;
+        const px = inv * inv * (hip.x + 80) + 2 * inv * p.prog * (width * 0.49) + p.prog * p.prog * (neo.x - 80);
+        const py = inv * inv * hip.y + 2 * inv * p.prog * (hip.y - 65) + p.prog * p.prog * neo.y;
+
+        ctx.beginPath();
+        ctx.arc(px, py, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffffff';
+        ctx.shadowColor = '#00e5ff';
+        ctx.shadowBlur = 12;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      // B. Grafo Episódico Hipocámpico (CA3/CA1)
+      ctx.save();
+      ctx.translate(hip.x, hip.y);
+
+      // Silueta envolvente del Hipocampo
+      ctx.beginPath();
+      ctx.arc(0, 0, 85, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(10, 20, 35, 0.7)';
+      ctx.strokeStyle = '#ffb300';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.fill();
+
+      // Aristas hipocámpicas
+      ctx.strokeStyle = 'rgba(255, 179, 0, 0.45)';
+      ctx.lineWidth = 1.6;
+      for (let e of hipEdges) {
+        const n1 = hipNodes[e.from];
+        const n2 = hipNodes[e.to];
+        ctx.beginPath();
+        ctx.moveTo(n1.origX, n1.origY);
+        ctx.lineTo(n2.origX, n2.origY);
+        ctx.stroke();
+      }
+
+      // Nodos hipocámpicos
+      for (let n of hipNodes) {
+        ctx.beginPath();
+        ctx.arc(n.origX, n.origY, 4, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffea00';
+        ctx.shadowColor = '#ffea00';
+        ctx.shadowBlur = 8;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      // Rótulos Hipocampo
+      ctx.fillStyle = '#ffb300';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('HIPOCAMPO (CA3 / CA1)', 0, 106);
+      ctx.fillStyle = '#aaa';
+      ctx.font = '9.5px sans-serif';
+      ctx.fillText('Matriz A (Rango Completo k=12)', 0, 120);
+      ctx.fillText('Memoria Episódica Cruda / Contingente', 0, 132);
+      ctx.restore();
+
+      // C. Grafo Factorizado Neocortical
+      ctx.save();
+      ctx.translate(neo.x, neo.y);
+
+      // Silueta envolvente Neocortical
+      ctx.beginPath();
+      ctx.arc(0, 0, 95, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(5, 18, 30, 0.8)';
+      ctx.strokeStyle = '#76ff03';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.fill();
+
+      // Aristas Neocorticales: Canónicas vs Podadas
+      for (let e of neoEdges) {
+        const n1 = neoNodes[e.from];
+        const n2 = neoNodes[e.to];
+
+        ctx.beginPath();
+        ctx.moveTo(n1.x, n1.y);
+        ctx.lineTo(n2.x, n2.y);
+
+        if (e.isCore) {
+          // Conexión central del esquema (Consolidada en verde/cian)
+          ctx.strokeStyle = 'rgba(118, 255, 3, 0.7)';
+          ctx.lineWidth = 2.2;
+          ctx.setLineDash([]);
+        } else {
+          // Conexión ruidosa diurna: sufre poda sináptica (se desvanece a rojo)
+          if (e.pruneAlpha > 0.05) {
+            ctx.strokeStyle = `rgba(255, 23, 68, ${e.pruneAlpha * 0.5})`;
+            ctx.lineWidth = 1.2;
+            ctx.setLineDash([4, 4]);
+          } else {
+            ctx.strokeStyle = 'transparent';
+          }
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Nodos Neocorticales
+      for (let n of neoNodes) {
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, 5, 0, Math.PI * 2);
+        ctx.fillStyle = schemaCenters[n.cluster].color;
+        ctx.shadowColor = schemaCenters[n.cluster].color;
+        ctx.shadowBlur = 10;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      // Rótulos Neocorteza
+      ctx.fillStyle = '#76ff03';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('NEOCORTEZA ASOCIATIVA', 0, 115);
+      ctx.fillStyle = '#aaa';
+      ctx.font = '9.5px sans-serif';
+      ctx.fillText('Factorización: A ≈ W × H (k = 3)', 0, 129);
+      ctx.fillText('Esquemas Semánticos + Poda Sináptica', 0, 141);
+      ctx.restore();
+
+      // D. Diagrama de Factorización Matricial (Inserción Central)
+      drawMatrixDecompositionBox(width * 0.49, hip.y + 40);
+    }
+
+    function drawMatrixDecompositionBox(x, y) {
+      ctx.save();
+      ctx.translate(x, y);
+
+      ctx.fillStyle = 'rgba(5, 10, 20, 0.9)';
+      ctx.strokeStyle = '#ffff00';
+      ctx.lineWidth = 1.5;
+      ctx.roundRect(-85, -28, 170, 56, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffff00';
+      ctx.font = 'bold 9.5px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('FACTORIZACIÓN NMF', 0, -12);
+
+      ctx.font = '10px monospace';
+      ctx.fillStyle = '#00f0ff';
+      ctx.fillText('A[12x12] ≈ W[12x3] · H[3x12]', 0, 6);
+
+      ctx.font = '8px sans-serif';
+      ctx.fillStyle = '#aaa';
+      ctx.fillText('min ||A - WH||² + λ||W||₁', 0, 20);
+
+      ctx.restore();
+    }
+
+    /* --------------------------------------------------------------------------
+       DIBUJO DEL HIPNOGRAMA CLÍNICO NOCTURNO
+       -------------------------------------------------------------------------- */
+    function drawHypnogram(topY, bottomY) {
+      const leftX = width * 0.08;
+      const rightX = width * 0.94;
+      const totalW = rightX - leftX;
+      const totalH = bottomY - topY;
+
+      const stageLabels = ['Vigilia', 'REM', 'N1', 'N2', 'N3 (SWS)'];
+      const numStages = stageLabels.length;
+      const rowH = totalH / (numStages - 1);
+
+      // 1. Rejilla y Etiquetas de Estados (Eje Y)
+      for (let s = 0; s < numStages; s++) {
+        const curY = topY + s * rowH;
+        ctx.beginPath();
+        ctx.moveTo(leftX, curY);
+        ctx.lineTo(rightX, curY);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = (s === 1) ? '#ff007f' : ((s === 4) ? '#00e5ff' : '#aaa');
+        ctx.font = (s === 1 || s === 4) ? 'bold 11px sans-serif' : '10px sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(stageLabels[s], leftX - 12, curY + 4);
+      }
+
+      // 2. Marcas de Tiempo en Horas (Eje X: 0h a 8h)
+      for (let h = 0; h <= 8; h++) {
+        const curX = leftX + (h / 8.0) * totalW;
+        ctx.beginPath();
+        ctx.moveTo(curX, topY);
+        ctx.lineTo(curX, bottomY);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = '#888';
+        ctx.font = '9.5px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(`${h}h`, curX, bottomY + 16);
+      }
+
+      // 3. Trazado Escalonado del Hipnograma
+      ctx.beginPath();
+      for (let i = 0; i < hypnoPoints.length; i++) {
+        const pt = hypnoPoints[i];
+        const px = leftX + (pt.t / 8.0) * totalW;
+        const py = topY + pt.stage * rowH;
+
+        if (i === 0) {
+          ctx.moveTo(px, py);
+        } else {
+          // Trazado escalonado en ángulo recto clínico
+          const prevPt = hypnoPoints[i - 1];
+          const prevY = topY + prevPt.stage * rowH;
+          ctx.lineTo(px, prevY);
+          ctx.lineTo(px, py);
+        }
+      }
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 2.8;
+      ctx.stroke();
+
+      // Resaltar Bloques de Sueño REM en carmín/fucsia
+      for (let i = 0; i < hypnoPoints.length - 1; i++) {
+        if (hypnoPoints[i].stage === 1 && hypnoPoints[i + 1].stage === 1) {
+          const x1 = leftX + (hypnoPoints[i].t / 8.0) * totalW;
+          const x2 = leftX + (hypnoPoints[i + 1].t / 8.0) * totalW;
+          const y = topY + 1 * rowH;
+          ctx.beginPath();
+          ctx.moveTo(x1, y);
+          ctx.lineTo(x2, y);
+          ctx.strokeStyle = '#ff007f';
+          ctx.lineWidth = 6.0;
+          ctx.stroke();
+        }
+      }
+
+      // 4. Cursor / Playhead Temporal Nocturno
+      const cursorX = leftX + (simHours / 8.0) * totalW;
+      ctx.beginPath();
+      ctx.moveTo(cursorX, topY - 8);
+      ctx.lineTo(cursorX, bottomY + 6);
+      ctx.strokeStyle = '#ffff00';
+      ctx.lineWidth = 2.5;
+      ctx.shadowColor = '#ffff00';
+      ctx.shadowBlur = 10;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Etiqueta del Cursor
+      ctx.fillStyle = '#ffff00';
+      ctx.font = 'bold 10px monospace';
+      ctx.textAlign = 'center';
+      const curStage = getSleepStage(simHours);
+      ctx.fillText(`▲ ${simHours.toFixed(1)}h (${stageLabels[curStage]})`, cursorX, topY - 14);
+    }
+
+    /* ==========================================================================
+       BUCLE PRINCIPAL DE ANIMACIÓN
+       ========================================================================== */
+    function loop(now) {
+      const dt = Math.min((now - lastFrame) / 1000, 0.1);
+      lastFrame = now;
+
+      if (isPlaying) {
+        // Avance temporal: 8 horas se recorren en CYCLE_REAL_SECONDS
+        simHours += (dt * timeScale / CYCLE_REAL_SECONDS) * NIGHT_HOURS;
+        if (simHours >= NIGHT_HOURS) {
+          simHours = 0.0;
+        }
+        scrubber.value = simHours;
+      }
+
+      updateSimulation(simHours, dt * timeScale);
+      render();
+
+      requestAnimationFrame(loop);
+    }
+    resize();
+    requestAnimationFrame(loop);
+
+    /* ==========================================================================
+       INTERACTIVIDAD Y EVENTOS
+       ========================================================================== */
+    btnPlay.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      btnPlay.innerText = isPlaying ? 'PAUSAR' : 'REANUDAR';
+      btnPlay.classList.toggle('active-btn', !isPlaying);
+    });
+
+    btnReset.addEventListener('click', () => {
+      simHours = 0.0;
+      scrubber.value = 0;
+    });
+
+    scrubber.addEventListener('input', (e) => {
+      simHours = parseFloat(e.target.value);
+      updateSimulation(simHours, 0.01);
+    });
+
+    // Saltos a horas clave del hipnograma
+    document.getElementById('jump-w').addEventListener('click', () => { simHours = 0.1; scrubber.value = simHours; });
+    document.getElementById('jump-s1').addEventListener('click', () => { simHours = 1.0; scrubber.value = simHours; });
+    document.getElementById('jump-s2').addEventListener('click', () => { simHours = 2.8; scrubber.value = simHours; });
+    document.getElementById('jump-rem').addEventListener('click', () => { simHours = 5.3; scrubber.value = simHours; });
+    document.getElementById('jump-end').addEventListener('click', () => { simHours = 7.8; scrubber.value = simHours; });
+
+    // Velocidad de simulación
+    const speeds = [0.5, 1.0, 2.0];
+    let spdIdx = 1;
+    btnSpeed.addEventListener('click', () => {
+      spdIdx = (spdIdx + 1) % speeds.length;
+      timeScale = speeds[spdIdx];
+      btnSpeed.innerText = timeScale.toFixed(1) + 'x';
+    });
+
+    // Clic directo sobre el Hipnograma para saltar a cualquier punto de la noche
+    canvas.addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const mouseX = (e.clientX - rect.left) * dpr;
+      const mouseY = (e.clientY - rect.top) * dpr;
+
+      const splitY = height * 0.62;
+      const leftX = width * 0.08;
+      const rightX = width * 0.94;
+      const totalW = rightX - leftX;
+
+      if (mouseY / dpr > splitY && mouseX / dpr >= leftX && mouseX / dpr <= rightX) {
+        const clickedHour = ((mouseX / dpr - leftX) / totalW) * 8.0;
+        simHours = Math.max(0, Math.min(8.0, clickedHour));
+        scrubber.value = simHours;
+      }
+    });
+  </script>
+</body>
+</html>

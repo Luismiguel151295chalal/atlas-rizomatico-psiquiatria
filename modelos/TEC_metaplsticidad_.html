@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modelo 13: Metaplasticidad, Reseteo BCM y Biofísica de la TEC / rTMS</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+    body {
+      background-color: #000000;
+      color: #ffffff;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+    }
+    #main-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: #000000;
+    }
+    #canvas-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background: #000000;
+      cursor: crosshair;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* HUD Superior de Diagnóstico */
+    #hud-top {
+      position: absolute;
+      top: 10px;
+      left: 15px;
+      right: 15px;
+      display: flex;
+      gap: 12px;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .hud-card {
+      background: rgba(4, 6, 18, 0.96);
+      border: 2px solid #00f0ff;
+      border-radius: 8px;
+      padding: 8px 14px;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+      flex: 1.3;
+    }
+    .hud-title {
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: #00f0ff;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .hud-desc {
+      font-size: 0.82rem;
+      color: #ffffff;
+      line-height: 1.35;
+      margin-top: 4px;
+    }
+
+    /* Gran Cartel Central de Fase Activa */
+    #phase-banner {
+      position: absolute;
+      top: 85px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(5, 10, 25, 0.96);
+      border: 3.5px solid #00f0ff;
+      border-radius: 30px;
+      padding: 6px 26px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #00f0ff;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      box-shadow: 0 0 30px rgba(0, 240, 255, 0.45);
+      pointer-events: none;
+      z-index: 6;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    /* Tarjeta de Métricas Biofísicas */
+    .metrics-card {
+      background: rgba(4, 6, 18, 0.96);
+      border: 2px solid #76ff03;
+      border-radius: 8px;
+      padding: 8px 14px;
+      box-shadow: 0 0 20px rgba(118, 255, 3, 0.35);
+      min-width: 320px;
+    }
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 2px 0;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+    .metric-bar-bg {
+      width: 90px;
+      height: 8px;
+      background: #111;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-left: 6px;
+      border: 1px solid #555;
+    }
+    .metric-bar-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.15s linear;
+    }
+
+    /* Consola Fenomenológica Subjetiva */
+    #phenom-panel {
+      position: absolute;
+      bottom: 64px;
+      left: 20px;
+      right: 20px;
+      background: rgba(5, 7, 20, 0.96);
+      border: 2.5px solid #ffff00;
+      border-radius: 8px;
+      padding: 10px 18px;
+      box-shadow: 0 0 25px rgba(255, 255, 0, 0.35);
+      z-index: 5;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      pointer-events: none;
+    }
+    .phenom-tag {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #000;
+      background: #ffff00;
+      padding: 3px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+    .phenom-text {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.35;
+      letter-spacing: 0.4px;
+      text-shadow: 0 0 8px #ffff00;
+      flex: 1;
+    }
+
+    /* Panel de Control Inferior */
+    #control-panel {
+      height: 52px;
+      background: rgba(5, 7, 15, 0.98);
+      border-top: 2px solid #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 0 15px;
+      z-index: 10;
+    }
+    button {
+      background: #0f172a;
+      color: #00f0ff;
+      border: 2px solid #00f0ff;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button:hover {
+      background: #00f0ff;
+      color: #000;
+      box-shadow: 0 0 10px #00f0ff;
+    }
+    button.active-btn {
+      background: #ffff00;
+      color: #000;
+      border-color: #ffff00;
+    }
+    input[type="range"] {
+      cursor: pointer;
+      accent-color: #00f0ff;
+      width: 170px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="main-container">
+    <div id="canvas-container">
+      <canvas id="simCanvas"></canvas>
+
+      <!-- HUD Superior -->
+      <div id="hud-top">
+        <div class="hud-card">
+          <div class="hud-title">Psiquiatría Computacional - Modelo 13</div>
+          <div class="hud-desc" id="ui-phase-desc">
+            Coma Metaplástico / Depresión Resistente. Red neural congelada en LTD dominante. El umbral BCM (θM) se encuentra patológicamente elevado a la derecha, bloqueando cualquier inducción de plasticidad LTP.
+          </div>
+        </div>
+
+        <!-- Tarjeta de Métricas Biofísicas -->
+        <div class="metrics-card">
+          <div style="color: #76ff03; font-weight: 900; font-size: 0.78rem; text-transform: uppercase; margin-bottom: 3px;">
+            BIOMARCADORES DE METAPLASTICIDAD
+          </div>
+          <div class="metric-row">
+            <span>Umbral BCM (θM):</span>
+            <span id="txt-bcm" style="color: #ff0055;">+4.2 (Inalcanzable)</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-bcm" style="background: #ff0055;"></div></div>
+          </div>
+          <div class="metric-row">
+            <span>Sincronía Ictal / Descarga:</span>
+            <span id="txt-sync" style="color: #ffff00;">0%</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-sync" style="background: #ffff00;"></div></div>
+          </div>
+          <div class="metric-row">
+            <span>Supresión Postictal EEG:</span>
+            <span id="txt-supp" style="color: #00e5ff;">0%</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-supp" style="background: #00e5ff;"></div></div>
+          </div>
+          <div class="metric-row">
+            <span>Rebrote Sináptico (BDNF):</span>
+            <span id="txt-sprouting" style="color: #76ff03;">0%</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-sprouting" style="background: #76ff03;"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gran Cartel Central de Fase -->
+      <div id="phase-banner">FASE 1: COMA METAPLÁSTICO (DEPRESIÓN RESISTENTE)</div>
+
+      <!-- Consola Fenomenológica Subjetiva -->
+      <div id="phenom-panel">
+        <div class="phenom-tag" id="phenom-badge">ESTADO CLÍNICO</div>
+        <div class="phenom-text" id="phenom-content">"..."</div>
+      </div>
+    </div>
+
+    <!-- Panel de Control Inferior -->
+    <div id="control-panel">
+      <button id="btn-play">PAUSAR</button>
+      <button id="btn-reset">REINICIAR</button>
+
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <span style="font-size: 0.75rem; font-weight: 800; color: #888;">PROGRESIÓN:</span>
+        <input type="range" id="scrubber" min="0" max="40.0" step="0.05" value="0">
+      </div>
+
+      <div style="display: flex; gap: 5px;">
+        <button id="btn-f1">1: Coma Metaplástico</button>
+        <button id="btn-f2">2: Choque TEC (800mA)</button>
+        <button id="btn-f3">3: Supresión y Reseteo</button>
+        <button id="btn-f4">4: Conectoma a 6 Meses</button>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 5px; font-size: 0.78rem;">
+        <span style="color: #aaa; font-weight: bold;">VEL:</span>
+        <button id="btn-speed">1.0x</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       CONFIGURACIÓN DEL CANVAS Y MOTOR VECTORIAL
+       ========================================================================== */
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const uiPhaseDesc = document.getElementById('ui-phase-desc');
+    const phaseBanner = document.getElementById('phase-banner');
+    const txtBCM = document.getElementById('txt-bcm');
+    const txtSync = document.getElementById('txt-sync');
+    const txtSupp = document.getElementById('txt-supp');
+    const txtSprouting = document.getElementById('txt-sprouting');
+    const barBCM = document.getElementById('bar-bcm');
+    const barSync = document.getElementById('bar-sync');
+    const barSupp = document.getElementById('bar-supp');
+    const barSprouting = document.getElementById('bar-sprouting');
+    const phenomBadge = document.getElementById('phenom-badge');
+    const phenomContent = document.getElementById('phenom-content');
+
+    const scrubber = document.getElementById('scrubber');
+    const btnPlay = document.getElementById('btn-play');
+    const btnReset = document.getElementById('btn-reset');
+    const btnSpeed = document.getElementById('btn-speed');
+
+    let width = 0, height = 0, dpr = 1;
+
+    function resize() {
+      dpr = window.devicePixelRatio || 1;
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.scale(dpr, dpr);
+    }
+    window.addEventListener('resize', resize);
+
+    const CYCLE_DURATION = 40.0;
+    let simTime = 0.0;
+    let isPlaying = true;
+    let timeScale = 1.0;
+    let lastFrame = performance.now();
+
+    /* ==========================================================================
+       SISTEMA DE COORDENADAS UNIFICADO
+       ========================================================================== */
+    let layout = {
+      consoleX: 0,
+      rhizomeX: 0,
+      bcmX: 0,
+      midY: 0
+    };
+
+    function updateLayoutCoords() {
+      layout.consoleX = width * 0.18;
+      layout.rhizomeX = width * 0.52;
+      layout.bcmX = width * 0.85;
+      layout.midY = height * 0.32;
+    }
+
+    /* ==========================================================================
+       ESTRUCTURA DEL RIZOMA NEURAL (CORTEZA DLPFC E HIPOCAMPO)
+       ========================================================================== */
+    const rhizomeNodes = [];
+    const rhizomeEdges = [];
+    const NUM_NODES = 26;
+
+    function initRhizomeNetwork() {
+      rhizomeNodes.length = 0;
+      rhizomeEdges.length = 0;
+
+      for (let i = 0; i < NUM_NODES; i++) {
+        const ang = (i / NUM_NODES) * Math.PI * 2;
+        const dist = 35 + Math.random() * 95;
+        rhizomeNodes.push({
+          id: i,
+          relX: Math.cos(ang) * dist,
+          relY: Math.sin(ang) * (dist * 0.75),
+          voltage: 0,
+          spinesCount: 3
+        });
+      }
+
+      // Conexiones del rizoma
+      for (let i = 0; i < NUM_NODES; i++) {
+        for (let j = i + 1; j < NUM_NODES; j++) {
+          const dx = rhizomeNodes[i].relX - rhizomeNodes[j].relX;
+          const dy = rhizomeNodes[i].relY - rhizomeNodes[j].relY;
+          const d = Math.hypot(dx, dy);
+          if (d < 75 && Math.random() > 0.35) {
+            rhizomeEdges.push({ from: i, to: j, isNewSprout: false, activeWeight: 1.0 });
+          } else if (d < 120 && Math.random() < 0.35) {
+            // Nuevas sinapsis brotadas a 6 meses vista
+            rhizomeEdges.push({ from: i, to: j, isNewSprout: true, activeWeight: 0.0 });
+          }
+        }
+      }
+    }
+    initRhizomeNetwork();
+
+    // Rayos eléctricos fractales durante el choque TEC
+    const lightningArcs = [];
+    const shockwaveRings = [];
+
+    // Partículas de BDNF y VEGF emergentes
+    const bdnfFlakes = [];
+    for (let f = 0; f < 35; f++) {
+      bdnfFlakes.push({
+        x: (Math.random() - 0.5) * 220,
+        y: (Math.random() - 0.5) * 160,
+        vx: (Math.random() - 0.5) * 20,
+        vy: -15 - Math.random() * 25
+      });
+    }
+
+    // Buffers de osciloscopio: ECG y EEG
+    const OSC_POINTS = 140;
+    const ecgBuffer = new Array(OSC_POINTS).fill(0);
+    const eegBuffer = new Array(OSC_POINTS).fill(0);
+    let ecgPhase = 0;
+    let eegPhase = 0;
+
+    /* ==========================================================================
+       CINÉTICA Y DINÁMICA DE LA SIMULACIÓN
+       ========================================================================== */
+    function updateSimulation(t, dt) {
+      updateLayoutCoords();
+
+      let bcmThetaM = 4.2;      // Umbral BCM (+4.2 a la derecha, +1.0 normal)
+      let syncIntensity = 0.0;  // Hipersincronía ictal
+      let postictalSupp = 0.0;  // Supresión postictal (>90%)
+      let bdnfSprouting = 0.0;  // Rebrote sináptico
+
+      /* -------------------------------------------------------------
+         FASE 1: COMA METAPLÁSTICO (DÍA 0) (0s - 10s)
+         ------------------------------------------------------------- */
+      if (t < 10.0) {
+        bcmThetaM = 4.2;
+        syncIntensity = 0.0;
+        postictalSupp = 0.0;
+        bdnfSprouting = 0.0;
+
+        for (let n of rhizomeNodes) { n.voltage = 0; n.spinesCount = 3; }
+        for (let e of rhizomeEdges) if (e.isNewSprout) e.activeWeight = 0.0;
+      }
+
+      /* -------------------------------------------------------------
+         FASE 2: CHOQUE TEC (800 mA) Y CRISIS ICTAL (10s - 20s)
+         ------------------------------------------------------------- */
+      else if (t >= 10.0 && t < 20.0) {
+        const p2 = (t - 10.0) / 10.0;
+        bcmThetaM = 4.2; // Sigue saturado
+        syncIntensity = 1.0;
+        postictalSupp = 0.0;
+        bdnfSprouting = 0.0;
+
+        // Ondas de choque periódicas desde los electrodos
+        if (Math.random() < 0.35) {
+          shockwaveRings.push({
+            x: layout.rhizomeX + (Math.random() > 0.5 ? -110 : 110),
+            y: layout.midY - 80,
+            r: 5, maxR: 160, alpha: 1.0
+          });
+        }
+
+        // Rayos de alta tensión atravesando el tejido
+        lightningArcs.length = 0;
+        for (let k = 0; k < 6; k++) {
+          const n1 = rhizomeNodes[Math.floor(Math.random() * rhizomeNodes.length)];
+          const n2 = rhizomeNodes[Math.floor(Math.random() * rhizomeNodes.length)];
+          lightningArcs.push({ x1: n1.relX, y1: n1.relY, x2: n2.relX, y2: n2.relY });
+        }
+
+        for (let n of rhizomeNodes) {
+          n.voltage = Math.sin(t * 30 + n.id) > 0 ? 1.0 : 0.0;
+        }
+      }
+
+      /* -------------------------------------------------------------
+         FASE 3: SUPRESIÓN POSTICTAL Y RESETEO BCM (20s - 30s)
+         ------------------------------------------------------------- */
+      else if (t >= 20.0 && t < 30.0) {
+        const p3 = (t - 20.0) / 10.0;
+        // El silencio bioeléctrico obliga a thetaM a deslizarse hacia la izquierda
+        bcmThetaM = Math.max(1.0, 4.2 - p3 * 3.2);
+        syncIntensity = 0.0;
+        postictalSupp = Math.min(1.0, 0.4 + p3 * 0.6); // Supresión > 90%
+        bdnfSprouting = p3 * 0.45;
+
+        lightningArcs.length = 0;
+        for (let n of rhizomeNodes) n.voltage = 0;
+
+        // Partículas de BDNF saliendo del tejido
+        for (let bf of bdnfFlakes) {
+          bf.y += bf.vy * dt;
+          bf.x += bf.vx * dt;
+          if (bf.y < -90) bf.y = 80;
+        }
+      }
+
+      /* -------------------------------------------------------------
+         FASE 4: CONECTOMA MADURO A 6 MESES (30s - 40s)
+         ------------------------------------------------------------- */
+      else {
+        const p4 = (t - 30.0) / 10.0;
+        bcmThetaM = 1.0; // Normalizado homeostático óptimo
+        syncIntensity = 0.15;
+        postictalSupp = 0.0;
+        bdnfSprouting = Math.min(1.0, 0.45 + p4 * 0.55);
+
+        // Activación de nuevas sinapsis brotadas
+        for (let e of rhizomeEdges) {
+          if (e.isNewSprout) e.activeWeight = bdnfSprouting;
+        }
+
+        // Más espinas en cada nodo
+        for (let n of rhizomeNodes) {
+          n.spinesCount = 3 + Math.floor(bdnfSprouting * 5);
+          // Disparos coordinados rítmicos saludables
+          n.voltage = Math.sin(t * 6 + n.id * 0.4) > 0.4 ? 1.0 : 0.0;
+        }
+      }
+
+      // Actualizar anillos de choque
+      for (let i = shockwaveRings.length - 1; i >= 0; i--) {
+        const r = shockwaveRings[i];
+        r.r += 120 * dt;
+        r.alpha -= 2.2 * dt;
+        if (r.alpha <= 0) shockwaveRings.splice(i, 1);
+      }
+
+      // Actualizar osciloscopio médico de quirófano
+      updateMedicalOscilloscopes(t, dt);
+
+      updateHUD(t, bcmThetaM, syncIntensity, postictalSupp, bdnfSprouting);
+    }
+
+    function updateMedicalOscilloscopes(t, dt) {
+      // 1. ECG Trace (Frecuencia cardiaca según fase autonómica)
+      let hr = 72;
+      if (t >= 10.0 && t < 12.5) hr = 42; // Bradicardia vagal parasimpática inicial
+      else if (t >= 12.5 && t < 20.0) hr = 155; // Tormenta simpática
+      else if (t >= 20.0 && t < 25.0) hr = 88;
+      else hr = 74;
+
+      ecgPhase += (hr / 60) * dt * 6.28;
+      const ecgWave = Math.sin(ecgPhase);
+      // P-QRS-T complex sintetizado
+      let ecgSample = Math.sin(ecgPhase) * 0.1;
+      const qrs = Math.sin(ecgPhase);
+      if (Math.abs(qrs) > 0.85) ecgSample = (qrs > 0 ? 1.4 : -0.5);
+
+      ecgBuffer.shift();
+      ecgBuffer.push(ecgSample);
+
+      // 2. EEG Trace (Fases tónica, clónica y supresión)
+      eegPhase += dt * 30.0;
+      let eegSample = 0;
+
+      if (t < 10.0) {
+        // Basal deprimido
+        eegSample = Math.sin(eegPhase * 0.3) * 0.2 + (Math.random() - 0.5) * 0.08;
+      } else if (t >= 10.0 && t < 14.0) {
+        // Fase tónica: 10 Hz continuas de gran voltaje
+        eegSample = Math.sin(eegPhase * 2.1) * 1.5 + (Math.random() - 0.5) * 0.4;
+      } else if (t >= 14.0 && t < 20.0) {
+        // Fase clónica: Poliespiga-onda lenta 3 Hz
+        const spike = Math.pow(Math.abs(Math.sin(eegPhase * 0.6)), 8) * 1.8;
+        eegSample = (spike - 0.4) + Math.sin(eegPhase * 0.6) * 0.5;
+      } else if (t >= 20.0 && t < 30.0) {
+        // SUPRESIÓN POSTICTAL: Silencio bioeléctrico plano (>90%)
+        eegSample = (Math.random() - 0.5) * 0.04;
+      } else {
+        // Ritmo Alpha recuperado saludable
+        eegSample = Math.sin(eegPhase * 0.8) * 0.5 + (Math.random() - 0.5) * 0.1;
+      }
+
+      eegBuffer.shift();
+      eegBuffer.push(eegSample);
+    }
+
+    function updateHUD(t, thetaM, sync, supp, bdnf) {
+      txtBCM.innerText = `${thetaM.toFixed(1)} (${thetaM > 2.0 ? 'Inalcanzable' : 'Normal'})`;
+      txtSync.innerText = `${Math.round(sync * 100)}%`;
+      txtSupp.innerText = `${Math.round(supp * 100)}% (${supp > 0.7 ? 'Excelente' : '0%'})`;
+      txtSprouting.innerText = `+${Math.round(bdnf * 350)}%`;
+
+      barBCM.style.width = Math.min(100, (thetaM / 4.2) * 100) + '%';
+      barSync.style.width = (sync * 100) + '%';
+      barSupp.style.width = (supp * 100) + '%';
+      barSprouting.style.width = (bdnf * 100) + '%';
+
+      if (t < 10.0) {
+        phaseBanner.innerText = "FASE 1: COMA METAPLÁSTICO (DEPRESIÓN RESISTENTE)";
+        phaseBanner.style.borderColor = "#00f0ff";
+        phaseBanner.style.color = "#00f0ff";
+        phaseBanner.style.boxShadow = "0 0 30px rgba(0, 240, 255, 0.45)";
+
+        uiPhaseDesc.innerText = "Coma Metaplástico / Depresión Resistente. Red neural congelada en LTD dominante. El umbral BCM (θM) se encuentra patológicamente elevado a la derecha, bloqueando cualquier inducción de plasticidad LTP.";
+
+        phenomBadge.innerText = "ESTADO CLÍNICO: DEPRESIÓN MAYOR RESISTENTE";
+        phenomBadge.style.background = "#00f0ff";
+        phenomContent.innerText = '"Anhedonia profunda e indiferencia afectiva total. La mente es incapaz de experimentar alivio ni responder a la psicoterapia. Sensación de parálisis emocional absoluta."';
+      } else if (t < 20.0) {
+        phaseBanner.innerText = "FASE 2: ESTÍMULO TEC (800 mA) Y CRISIS ICTAL SINCRÓNICA";
+        phaseBanner.style.borderColor = "#ff0055";
+        phaseBanner.style.color = "#ff0055";
+        phaseBanner.style.boxShadow = "0 0 35px rgba(255, 0, 85, 0.55)";
+
+        uiPhaseDesc.innerText = "Choque bioeléctrico de 800 mA: Despolarización paroxística masiva. Crisis tónica (10 Hz) ──> clónica (3 Hz). Tormenta parasimpática inicial (bradicardia 42 lpm) seguida de tormenta simpática a 155 lpm.";
+
+        phenomBadge.innerText = "QUIRÓFANO: CRISIS GENERALIZADA TERAPÉUTICA";
+        phenomBadge.style.background = "#ff0055";
+        phenomContent.innerText = '"(Bajo anestesia general con Propofol y Succinilcolina). Descarga eléctrica constante: sincronización bioeléctrica masiva de ambos hemisferios. Ruptura violenta del estado congelado."';
+      } else if (t < 30.0) {
+        phaseBanner.innerText = "FASE 3: SUPRESIÓN POSTICTAL Y RESETEO DEL UMBRAL BCM";
+        phaseBanner.style.borderColor = "#00e5ff";
+        phaseBanner.style.color = "#00e5ff";
+        phaseBanner.style.boxShadow = "0 0 30px rgba(0, 229, 255, 0.45)";
+
+        uiPhaseDesc.innerText = "Supresión Postictal Plena (>90%): Silencio electroencefalográfico plano. La falta de actividad previa obliga matemáticamente al umbral BCM (θM) a deslizarse hacia la izquierda, reabriendo la ventana de LTP.";
+
+        phenomBadge.innerText = "DESPERTAR / SILENCIO BIOELÉCTRICO";
+        phenomBadge.style.background = "#00e5ff";
+        phenomContent.innerText = '"Recuperación anestésica. Ligera desorientación temporal inmediata, pero el peso asfixiante de la melancolía se ha esfumado. El cerebro ha borrado su inercia patológica previa."';
+      } else {
+        phaseBanner.innerText = "FASE 4: CONECTOMA MADURO Y REBROTE A 6 MESES";
+        phaseBanner.style.borderColor = "#76ff03";
+        phaseBanner.style.color = "#76ff03";
+        phaseBanner.style.boxShadow = "0 0 30px rgba(118, 255, 3, 0.45)";
+
+        uiPhaseDesc.innerText = "Consolidación a 6 meses: Oleada masiva de BDNF y VEGF (+350%). Brote de espinas dendríticas maduras en hongo y neurogénesis hipocámpica. Remisión completa y flexibilidad hedónica recuperada.";
+
+        phenomBadge.innerText = "REMISIÓN CLÍNICA ESTABLE A 6 MESES";
+        phenomBadge.style.background = "#76ff03";
+        phenomContent.innerText = '"Recuperación de la vitalidad, el humor y la motivación. Las nuevas sinapsis permiten conectar con experiencias gratificantes y asimilar el aprendizaje emocional en psicoterapia."';
+      }
+    }
+
+    /* ==========================================================================
+       RENDERIZADO VISUAL EN CANVAS
+       ========================================================================== */
+    function render() {
+      ctx.save();
+      ctx.clearRect(0, 0, width, height);
+
+      const splitY = height * 0.62;
+
+      // 1. PLANO IZQUIERDO: CONSOLA MÉDICA DE MONITORIZACIÓN TEC
+      drawMedicalMonitoringConsole(simTime);
+
+      // 2. PLANO CENTRAL: EL RIZOMA NEURAL Y LA TORMENTA ELÉCTRICA
+      drawNeuralRhizomeAndShock(simTime);
+
+      // 3. PLANO DERECHO: LA BALANZA TEÓRICA BCM (DESLIZAMIENTO DE THETA_M)
+      drawBCMTheoryPlot(simTime, splitY);
+
+      // 4. LÍNEA DIVISORIA INFERIOR
+      ctx.beginPath();
+      ctx.moveTo(20, splitY);
+      ctx.lineTo(width - 20, splitY);
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.3)';
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([8, 6]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.restore();
+    }
+
+    /* --------------------------------------------------------------------------
+       PLANO IZQUIERDO: CONSOLA MÉDICA DE QUIRÓFANO TEC (ECG Y EEG)
+       -------------------------------------------------------------------------- */
+    function drawMedicalMonitoringConsole(t) {
+      ctx.save();
+      const mx = layout.consoleX;
+      const my = layout.midY;
+
+      // Marco de la consola médica
+      ctx.beginPath();
+      ctx.roundRect(mx - 105, my - 150, 210, 290, 10);
+      ctx.fillStyle = 'rgba(2, 6, 16, 0.94)';
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.4)';
+      ctx.lineWidth = 2.0;
+      ctx.stroke();
+      ctx.fill();
+
+      drawPillBadge(mx, my - 130, "MONITOR DE QUIRÓFANO TEC", "#00f0ff", "rgba(2, 6, 18, 0.95)");
+
+      // Parámetros de Estímulo Eléctrico
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 8.5px monospace';
+      ctx.textAlign = 'left';
+      ctx.fillText('ESTÍMULO: 800 mA | 240 mC', mx - 90, my - 105);
+      ctx.fillText('PULSO: 0.5 ms | IMP: 210 Ω', mx - 90, my - 92);
+
+      // 1. CANAL ECG (ELECTROCARDIOGRAMA EN VIVO)
+      const ecgY = my - 50;
+      ctx.fillStyle = 'rgba(0, 229, 255, 0.06)';
+      ctx.fillRect(mx - 95, ecgY - 25, 190, 50);
+      ctx.strokeStyle = 'rgba(0, 229, 255, 0.2)';
+      ctx.strokeRect(mx - 95, ecgY - 25, 190, 50);
+
+      // Trazado ECG
+      ctx.beginPath();
+      ctx.strokeStyle = '#00e5ff';
+      ctx.lineWidth = 2.0;
+      const stepX = 190 / (OSC_POINTS - 1);
+      for (let i = 0; i < OSC_POINTS; i++) {
+        const px = mx - 95 + i * stepX;
+        const py = ecgY - ecgBuffer[i] * 18;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Frecuencia cardiaca en vivo
+      let hrText = "FC: 74 lpm";
+      let hrCol = "#00e5ff";
+      if (t >= 10.0 && t < 12.5) { hrText = "FC: 42 lpm (Vagal)"; hrCol = "#ffea00"; }
+      else if (t >= 12.5 && t < 20.0) { hrText = "FC: 155 lpm (Simpático)"; hrCol = "#ff0055"; }
+      drawPillBadge(mx + 45, ecgY - 14, hrText, hrCol, "rgba(0,0,0,0.85)");
+
+      // 2. CANAL EEG (REGISTRO ICTAL Y SUPRESIÓN POSTICTAL)
+      const eegY = my + 35;
+      ctx.fillStyle = 'rgba(118, 255, 3, 0.06)';
+      ctx.fillRect(mx - 95, eegY - 25, 190, 50);
+      ctx.strokeStyle = 'rgba(118, 255, 3, 0.2)';
+      ctx.strokeRect(mx - 95, eegY - 25, 190, 50);
+
+      ctx.beginPath();
+      ctx.strokeStyle = t >= 20.0 && t < 30.0 ? '#00e5ff' : (t >= 10.0 && t < 20.0 ? '#ff0055' : '#76ff03');
+      ctx.lineWidth = 2.0;
+      for (let i = 0; i < OSC_POINTS; i++) {
+        const px = mx - 95 + i * stepX;
+        const py = eegY - eegBuffer[i] * 18;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Estado EEG
+      let eegStateText = "EEG: Basal Lento";
+      if (t >= 10.0 && t < 14.0) eegStateText = "EEG: Tónico (10 Hz)";
+      else if (t >= 14.0 && t < 20.0) eegStateText = "EEG: Clónico (3 Hz)";
+      else if (t >= 20.0 && t < 30.0) eegStateText = "EEG: Supresión (>90%)";
+      else if (t >= 30.0) eegStateText = "EEG: Alfa Saludable";
+      drawPillBadge(mx, eegY + 36, eegStateText, "#ffffff", "rgba(0,0,0,0.85)");
+
+      // Índice de Supresión
+      if (t >= 20.0 && t < 30.0) {
+        drawPillBadge(mx, my + 110, "SUPRESIÓN POSTICTAL = 94%", "#00e5ff", "rgba(0, 229, 255, 0.2)");
+      } else if (t >= 30.0) {
+        drawPillBadge(mx, my + 110, "REMODELADO SINÁPTICO BDNF", "#76ff03", "rgba(118, 255, 3, 0.2)");
+      } else {
+        drawPillBadge(mx, my + 110, "MONITORIZACIÓN CONTINUA", "#94a3b8", "rgba(0,0,0,0.85)");
+      }
+
+      ctx.restore();
+    }
+
+    /* --------------------------------------------------------------------------
+       PLANO CENTRAL: EL RIZOMA NEURAL Y LA DESCARGA ELÉCTRICA
+       -------------------------------------------------------------------------- */
+    function drawNeuralRhizomeAndShock(t) {
+      ctx.save();
+      const rx = layout.rhizomeX;
+      const ry = layout.midY;
+
+      // Marco del rizoma
+      ctx.beginPath();
+      ctx.roundRect(rx - 130, ry - 150, 260, 290, 10);
+      ctx.fillStyle = 'rgba(2, 6, 16, 0.94)';
+      ctx.strokeStyle = t >= 10.0 && t < 20.0 ? '#ff0055' : 'rgba(0, 240, 255, 0.35)';
+      ctx.lineWidth = t >= 10.0 && t < 20.0 ? 3.0 : 1.8;
+      ctx.stroke();
+      ctx.fill();
+
+      drawPillBadge(rx, ry - 130, "RIZOMA DLPFC / HIPOCAMPO", "#00f0ff", "rgba(2, 6, 18, 0.95)");
+
+      // 1. Ondas de choque durante la TEC
+      for (let r of shockwaveRings) {
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3.5;
+        ctx.globalAlpha = r.alpha;
+        ctx.shadowColor = '#00f0ff';
+        ctx.shadowBlur = 20;
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+      ctx.globalAlpha = 1.0;
+
+      // 2. Aristas y Conexiones Sinápticas
+      for (let e of rhizomeEdges) {
+        const n1 = rhizomeNodes[e.from];
+        const n2 = rhizomeNodes[e.to];
+
+        ctx.beginPath();
+        ctx.moveTo(rx + n1.relX, ry + n1.relY);
+        ctx.lineTo(rx + n2.relX, ry + n2.relY);
+
+        if (!e.isNewSprout) {
+          if (t >= 10.0 && t < 20.0) {
+            // Arista incandescente en la crisis ictal
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 3.2;
+          } else if (t >= 30.0) {
+            // Conexión recuperada fluida
+            ctx.strokeStyle = '#76ff03';
+            ctx.lineWidth = 2.4;
+          } else {
+            // Estado congelado patológico inicial (plomizo oscuro)
+            ctx.strokeStyle = 'rgba(71, 85, 105, 0.6)';
+            ctx.lineWidth = 1.4;
+            ctx.setLineDash([3, 3]);
+          }
+        } else {
+          // Nuevas sinapsis brotadas a 6 meses
+          ctx.strokeStyle = `rgba(118, 255, 3, ${e.activeWeight * 0.9})`;
+          ctx.lineWidth = 2.5 * e.activeWeight;
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // 3. Rayos de alta tensión fractales durante la crisis
+      if (t >= 10.0 && t < 20.0) {
+        for (let arc of lightningArcs) {
+          drawJaggedElectricArc(rx + arc.x1, ry + arc.y1, rx + arc.x2, ry + arc.y2, '#ffffff', '#00f0ff');
+        }
+      }
+
+      // 4. Nodos Neuronales y Espinas
+      for (let n of rhizomeNodes) {
+        const px = rx + n.relX;
+        const py = ry + n.relY;
+
+        // Espinas dendríticas
+        for (let sp = 0; sp < n.spinesCount; sp++) {
+          const spAng = (sp / n.spinesCount) * Math.PI * 2;
+          const spLen = t >= 30.0 ? 12 : 6;
+          const sx = px + Math.cos(spAng) * spLen;
+          const sy = py + Math.sin(spAng) * spLen;
+
+          ctx.beginPath();
+          ctx.moveTo(px, py);
+          ctx.lineTo(sx, sy);
+          ctx.strokeStyle = t >= 30.0 ? '#76ff03' : 'rgba(100, 116, 139, 0.6)';
+          ctx.lineWidth = 1.4;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(sx, sy, t >= 30.0 ? 3.0 : 1.8, 0, Math.PI * 2);
+          ctx.fillStyle = t >= 30.0 ? '#ffff00' : '#475569';
+          ctx.fill();
+        }
+
+        // Soma
+        ctx.beginPath();
+        ctx.arc(px, py, 7.5, 0, Math.PI * 2);
+        if (t >= 10.0 && t < 20.0) {
+          // Incandescencia blanca pura
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowColor = '#00f0ff';
+          ctx.shadowBlur = 18;
+        } else if (t >= 30.0) {
+          // Vivo y activo
+          ctx.fillStyle = n.voltage > 0 ? '#ffff00' : '#76ff03';
+          ctx.shadowColor = '#76ff03';
+          ctx.shadowBlur = 10;
+        } else {
+          // Congelado
+          ctx.fillStyle = '#1e293b';
+          ctx.strokeStyle = '#475569';
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+        }
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      // 5. Partículas de BDNF / VEGF emergiendo en Fase 3 y 4
+      if (t >= 20.0) {
+        for (let bf of bdnfFlakes) {
+          ctx.beginPath();
+          ctx.arc(rx + bf.x, ry + bf.y, 3.2, 0, Math.PI * 2);
+          ctx.fillStyle = '#76ff03';
+          ctx.shadowColor = '#76ff03';
+          ctx.shadowBlur = 8;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function drawJaggedElectricArc(x1, y1, x2, y2, coreColor, glowColor) {
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const dist = Math.hypot(dx, dy);
+      const steps = Math.max(3, Math.floor(dist / 16));
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+
+      for (let i = 1; i < steps; i++) {
+        const prog = i / steps;
+        const bx = x1 + dx * prog;
+        const by = y1 + dy * prog;
+        const normalX = -dy / dist;
+        const normalY = dx / dist;
+        const offset = (Math.random() - 0.5) * 22;
+        ctx.lineTo(bx + normalX * offset, by + normalY * offset);
+      }
+
+      ctx.lineTo(x2, y2);
+      ctx.strokeStyle = glowColor;
+      ctx.lineWidth = 4.5;
+      ctx.shadowColor = glowColor;
+      ctx.shadowBlur = 15;
+      ctx.stroke();
+
+      ctx.strokeStyle = coreColor;
+      ctx.lineWidth = 2.0;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /* --------------------------------------------------------------------------
+       PLANO DERECHO: LA BALANZA TEÓRICA BCM (FUNCIÓN PHI Y THETA_M)
+       -------------------------------------------------------------------------- */
+    function drawBCMTheoryPlot(t, maxH) {
+      ctx.save();
+      const bx = layout.bcmX;
+      const by = layout.midY;
+      const totalW = width * 0.26;
+      const totalH = 290;
+
+      // Fondo
+      ctx.beginPath();
+      ctx.roundRect(bx - totalW/2, by - totalH/2, totalW, totalH, 10);
+      ctx.fillStyle = 'rgba(2, 6, 16, 0.94)';
+      ctx.strokeStyle = 'rgba(118, 255, 3, 0.35)';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.fill();
+
+      drawPillBadge(bx, by - totalH/2 + 20, "TEORÍA BCM DE METAPLASTICIDAD", "#76ff03", "rgba(2, 6, 18, 0.95)");
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 9.5px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('ϕ(y, θM) = y · (y - θM)', bx, by - totalH/2 + 36);
+
+      const zeroY = by + 25;
+      const leftAxisX = bx - totalW * 0.42;
+      const rightAxisX = bx + totalW * 0.42;
+
+      // Eje Horizontal (Actividad Postsináptica y)
+      ctx.beginPath();
+      ctx.moveTo(leftAxisX, zeroY);
+      ctx.lineTo(rightAxisX, zeroY);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = 'bold 9px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('0 (Reposo)', leftAxisX, zeroY + 14);
+      ctx.textAlign = 'right';
+      ctx.fillText('Actividad (y) ──>', rightAxisX, zeroY + 14);
+
+      // Zonas de Modificación
+      ctx.fillStyle = '#76ff03';
+      ctx.fillText('LTP ▲ (+)', leftAxisX + 45, zeroY - 45);
+      ctx.fillStyle = '#ff0055';
+      ctx.fillText('LTD ▼ (-)', leftAxisX + 45, zeroY + 45);
+
+      // Calcular posición de Theta_M
+      let thetaM = 4.2;
+      if (t >= 20.0 && t < 30.0) {
+        thetaM = Math.max(1.0, 4.2 - ((t - 20.0) / 10.0) * 3.2);
+      } else if (t >= 30.0) {
+        thetaM = 1.0;
+      }
+
+      // Normalizar coordenadas X para graficar la parábola BCM
+      const scaleX = (totalW * 0.75) / 5.0; // 5 unidades en Y
+      const thetaX = leftAxisX + 15 + thetaM * scaleX;
+
+      // DIBUJAR LA CURVA BCM: phi(y) = y*(y - thetaM)
+      ctx.beginPath();
+      ctx.strokeStyle = t >= 30.0 ? '#76ff03' : (t >= 10.0 && t < 20.0 ? '#ffea00' : '#ff0055');
+      ctx.lineWidth = 3.2;
+
+      for (let yVal = 0.0; yVal <= 5.0; yVal += 0.1) {
+        const phi = yVal * (yVal - thetaM);
+        const px = leftAxisX + 15 + yVal * scaleX;
+        const py = zeroY - phi * 12; // Escalar verticalmente
+
+        if (yVal === 0.0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Marcador del Umbral Theta_M (Punto de inflexión donde phi = 0)
+      ctx.beginPath();
+      ctx.arc(thetaX, zeroY, 6, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffff00';
+      ctx.shadowColor = '#ffff00';
+      ctx.shadowBlur = 12;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Flecha indicadora del deslizamiento a la izquierda
+      if (t >= 20.0 && t < 30.0) {
+        ctx.fillStyle = '#00f0ff';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('◄── RESETEO BCM (Deslizamiento a la Izquierda)', bx, zeroY - 65);
+      }
+
+      // Rótulo de Theta_M
+      drawPillBadge(thetaX, zeroY + 28, `θM = ${thetaM.toFixed(1)}`, "#ffff00", "rgba(0,0,0,0.85)");
+
+      ctx.restore();
+    }
+
+    function drawPillBadge(x, y, text, textColor, bgColor) {
+      ctx.save();
+      ctx.font = 'bold 10.5px sans-serif';
+      const textW = ctx.measureText(text).width;
+      const pillW = textW + 16;
+      const pillH = 22;
+
+      ctx.beginPath();
+      ctx.roundRect(x - pillW/2, y - pillH/2, pillW, pillH, 5);
+      ctx.fillStyle = bgColor;
+      ctx.strokeStyle = textColor;
+      ctx.lineWidth = 1.2;
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x, y);
+      ctx.restore();
+    }
+
+    /* ==========================================================================
+       BUCLE PRINCIPAL DE ANIMACIÓN
+       ========================================================================== */
+    function loop(now) {
+      const dt = Math.min((now - lastFrame) / 1000, 0.1);
+      lastFrame = now;
+
+      if (isPlaying) {
+        simTime += dt * timeScale;
+        if (simTime >= CYCLE_DURATION) {
+          simTime = 0.0;
+        }
+        scrubber.value = simTime;
+      }
+
+      updateSimulation(simTime, dt * timeScale);
+      render();
+
+      requestAnimationFrame(loop);
+    }
+    resize();
+    requestAnimationFrame(loop);
+
+    /* ==========================================================================
+       INTERACTIVIDAD Y EVENTOS
+       ========================================================================== */
+    btnPlay.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      btnPlay.innerText = isPlaying ? 'PAUSAR' : 'REANUDAR';
+      btnPlay.classList.toggle('active-btn', !isPlaying);
+    });
+
+    btnReset.addEventListener('click', () => {
+      simTime = 0.0;
+      scrubber.value = 0;
+      initRhizomeNetwork();
+    });
+
+    scrubber.addEventListener('input', (e) => {
+      simTime = parseFloat(e.target.value);
+      updateSimulation(simTime, 0.01);
+    });
+
+    document.getElementById('btn-f1').addEventListener('click', () => { simTime = 0.5; scrubber.value = simTime; });
+    document.getElementById('btn-f2').addEventListener('click', () => { simTime = 12.0; scrubber.value = simTime; });
+    document.getElementById('btn-f3').addEventListener('click', () => { simTime = 22.0; scrubber.value = simTime; });
+    document.getElementById('btn-f4').addEventListener('click', () => { simTime = 32.0; scrubber.value = simTime; });
+
+    const speeds = [0.5, 1.0, 2.0];
+    let spdIdx = 1;
+    btnSpeed.addEventListener('click', () => {
+      spdIdx = (spdIdx + 1) % speeds.length;
+      timeScale = speeds[spdIdx];
+      btnSpeed.innerText = timeScale.toFixed(1) + 'x';
+    });
+  </script>
+</body>
+</html>

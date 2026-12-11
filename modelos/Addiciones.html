@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modelo 9: Alostasis en Adicciones, Habénula Lateral y Circuitos Prefrontales</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+    body {
+      background-color: #000000;
+      color: #ffffff;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+    }
+    #main-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: #000000;
+    }
+    #canvas-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background: #000000;
+      cursor: crosshair;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* HUD Superior de Diagnóstico */
+    #hud-top {
+      position: absolute;
+      top: 10px;
+      left: 15px;
+      right: 15px;
+      display: flex;
+      gap: 12px;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .hud-card {
+      background: rgba(4, 6, 18, 0.96);
+      border: 2px solid #00f0ff;
+      border-radius: 8px;
+      padding: 8px 14px;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+      flex: 1.3;
+    }
+    .hud-title {
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: #00f0ff;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .hud-desc {
+      font-size: 0.85rem;
+      color: #ffffff;
+      line-height: 1.35;
+      margin-top: 4px;
+    }
+
+    /* Gran Cartel Central de Fase Activa */
+    #phase-banner {
+      position: absolute;
+      top: 85px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(5, 10, 25, 0.96);
+      border: 3px solid #00f0ff;
+      border-radius: 30px;
+      padding: 6px 24px;
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #00f0ff;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      box-shadow: 0 0 25px rgba(0, 240, 255, 0.4);
+      pointer-events: none;
+      z-index: 6;
+      transition: all 0.2s ease;
+    }
+
+    /* Tarjeta de Nodos Clave y Argumentos */
+    .nodes-card {
+      background: rgba(4, 6, 18, 0.96);
+      border: 2px solid #ff0055;
+      border-radius: 8px;
+      padding: 8px 14px;
+      box-shadow: 0 0 20px rgba(255, 0, 85, 0.35);
+      min-width: 320px;
+    }
+    .node-highlight-title {
+      color: #ff0055;
+      font-weight: 900;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 3px;
+    }
+    .node-badge-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+    .node-pill {
+      font-size: 0.75rem;
+      font-weight: 900;
+      padding: 2px 7px;
+      border-radius: 4px;
+      color: #000;
+      background: #ffff00;
+    }
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 2px 0;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+    .metric-bar-bg {
+      width: 90px;
+      height: 8px;
+      background: #111;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-left: 6px;
+      border: 1px solid #555;
+    }
+    .metric-bar-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.15s linear;
+    }
+
+    /* Panel de Control Inferior */
+    #control-panel {
+      height: 52px;
+      background: rgba(5, 7, 15, 0.98);
+      border-top: 2px solid #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 0 15px;
+      z-index: 10;
+    }
+    button {
+      background: #0f172a;
+      color: #00f0ff;
+      border: 2px solid #00f0ff;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button:hover {
+      background: #00f0ff;
+      color: #000;
+      box-shadow: 0 0 10px #00f0ff;
+    }
+    button.active-btn {
+      background: #ffff00;
+      color: #000;
+      border-color: #ffff00;
+    }
+    input[type="range"] {
+      cursor: pointer;
+      accent-color: #00f0ff;
+      width: 170px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="main-container">
+    <div id="canvas-container">
+      <canvas id="simCanvas"></canvas>
+
+      <!-- HUD Superior -->
+      <div id="hud-top">
+        <div class="hud-card">
+          <div class="hud-title">Psiquiatría Computacional - Modelo 9</div>
+          <div class="hud-desc" id="ui-phase-desc">
+            Pico de dopamina (+1000%). Máxima saliencia incentiva y refuerzo positivo. VTA inunda al Núcleo Accumbens mientras la Habénula Lateral permanece silenciada.
+          </div>
+        </div>
+
+        <!-- Tarjeta de Nodos Clave y Argumentos -->
+        <div class="nodes-card">
+          <div class="node-highlight-title">NODOS PROTAGONISTAS DE LA FASE:</div>
+          <div class="node-badge-list" id="ui-badges">
+            <span class="node-pill" style="background: #00e5ff;">VTA</span>
+            <span class="node-pill" style="background: #00e5ff;">Núcleo Accumbens</span>
+          </div>
+          <div class="metric-row">
+            <span>Dopamina NAc:</span>
+            <span id="txt-da" style="color: #00e5ff;">1000%</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-da" style="background: #00e5ff;"></div></div>
+          </div>
+          <div class="metric-row">
+            <span>Freno Habénula (LHb):</span>
+            <span id="txt-lhb" style="color: #ff0055;">0%</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-lhb" style="background: #ff0055;"></div></div>
+          </div>
+          <div class="metric-row">
+            <span>Set-Point Alostático:</span>
+            <span id="txt-setpoint" style="color: #ffff00;">0 (Normal)</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-setpoint" style="background: #ffff00;"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gran Cartel Central de Fase -->
+      <div id="phase-banner">FASE 1: ATRACÓN / INTOXICACIÓN (BINGE)</div>
+    </div>
+
+    <!-- Panel de Control Inferior -->
+    <div id="control-panel">
+      <button id="btn-play">PAUSAR</button>
+      <button id="btn-reset">REINICIAR</button>
+
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <span style="font-size: 0.75rem; font-weight: 800; color: #888;">CICLO:</span>
+        <input type="range" id="scrubber" min="0" max="40.0" step="0.05" value="0">
+      </div>
+
+      <div style="display: flex; gap: 5px;">
+        <button id="btn-f1">1: Binge (VTA-NAc)</button>
+        <button id="btn-f2">2: Abstinencia (LHb-CeA)</button>
+        <button id="btn-f3">3: Craving (OFC)</button>
+        <button id="btn-f4">4: Seeking (dlPFC-dACC)</button>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 5px; font-size: 0.78rem;">
+        <span style="color: #aaa; font-weight: bold;">VEL:</span>
+        <button id="btn-speed">1.0x</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       CONFIGURACIÓN DEL CANVAS Y MOTOR VECTORIAL
+       ========================================================================== */
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const uiPhaseDesc = document.getElementById('ui-phase-desc');
+    const phaseBanner = document.getElementById('phase-banner');
+    const uiBadges = document.getElementById('ui-badges');
+    const txtDA = document.getElementById('txt-da');
+    const txtLHB = document.getElementById('txt-lhb');
+    const txtSetPoint = document.getElementById('txt-setpoint');
+    const barDA = document.getElementById('bar-da');
+    const barLHB = document.getElementById('bar-lhb');
+    const barSetPoint = document.getElementById('bar-setpoint');
+
+    const scrubber = document.getElementById('scrubber');
+    const btnPlay = document.getElementById('btn-play');
+    const btnReset = document.getElementById('btn-reset');
+    const btnSpeed = document.getElementById('btn-speed');
+
+    let width = 0, height = 0, dpr = 1;
+
+    function resize() {
+      dpr = window.devicePixelRatio || 1;
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.scale(dpr, dpr);
+    }
+    window.addEventListener('resize', resize);
+
+    const CYCLE_DURATION = 40.0;
+    let simTime = 0.0;
+    let isPlaying = true;
+    let timeScale = 1.0;
+    let lastFrame = performance.now();
+
+    /* ==========================================================================
+       NODOS ANATÓMICOS CON ESPACIADO AMPLIADO (CERO COLISIONES)
+       ========================================================================== */
+    const brainCenter = { x: 0, y: -45 };
+
+    const nodes = {
+      // Triada Prefrontal bien separada
+      dlpfc: { id: 'dlpfc', name: 'dlPFC', desc: 'Búsqueda / Plan Motor', x: brainCenter.x - 220, y: brainCenter.y - 105, r: 18, color: '#76ff03' },
+      dacc:  { id: 'dacc',  name: 'dACC / vmPFC', desc: 'Conflicto y Malestar', x: brainCenter.x - 105, y: brainCenter.y - 65, r: 17, color: '#ffea00' },
+      ofc:   { id: 'ofc',   name: 'OFC', desc: 'Saliencia y Craving', x: brainCenter.x - 235, y: brainCenter.y + 15, r: 18, color: '#ffff00' },
+
+      // Subcorticales de Recompensa y Hábito
+      nac:   { id: 'nac',   name: 'Núcleo Accumbens (NAc)', desc: 'Saliencia / Wanting', x: brainCenter.x - 85, y: brainCenter.y + 25, r: 18, color: '#00e5ff' },
+      vta:   { id: 'vta',   name: 'VTA', desc: 'Dopamina Mesolímbica', x: brainCenter.x + 30, y: brainCenter.y + 90, r: 16, color: '#00e5ff' },
+
+      // Freno y Sistema de Estrés
+      lhb:   { id: 'lhb',   name: 'Habénula Lateral (LHb)', desc: 'Freno Anti-Recompensa', x: brainCenter.x + 55, y: brainCenter.y - 10, r: 16, color: '#ff0055' },
+      rmtg:  { id: 'rmtg',  name: 'RMTg (Cola VTA)', desc: 'Interneurona GABA', x: brainCenter.x + 85, y: brainCenter.y + 55, r: 13, color: '#a855f7' },
+      cea:   { id: 'cea',   name: 'Amígdala Extendida (CeA)', desc: 'Estrés (CRF / Dinorfina)', x: brainCenter.x - 20, y: brainCenter.y + 130, r: 16, color: '#ff9100' }
+    };
+
+    // Conducción axonal en tránsito
+    const tractPulses = [];
+    function sendTractPulse(fromNode, toNode, color, speed) {
+      tractPulses.push({
+        from: fromNode,
+        to: toNode,
+        t: 0.0,
+        speed: speed || 2.0,
+        color: color || '#00e5ff'
+      });
+    }
+
+    /* ==========================================================================
+       CINÉTICA Y DINÁMICA DE LA SIMULACIÓN
+       ========================================================================== */
+    function updateSimulation(t, dt) {
+      let cpLevel = 0;
+      let daAccumbens = 0;
+      let lhbActivity = 0;
+      let setPoint = 0;
+
+      /* -------------------------------------------------------------
+         FASE 1: BINGE / INTOXICACIÓN (0s - 10s)
+         ------------------------------------------------------------- */
+      if (t < 10.0) {
+        const p1 = t / 10.0;
+        cpLevel = Math.min(1.0, Math.sin(p1 * Math.PI * 0.7) * 1.2);
+        daAccumbens = 1000.0 * Math.min(1.0, Math.sin(p1 * Math.PI * 0.6) * 1.1);
+        lhbActivity = 0.02;
+        setPoint = 0.0;
+
+        if (Math.random() < 0.35) {
+          sendTractPulse(nodes.vta, nodes.nac, '#00e5ff', 3.0);
+        }
+      }
+
+      /* -------------------------------------------------------------
+         FASE 2: ABSTINENCIA / AFECTO NEGATIVO (10s - 20s)
+         ------------------------------------------------------------- */
+      else if (t >= 10.0 && t < 20.0) {
+        const p2 = (t - 10.0) / 10.0;
+        cpLevel = Math.max(0.05, 1.0 - p2 * 0.95);
+        daAccumbens = -160.0 * Math.sin(p2 * Math.PI * 0.85);
+        lhbActivity = Math.min(1.0, p2 * 1.3);
+        setPoint = -350.0 * p2;
+
+        if (Math.random() < 0.4) {
+          sendTractPulse(nodes.cea, nodes.lhb, '#ff9100', 2.2);
+          sendTractPulse(nodes.lhb, nodes.rmtg, '#ff0055', 2.5);
+          sendTractPulse(nodes.rmtg, nodes.vta, '#a855f7', 2.5);
+        }
+      }
+
+      /* -------------------------------------------------------------
+         FASE 3: PREOCUPACIÓN / CRAVING (20s - 30s)
+         ------------------------------------------------------------- */
+      else if (t >= 20.0 && t < 30.0) {
+        const p3 = (t - 20.0) / 10.0;
+        cpLevel = 0.0;
+        daAccumbens = -160.0;
+        lhbActivity = 0.75;
+        setPoint = -350.0;
+
+        if (Math.random() < 0.38) {
+          sendTractPulse(nodes.ofc, nodes.nac, '#ffff00', 2.6);
+        }
+      }
+
+      /* -------------------------------------------------------------
+         FASE 4: BÚSQUEDA COMPULSIVA / SEEKING (30s - 40s)
+         ------------------------------------------------------------- */
+      else {
+        const p4 = (t - 30.0) / 10.0;
+        cpLevel = p4 * 0.45;
+        daAccumbens = -160.0 + p4 * 220.0;
+        lhbActivity = 0.5;
+        setPoint = -350.0;
+
+        if (Math.random() < 0.42) {
+          sendTractPulse(nodes.dlpfc, nodes.nac, '#76ff03', 3.0);
+          sendTractPulse(nodes.dacc, nodes.nac, '#ffea00', 2.8);
+        }
+      }
+
+      // Actualizar paquetes axónicos
+      for (let i = tractPulses.length - 1; i >= 0; i--) {
+        const p = tractPulses[i];
+        p.t += p.speed * dt;
+        if (p.t >= 1.0) tractPulses.splice(i, 1);
+      }
+
+      updateHUD(t, cpLevel, daAccumbens, lhbActivity, setPoint);
+    }
+
+    function updateHUD(t, cp, da, lhb, setPoint) {
+      txtDA.innerText = `${Math.round(da)}%`;
+      txtLHB.innerText = `${Math.round(lhb * 100)}%`;
+      txtSetPoint.innerText = `${Math.round(setPoint)} (Disforia)`;
+
+      barDA.style.width = Math.min(100, Math.max(0, (da + 200) / 12)) + '%';
+      barLHB.style.width = (lhb * 100) + '%';
+      barSetPoint.style.width = Math.min(100, Math.abs(setPoint) / 3.5) + '%';
+
+      if (t < 10.0) {
+        phaseBanner.innerText = "FASE 1: ATRACÓN / INTOXICACIÓN (BINGE)";
+        phaseBanner.style.borderColor = "#00f0ff";
+        phaseBanner.style.color = "#00f0ff";
+        phaseBanner.style.boxShadow = "0 0 25px rgba(0, 240, 255, 0.4)";
+
+        uiPhaseDesc.innerText = "Pico masivo de dopamina (+1000%). Máxima saliencia incentiva ('Wanting') y refuerzo positivo. VTA inunda al Núcleo Accumbens mientras la Habénula Lateral permanece silenciada.";
+
+        uiBadges.innerHTML = `
+          <span class="node-pill" style="background: #00e5ff;">VTA (Dopamina ↑↑)</span>
+          <span class="node-pill" style="background: #00e5ff;">Núcleo Accumbens (NAc)</span>
+        `;
+      } else if (t < 20.0) {
+        phaseBanner.innerText = "FASE 2: ABSTINENCIA / AFECTO NEGATIVO (WITHDRAWAL)";
+        phaseBanner.style.borderColor = "#ff0055";
+        phaseBanner.style.color = "#ff0055";
+        phaseBanner.style.boxShadow = "0 0 25px rgba(255, 0, 85, 0.4)";
+
+        uiPhaseDesc.innerText = "Crash dopaminérgico hacia el valle anhedónico. La Habénula Lateral excita al RMTg para apagar la VTA con GABA. La amígdala inunda de CRF y Dinorfina: el set-point cae a territorio negativo (Alostasis).";
+
+        uiBadges.innerHTML = `
+          <span class="node-pill" style="background: #ff0055; color: #fff;">Habénula Lateral (LHb ↑↑)</span>
+          <span class="node-pill" style="background: #a855f7; color: #fff;">RMTg (Freno GABA)</span>
+          <span class="node-pill" style="background: #ff9100;">Amígdala (CRF/Dinorfina)</span>
+        `;
+      } else if (t < 30.0) {
+        phaseBanner.innerText = "FASE 3: PREOCUPACIÓN Y DESEO COMPULSIVO (CRAVING)";
+        phaseBanner.style.borderColor = "#ffff00";
+        phaseBanner.style.color = "#ffff00";
+        phaseBanner.style.boxShadow = "0 0 25px rgba(255, 255, 0, 0.4)";
+
+        uiPhaseDesc.innerText = "La Corteza Orbitofrontal (OFC) hipervalora patológicamente la droga sobre recompensas naturales, disparando glutamato continuo hacia el NAc. Deseo intrusivo y rumiación obsesiva.";
+
+        uiBadges.innerHTML = `
+          <span class="node-pill" style="background: #ffff00;">OFC (Craving / Saliencia)</span>
+          <span class="node-pill" style="background: #00e5ff;">Núcleo Accumbens</span>
+        `;
+      } else {
+        phaseBanner.innerText = "FASE 4: BÚSQUEDA COMPULSIVA Y RECAÍDA (SEEKING)";
+        phaseBanner.style.borderColor = "#76ff03";
+        phaseBanner.style.color = "#76ff03";
+        phaseBanner.style.boxShadow = "0 0 25px rgba(118, 255, 3, 0.4)";
+
+        uiPhaseDesc.innerText = "dlPFC y dACC ejecutan la planificación ejecutiva motora para conseguir la sustancia. Quiebre total del freno inhibitorio (top-down). Recaída disparada por refuerzo negativo.";
+
+        uiBadges.innerHTML = `
+          <span class="node-pill" style="background: #76ff03;">dlPFC (Búsqueda / Seeking)</span>
+          <span class="node-pill" style="background: #ffea00;">dACC (Conflicto / Compulsión)</span>
+          <span class="node-pill" style="background: #00e5ff;">NAc Core</span>
+        `;
+      }
+    }
+
+    /* ==========================================================================
+       RENDERIZADO VISUAL EN CANVAS
+       ========================================================================== */
+    function render() {
+      ctx.save();
+      ctx.clearRect(0, 0, width, height);
+
+      const splitY = height * 0.58; // 58% corte sagital, 42% gráfica
+
+      // 1. DIBUJAR ESCENA SUPERIOR: CORTE SAGITAL Y CIRCUITOS
+      drawSagittalBrainAndCircuits(simTime, splitY);
+
+      // 2. LÍNEA DIVISORIA ESTILIZADA
+      ctx.beginPath();
+      ctx.moveTo(20, splitY);
+      ctx.lineTo(width - 20, splitY);
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.25)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([8, 6]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 3. DIBUJAR ESCENA INFERIOR: GRÁFICA FARMACOCINÉTICA Y ALOSTÁTICA
+      drawPharmacokineticAndAllostaticGraph(splitY + 12, height - 20, simTime);
+
+      ctx.restore();
+    }
+
+    /* --------------------------------------------------------------------------
+       DIBUJO DEL CORTE SAGITAL Y LOS CIRCUITOS NEURONALES
+       -------------------------------------------------------------------------- */
+    function drawSagittalBrainAndCircuits(t, maxH) {
+      ctx.save();
+      const cx = width / 2;
+      const cy = maxH * 0.54;
+      ctx.translate(cx, cy);
+
+      // Silueta sagital del hemisferio cerebral
+      drawSagittalSilhouette();
+
+      // Vías y tractos axónicos
+      drawAxonalTracts();
+
+      // Paquetes de conducción en tránsito
+      drawTractPulses();
+
+      // Nodos anatómicos con placas protectoras anti-colisión
+      drawAnatomicalNodes(t);
+
+      ctx.restore();
+    }
+
+    function drawSagittalSilhouette() {
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(-290, 40);
+      ctx.bezierCurveTo(-310, -120, -200, -220, -30, -220);
+      ctx.bezierCurveTo(130, -220, 270, -140, 280, -20);
+      ctx.bezierCurveTo(285, 80, 210, 130, 160, 125);
+      ctx.bezierCurveTo(180, 190, 80, 220, 35, 180);
+      ctx.lineTo(25, 225);
+      ctx.lineTo(-25, 225);
+      ctx.lineTo(-30, 135);
+      ctx.bezierCurveTo(-100, 130, -200, 135, -290, 40);
+      ctx.closePath();
+
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.35)';
+      ctx.lineWidth = 2.5;
+      ctx.fillStyle = 'rgba(5, 12, 28, 0.65)';
+      ctx.stroke();
+      ctx.fill();
+
+      // Cuerpo Calloso
+      ctx.beginPath();
+      ctx.arc(-10, -35, 78, Math.PI * 0.85, Math.PI * 2.05);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
+      ctx.lineWidth = 4.0;
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function drawAxonalTracts() {
+      ctx.save();
+
+      // 1. Tracto VTA -> NAc (Mesolímbico Dopaminérgico)
+      drawCurveTract(nodes.vta, nodes.nac, -20, 40, 'rgba(0, 229, 255, 0.35)', 3.8);
+
+      // 2. Freno Habenular: LHb -> RMTg -> VTA
+      drawCurveTract(nodes.lhb, nodes.rmtg, 80, 20, 'rgba(255, 0, 85, 0.45)', 3.2);
+      drawCurveTract(nodes.rmtg, nodes.vta, 60, 85, 'rgba(168, 85, 247, 0.45)', 3.2);
+
+      // 3. Estrés Amigdalino: CeA -> LHb
+      drawCurveTract(nodes.cea, nodes.lhb, 30, 75, 'rgba(255, 145, 0, 0.4)', 2.8);
+
+      // 4. Búsqueda y Craving Prefrontal: OFC -> NAc, dlPFC -> NAc, dACC -> NAc
+      drawCurveTract(nodes.ofc, nodes.nac, -165, 30, 'rgba(255, 255, 0, 0.4)', 3.0);
+      drawCurveTract(nodes.dlpfc, nodes.nac, -165, -35, 'rgba(118, 255, 3, 0.35)', 3.0);
+      drawCurveTract(nodes.dacc, nodes.nac, -100, -15, 'rgba(255, 234, 0, 0.35)', 2.8);
+
+      ctx.restore();
+    }
+
+    function drawCurveTract(from, to, cx, cy, color, thick) {
+      ctx.beginPath();
+      ctx.moveTo(from.x, from.y);
+      ctx.quadraticCurveTo(cx, cy, to.x, to.y);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = thick;
+      ctx.stroke();
+    }
+
+    function drawTractPulses() {
+      ctx.save();
+      for (let p of tractPulses) {
+        const px = p.from.x + (p.to.x - p.from.x) * p.t;
+        const py = p.from.y + (p.to.y - p.from.y) * p.t;
+
+        ctx.beginPath();
+        ctx.arc(px, py, 4.0, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.shadowColor = p.color;
+        ctx.shadowBlur = 14;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+      ctx.restore();
+    }
+
+    function drawAnatomicalNodes(t) {
+      ctx.save();
+
+      let primaryNodes = [];
+      if (t < 10.0) primaryNodes = ['vta', 'nac'];
+      else if (t < 20.0) primaryNodes = ['lhb', 'rmtg', 'cea'];
+      else if (t < 30.0) primaryNodes = ['ofc', 'nac'];
+      else primaryNodes = ['dlpfc', 'dacc', 'nac'];
+
+      for (let key in nodes) {
+        const n = nodes[key];
+        const isPrimary = primaryNodes.includes(n.id);
+
+        ctx.save();
+        ctx.translate(n.x, n.y);
+
+        // Radar pulsante para nodos activos
+        if (isPrimary) {
+          const pulse = (Math.sin(t * 8) + 1) / 2;
+          ctx.beginPath();
+          ctx.arc(0, 0, n.r + 7 + pulse * 16, 0, Math.PI * 2);
+          ctx.strokeStyle = n.color;
+          ctx.lineWidth = 2.8;
+          ctx.globalAlpha = 1.0 - pulse;
+          ctx.stroke();
+          ctx.globalAlpha = 1.0;
+        }
+
+        // Soma del nodo
+        ctx.beginPath();
+        ctx.arc(0, 0, n.r, 0, Math.PI * 2);
+        ctx.fillStyle = isPrimary ? n.color : '#040d1a';
+        ctx.strokeStyle = n.color;
+        ctx.lineWidth = isPrimary ? 4.0 : 2.2;
+        if (isPrimary) {
+          ctx.shadowColor = n.color;
+          ctx.shadowBlur = 18;
+        }
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+
+        // CÁPSULA DE TEXTO ANTI-COLISIÓN (FONDO OSCURO DELIMITADO)
+        const nameW = ctx.measureText(n.name).width;
+        const pillW = Math.max(75, nameW + 18);
+        const pillH = 28;
+        const tagOffsetY = n.y < brainCenter.y ? -n.r - 20 : n.r + 20;
+
+        ctx.beginPath();
+        ctx.roundRect(-pillW/2, tagOffsetY - pillH/2, pillW, pillH, 6);
+        ctx.fillStyle = 'rgba(2, 6, 16, 0.94)';
+        ctx.strokeStyle = isPrimary ? n.color : 'rgba(255, 255, 255, 0.2)';
+        ctx.lineWidth = isPrimary ? 2.0 : 1.0;
+        ctx.fill();
+        ctx.stroke();
+
+        // Rótulo del nombre
+        ctx.fillStyle = isPrimary ? '#ffffff' : '#cbd5e1';
+        ctx.font = isPrimary ? 'bold 11px sans-serif' : '10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(n.name, 0, tagOffsetY - 5);
+
+        // Subtítulo funcional
+        ctx.fillStyle = isPrimary ? '#ffff00' : '#888';
+        ctx.font = '8px sans-serif';
+        ctx.fillText(n.desc, 0, tagOffsetY + 7);
+
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    /* --------------------------------------------------------------------------
+       DIBUJO DE LA GRÁFICA FARMACOCINÉTICA Y ALOSTÁTICA (ZONAS Y RÓTULOS CLAROS)
+       -------------------------------------------------------------------------- */
+    function drawPharmacokineticAndAllostaticGraph(topY, bottomY, t) {
+      ctx.save();
+
+      const leftX = width * 0.08;
+      const rightX = width * 0.94;
+      const totalW = rightX - leftX;
+      const totalH = bottomY - topY;
+
+      // Fondo de la gráfica
+      ctx.fillStyle = 'rgba(2, 5, 14, 0.94)';
+      ctx.fillRect(leftX, topY, totalW, totalH);
+
+      // ZONAS SOMBREADAS POR FASE EN EL FONDO DE LA GRÁFICA
+      const phaseW = totalW / 4;
+      const zoneTints = [
+        'rgba(0, 229, 255, 0.07)',  // Binge
+        'rgba(255, 0, 85, 0.08)',   // Withdrawal
+        'rgba(255, 255, 0, 0.06)',  // Craving
+        'rgba(118, 255, 3, 0.06)'   // Seeking
+      ];
+      for (let p = 0; p < 4; p++) {
+        ctx.fillStyle = zoneTints[p];
+        ctx.fillRect(leftX + p * phaseW, topY, phaseW, totalH);
+      }
+
+      // Marco de la gráfica
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(leftX, topY, totalW, totalH);
+
+      // LÍNEA BASE HOMEOSTÁTICA (0%: EUTIMIA)
+      const zeroY = topY + totalH * 0.58;
+      ctx.beginPath();
+      ctx.moveTo(leftX, zeroY);
+      ctx.lineTo(rightX, zeroY);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([5, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Rótulos del Eje Y
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = 'bold 9.5px sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText('0% (Eutimia Basal)', leftX - 10, zeroY + 4);
+      ctx.fillStyle = '#00e5ff';
+      ctx.fillText('+1000% DA', leftX - 10, topY + 18);
+      ctx.fillStyle = '#ff0055';
+      ctx.fillText('-400% Disforia', leftX - 10, bottomY - 8);
+
+      // Encabezados de las 4 Columnas
+      const phaseTitles = [
+        "1. BINGE / INTOXICACIÓN",
+        "2. ABSTINENCIA / HABÉNULA",
+        "3. CRAVING (OFC)",
+        "4. SEEKING / RECAÍDA"
+      ];
+      for (let p = 0; p < 4; p++) {
+        const px = leftX + p * phaseW;
+        ctx.beginPath();
+        ctx.moveTo(px, topY);
+        ctx.lineTo(px, bottomY);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+        ctx.stroke();
+
+        ctx.fillStyle = (p === Math.floor(t / 10.0)) ? '#ffff00' : '#94a3b8';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(phaseTitles[p], px + phaseW / 2, topY + 14);
+      }
+
+      // =========================================================================
+      // 1. CURVA FARMACOCINÉTICA: CONCENTRACIÓN PLASMÁTICA Cp(t) (AMARILLO)
+      // =========================================================================
+      ctx.beginPath();
+      ctx.strokeStyle = '#ffff00';
+      ctx.lineWidth = 2.6;
+      for (let x = 0; x <= totalW; x += 3) {
+        const timeAtX = (x / totalW) * 40.0;
+        let cp = 0;
+        if (timeAtX < 10.0) {
+          const u = timeAtX / 10.0;
+          cp = Math.sin(u * Math.PI * 0.7) * 1.0;
+        } else if (timeAtX < 20.0) {
+          const u = (timeAtX - 10.0) / 10.0;
+          cp = Math.max(0.0, 1.0 - u * 0.95);
+        } else if (timeAtX > 32.0) {
+          const u = (timeAtX - 32.0) / 8.0;
+          cp = u * 0.45;
+        }
+        const py = zeroY - cp * (totalH * 0.42);
+        if (x === 0) ctx.moveTo(leftX + x, py);
+        else ctx.lineTo(leftX + x, py);
+      }
+      ctx.stroke();
+
+      // =========================================================================
+      // 2. CURVA FARMACODINÁMICA: DOPAMINA EN NAc (CIAN)
+      // =========================================================================
+      ctx.beginPath();
+      ctx.strokeStyle = '#00e5ff';
+      ctx.lineWidth = 3.2;
+      ctx.shadowColor = '#00e5ff';
+      ctx.shadowBlur = 10;
+      for (let x = 0; x <= totalW; x += 3) {
+        const timeAtX = (x / totalW) * 40.0;
+        let da = 0;
+        if (timeAtX < 10.0) {
+          const u = timeAtX / 10.0;
+          da = Math.sin(u * Math.PI * 0.6) * 1.0;
+        } else if (timeAtX < 20.0) {
+          const u = (timeAtX - 10.0) / 10.0;
+          da = -Math.sin(u * Math.PI * 0.85) * 0.36;
+        } else if (timeAtX < 30.0) {
+          da = -0.36;
+        } else {
+          const u = (timeAtX - 30.0) / 10.0;
+          da = -0.36 + u * 0.62;
+        }
+        const py = zeroY - da * (totalH * 0.5);
+        if (x === 0) ctx.moveTo(leftX + x, py);
+        else ctx.lineTo(leftX + x, py);
+      }
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // =========================================================================
+      // 3. CURVA DEL SET-POINT ALOSTÁTICO DE KOOB (ROJO CARMÍN)
+      // =========================================================================
+      ctx.beginPath();
+      ctx.strokeStyle = '#ff0055';
+      ctx.lineWidth = 3.5;
+      for (let x = 0; x <= totalW; x += 3) {
+        const timeAtX = (x / totalW) * 40.0;
+        let sp = 0;
+        if (timeAtX < 10.0) {
+          sp = 0;
+        } else if (timeAtX < 20.0) {
+          const u = (timeAtX - 10.0) / 10.0;
+          sp = -u * 0.38;
+        } else {
+          sp = -0.38;
+        }
+        const py = zeroY - sp * (totalH * 0.5);
+        if (x === 0) ctx.moveTo(leftX + x, py);
+        else ctx.lineTo(leftX + x, py);
+      }
+      ctx.stroke();
+
+      // =========================================================================
+      // RÓTULOS DIRECTOS SOBRE LAS CURVAS (PLACAS CLARAMENTE LEGIBLES)
+      // =========================================================================
+      drawCurveLabel(leftX + phaseW * 0.45, zeroY - (totalH * 0.40), "Cp: Droga en Plasma (Pico Rápido)", "#ffff00", "#000");
+      drawCurveLabel(leftX + phaseW * 0.55, topY + 28, "+1000% DA (Pico Euforia)", "#00e5ff", "#000");
+      drawCurveLabel(leftX + phaseW * 1.5, zeroY + (totalH * 0.18), "Valle Anhedónico (Crash DA < 0)", "#00e5ff", "#000");
+      drawCurveLabel(leftX + phaseW * 2.5, zeroY + (totalH * 0.23), "Set-Point Alostático de Koob (Disforia Crónica)", "#ff0055", "#fff");
+
+      // 4. Cursor Temporal Móvil en la Gráfica
+      const curX = leftX + (t / 40.0) * totalW;
+      ctx.beginPath();
+      ctx.moveTo(curX, topY);
+      ctx.lineTo(curX, bottomY);
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.5;
+      ctx.shadowColor = '#ffff00';
+      ctx.shadowBlur = 12;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      ctx.restore();
+    }
+
+    function drawCurveLabel(x, y, text, bgColor, textColor) {
+      const w = ctx.measureText(text).width + 16;
+      ctx.beginPath();
+      ctx.roundRect(x - w/2, y - 9, w, 18, 4);
+      ctx.fillStyle = bgColor;
+      ctx.fill();
+      ctx.strokeStyle = '#000';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.fillStyle = textColor;
+      ctx.font = 'bold 9px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x, y);
+    }
+
+    /* ==========================================================================
+       BUCLE PRINCIPAL DE ANIMACIÓN
+       ========================================================================== */
+    function loop(now) {
+      const dt = Math.min((now - lastFrame) / 1000, 0.1);
+      lastFrame = now;
+
+      if (isPlaying) {
+        simTime += dt * timeScale;
+        if (simTime >= CYCLE_DURATION) {
+          simTime = 0.0;
+        }
+        scrubber.value = simTime;
+      }
+
+      updateSimulation(simTime, dt * timeScale);
+      render();
+
+      requestAnimationFrame(loop);
+    }
+    resize();
+    requestAnimationFrame(loop);
+
+    /* ==========================================================================
+       INTERACTIVIDAD Y CONTROL
+       ========================================================================== */
+    btnPlay.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      btnPlay.innerText = isPlaying ? 'PAUSAR' : 'REANUDAR';
+      btnPlay.classList.toggle('active-btn', !isPlaying);
+    });
+
+    btnReset.addEventListener('click', () => {
+      simTime = 0.0;
+      scrubber.value = 0;
+      tractPulses.length = 0;
+    });
+
+    scrubber.addEventListener('input', (e) => {
+      simTime = parseFloat(e.target.value);
+      updateSimulation(simTime, 0.01);
+    });
+
+    document.getElementById('btn-f1').addEventListener('click', () => { simTime = 0.5; scrubber.value = simTime; });
+    document.getElementById('btn-f2').addEventListener('click', () => { simTime = 12.0; scrubber.value = simTime; });
+    document.getElementById('btn-f3').addEventListener('click', () => { simTime = 22.0; scrubber.value = simTime; });
+    document.getElementById('btn-f4').addEventListener('click', () => { simTime = 32.0; scrubber.value = simTime; });
+
+    const speeds = [0.5, 1.0, 2.0];
+    let spdIdx = 1;
+    btnSpeed.addEventListener('click', () => {
+      spdIdx = (spdIdx + 1) % speeds.length;
+      timeScale = speeds[spdIdx];
+      btnSpeed.innerText = timeScale.toFixed(1) + 'x';
+    });
+  </script>
+</body>
+</html>

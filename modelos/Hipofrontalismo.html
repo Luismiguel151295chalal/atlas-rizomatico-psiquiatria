@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modelo 3: Hipofrontalismo y Desbalance Excitatorio/Inhibitorio (E/I)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+    body {
+      background-color: #000000;
+      color: #ffffff;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+    }
+    #main-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: #000000;
+    }
+    #canvas-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background: #000000;
+      cursor: crosshair;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* HUD Superior: Diagnóstico y Osciloscopio EEG */
+    #hud-top {
+      position: absolute;
+      top: 10px;
+      left: 15px;
+      right: 15px;
+      display: flex;
+      gap: 12px;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .hud-card {
+      background: rgba(4, 7, 15, 0.95);
+      border: 2px solid #00f0ff;
+      border-radius: 8px;
+      padding: 8px 14px;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+      flex: 1.2;
+    }
+    .hud-title {
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: #00f0ff;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .hud-regime {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #ffff00;
+      margin: 2px 0;
+    }
+    .hud-desc {
+      font-size: 0.82rem;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    /* Monitor EEG y Métricas Biofísicas */
+    .eeg-card {
+      background: rgba(4, 7, 15, 0.95);
+      border: 2px solid #76ff03;
+      border-radius: 8px;
+      padding: 8px 12px;
+      box-shadow: 0 0 20px rgba(118, 255, 3, 0.3);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .metrics-card {
+      background: rgba(4, 7, 15, 0.95);
+      border: 2px solid #ff007f;
+      border-radius: 8px;
+      padding: 8px 12px;
+      box-shadow: 0 0 20px rgba(255, 0, 127, 0.3);
+      min-width: 230px;
+    }
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 3px 0;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+    .metric-bar-bg {
+      width: 90px;
+      height: 9px;
+      background: #111;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-left: 6px;
+      border: 1px solid #555;
+    }
+    .metric-bar-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.15s linear;
+    }
+
+    /* Panel de Control Inferior */
+    #control-panel {
+      height: 52px;
+      background: rgba(5, 7, 15, 0.98);
+      border-top: 2px solid #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 0 15px;
+      z-index: 10;
+    }
+    button {
+      background: #0f172a;
+      color: #00f0ff;
+      border: 2px solid #00f0ff;
+      border-radius: 6px;
+      padding: 5px 11px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button:hover {
+      background: #00f0ff;
+      color: #000;
+      box-shadow: 0 0 10px #00f0ff;
+    }
+    button.active-btn {
+      background: #ffff00;
+      color: #000;
+      border-color: #ffff00;
+    }
+    input[type="range"] {
+      cursor: pointer;
+      accent-color: #00f0ff;
+      width: 170px;
+    }
+    #canvas-hint {
+      position: absolute;
+      bottom: 60px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.85);
+      color: #ffea00;
+      border: 1px solid #ffea00;
+      padding: 3px 10px;
+      border-radius: 15px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="main-container">
+    <div id="canvas-container">
+      <canvas id="simCanvas"></canvas>
+
+      <!-- HUD Superior -->
+      <div id="hud-top">
+        <!-- 1. Diagnóstico Clínico / Cognitivo -->
+        <div class="hud-card">
+          <div class="hud-title">Psiquiatría Computacional - Modelo 3</div>
+          <div class="hud-regime" id="regime-title">Estado 1: Sintonía Crítica (E/I = 1.0)</div>
+          <div class="hud-desc" id="regime-desc">
+            Equilibrio óptimo. El rizoma inhibitorio PV+ modula con precisión a las neuronas piramidales generando oscilaciones gamma sincronizadas a 40 Hz y una alta relación señal/ruido.
+          </div>
+        </div>
+
+        <!-- 2. Mini Osciloscopio EEG en Vivo -->
+        <div class="eeg-card">
+          <div style="display: flex; justify-content: space-between; font-size: 0.75rem; font-weight: 900; color: #76ff03;">
+            <span>REGISTRO EEG PREFRONTAL (LFP)</span>
+            <span id="eeg-band">RITMO GAMMA (40 Hz)</span>
+          </div>
+          <div style="height: 38px; width: 100%; position: relative; margin-top: 2px;">
+            <canvas id="eegCanvas" style="width: 100%; height: 100%;"></canvas>
+          </div>
+        </div>
+
+        <!-- 3. Métricas Biofísicas E/I y SNR -->
+        <div class="metrics-card">
+          <div style="color: #ff007f; font-weight: 900; margin-bottom: 2px; font-size: 0.78rem;">PARÁMETROS MICROCIRCUITO</div>
+          <div class="metric-row">
+            <span>Ratio E/I:</span>
+            <span id="txt-ei" style="color: #ffff00; font-size: 0.85rem;">1.05</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-ei" style="background: #ffff00;"></div></div>
+          </div>
+          <div class="metric-row">
+            <span>Señal Útil (Attractor):</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-signal" style="background: #00e5ff;"></div></div>
+          </div>
+          <div class="metric-row">
+            <span>Ruido de Fondo (Entropy):</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-noise" style="background: #ff0055;"></div></div>
+          </div>
+          <div class="metric-row">
+            <span>Fuerza Malla PV+ (GABA):</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-pv" style="background: #ff007f;"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="canvas-hint">💡 Haz clic dentro de la lente del rizoma para inyectar una descarga excitatoria local</div>
+    </div>
+
+    <!-- Panel de Control Inferior -->
+    <div id="control-panel">
+      <button id="btn-play">PAUSAR</button>
+      <button id="btn-reset">REINICIAR</button>
+
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <span style="font-size: 0.75rem; font-weight: 800; color: #888;">TIEMPO:</span>
+        <input type="range" id="scrubber" min="0" max="32" step="0.05" value="0">
+      </div>
+
+      <div style="display: flex; gap: 5px;">
+        <button id="btn-s1">1: Crítica (40Hz)</button>
+        <button id="btn-s2">2: Hipofrontal Puro</button>
+        <button id="btn-s3">3: Ruido Psicótico</button>
+        <button id="btn-s4">4: Tormenta Maníaca</button>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 5px; font-size: 0.78rem;">
+        <span style="color: #aaa; font-weight: bold;">VEL:</span>
+        <button id="btn-speed">1.0x</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       CONFIGURACIÓN DE CANVASES Y SISTEMA DE DIBUJO
+       ========================================================================== */
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const eegCanvas = document.getElementById('eegCanvas');
+    const eegCtx = eegCanvas.getContext('2d');
+
+    const regimeTitle = document.getElementById('regime-title');
+    const regimeDesc = document.getElementById('regime-desc');
+    const eegBand = document.getElementById('eeg-band');
+    const txtEI = document.getElementById('txt-ei');
+    const barEI = document.getElementById('bar-ei');
+    const barSignal = document.getElementById('bar-signal');
+    const barNoise = document.getElementById('bar-noise');
+    const barPV = document.getElementById('bar-pv');
+    const scrubber = document.getElementById('scrubber');
+    const btnPlay = document.getElementById('btn-play');
+    const btnReset = document.getElementById('btn-reset');
+    const btnSpeed = document.getElementById('btn-speed');
+
+    let width = 0, height = 0, dpr = 1;
+    let eegWidth = 0, eegHeight = 0;
+
+    function resize() {
+      dpr = window.devicePixelRatio || 1;
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.scale(dpr, dpr);
+
+      eegWidth = eegCanvas.clientWidth;
+      eegHeight = eegCanvas.clientHeight;
+      eegCanvas.width = eegWidth * dpr;
+      eegCanvas.height = eegHeight * dpr;
+      eegCtx.scale(dpr, dpr);
+    }
+    window.addEventListener('resize', resize);
+
+    const TOTAL_DURATION = 32.0; // 4 estados de 8 segundos
+    let simTime = 0.0;
+    let isPlaying = true;
+    let timeScale = 1.0;
+    let lastFrame = performance.now();
+
+    /* ==========================================================================
+       MODELADO DE LOS DOS RIZOMAS (LENTE MICRO PREFRONTAL)
+       ========================================================================== */
+    // Coordenadas de la Lente Circular en el Canvas
+    let lensCenter = { x: -180, y: 30, radius: 175 };
+    let brainCenter = { x: 230, y: 30 };
+
+    // 1. Células y Ramas Piramidales (Rizoma Excitatorio Dorado)
+    const pyrCells = [];
+    const NUM_PYR = 14;
+    for (let i = 0; i < NUM_PYR; i++) {
+      const ang = Math.random() * Math.PI * 2;
+      const dist = Math.random() * (lensCenter.radius - 35);
+      pyrCells.push({
+        x: Math.cos(ang) * dist,
+        y: Math.sin(ang) * dist,
+        baseActivity: Math.random(),
+        branches: []
+      });
+    }
+
+    // Generar ramificaciones orgánicas densas conectando células piramidales
+    for (let i = 0; i < pyrCells.length; i++) {
+      for (let j = i + 1; j < pyrCells.length; j++) {
+        const dx = pyrCells[i].x - pyrCells[j].x;
+        const dy = pyrCells[i].y - pyrCells[j].y;
+        const d = Math.hypot(dx, dy);
+        if (d < 115) {
+          // Puntos de control intermedios para simular ramificación de enredadera/rizoma
+          const midX = (pyrCells[i].x + pyrCells[j].x) / 2 + (Math.random() - 0.5) * 25;
+          const midY = (pyrCells[i].y + pyrCells[j].y) / 2 + (Math.random() - 0.5) * 25;
+          pyrCells[i].branches.push({ targetIdx: j, midX, midY, dist: d });
+        }
+      }
+    }
+
+    // 2. Células PV+ en Cesta (Rizoma Inhibitorio Magenta)
+    const pvCells = [];
+    const NUM_PV = 8;
+    for (let k = 0; k < NUM_PV; k++) {
+      const ang = (k / NUM_PV) * Math.PI * 2 + 0.3;
+      const dist = 30 + Math.random() * (lensCenter.radius - 60);
+      pvCells.push({
+        x: Math.cos(ang) * dist,
+        y: Math.sin(ang) * dist,
+        rings: []
+      });
+    }
+
+    // Paquetes de impulsos viajando por las enredaderas excitatorias
+    const goldenPulses = [];
+    for (let p = 0; p < 50; p++) {
+      goldenPulses.push({
+        fromIdx: Math.floor(Math.random() * pyrCells.length),
+        branchIdx: 0,
+        prog: Math.random(),
+        speed: 0.8 + Math.random() * 0.8
+      });
+    }
+
+    // Buffer del Osciloscopio EEG
+    const EEG_POINTS = 160;
+    const eegBuffer = new Array(EEG_POINTS).fill(0);
+
+    /* ==========================================================================
+       ESTADOS FISIOLÓGICOS Y CINÉTICA COMPUTACIONAL (WILSON-COWAN)
+       ========================================================================== */
+    function getRegimeState(t) {
+      const stateIndex = Math.min(3, Math.floor(t / 8.0));
+      const localT = (t % 8.0) / 8.0;
+
+      let s = {
+        index: stateIndex + 1,
+        title: "",
+        desc: "",
+        bandName: "",
+        eiRatio: 1.0,
+        pyrDrive: 1.0,     // Excitación
+        pvStrength: 1.0,   // Inhibición PV+
+        signalSNR: 1.0,
+        noiseEntropy: 0.1,
+        thermalColor: "",
+        macroColor: ""
+      };
+
+      if (stateIndex === 0) {
+        // ESTADO 1: SINTONÍA CRÍTICA (E/I = 1.0) - Salud / Memoria de Trabajo
+        s.title = "Estado 1: Sintonía Crítica (E/I = 1.0)";
+        s.desc = "Equilibrio óptimo. El rizoma inhibitorio PV+ frena a tiempo a las neuronas piramidales; se genera ritmo Gamma nítido a 40 Hz y una alta relación señal/ruido (SNR).";
+        s.bandName = "RITMO GAMMA (40 Hz Sincrónico)";
+        s.eiRatio = 1.0 + Math.sin(localT * Math.PI * 4) * 0.08;
+        s.pyrDrive = 0.9;
+        s.pvStrength = 1.0;
+        s.signalSNR = 0.95;
+        s.noiseEntropy = 0.08;
+        s.macroColor = '#00e676';
+      } else if (stateIndex === 1) {
+        // ESTADO 2: HIPOFRONTALISMO PURO (E < I) - Depresión / Abulia / Síntomas Negativos
+        s.title = "Estado 2: Hipofrontalismo Puro (E < I = 0.35)";
+        s.desc = "Hipometabolismo frontal profundo. El tono excitatorio decae masivamente; los rizomas se apagan. Fracaso en sostener atractores cognitivos; lentitud psicomotora y abulia.";
+        s.bandName = "ONDAS LENTAS (Theta/Delta - Bajo Voltaje)";
+        s.eiRatio = 0.35 + Math.sin(localT * Math.PI * 2) * 0.05;
+        s.pyrDrive = 0.2;
+        s.pvStrength = 0.65;
+        s.signalSNR = 0.15;
+        s.noiseEntropy = 0.12;
+        s.macroColor = '#0055ff';
+      } else if (stateIndex === 2) {
+        // ESTADO 3: DESINHIBICIÓN Y RUIDO E/I (E > I = 2.4) - Esquizofrenia / Psicosis
+        s.title = "Estado 3: Desinhibición Cortical y Ruido E/I (E/I = 2.45)";
+        s.desc = "Hipofunción de receptores NMDA en células PV+. La malla magenta colapsa y no frena a las piramidales. Disparos caóticos continuos: el ruido basal devora a la señal cognitiva.";
+        s.bandName = "DESINCRONIZACIÓN CAÓTICA (Ruido Estocástico)";
+        s.eiRatio = 2.45 + Math.sin(localT * Math.PI * 6) * 0.3;
+        s.pyrDrive = 1.6;
+        s.pvStrength = 0.22; // Células PV+ desarmadas
+        s.signalSNR = 0.18;
+        s.noiseEntropy = 0.94; // Máxima entropía
+        s.macroColor = '#d500f9';
+      } else {
+        // ESTADO 4: TORMENTA PAROXÍSTICA (E ≫ I = 5.8) - Manía Aguda / Crisis
+        s.title = "Estado 4: Tormenta Hiper-Excitatoria (E ≫ I = 5.8)";
+        s.desc = "Fallo inhibitorio catastrófico. Auto-retroalimentación positiva descontrolada. El córtex se satura de luz e hiper-excitación: crisis epiléptica focal o manía psicótica severa.";
+        s.bandName = "DESCARGA PAROXÍSTICA (Espiga-Onda / Saturación)";
+        s.eiRatio = 5.8 + Math.sin(localT * Math.PI * 8) * 0.6;
+        s.pyrDrive = 2.8;
+        s.pvStrength = 0.05;
+        s.signalSNR = 0.05;
+        s.noiseEntropy = 0.85;
+        s.macroColor = '#ff1744';
+      }
+
+      return s;
+    }
+
+    function updateSimulation(t, dt) {
+      const state = getRegimeState(t);
+
+      // 1. Actualizar Osciloscopio EEG
+      updateEEGTrace(state, dt);
+
+      // 2. Anillos de Amortiguamiento Inhibitorio (GABA desde células PV+)
+      if (state.pvStrength > 0.3) {
+        for (let pv of pvCells) {
+          if (Math.random() < 0.15 * state.pvStrength) {
+            pv.rings.push({ r: 4, maxR: 35 * state.pvStrength, alpha: 0.9 });
+          }
+          for (let i = pv.rings.length - 1; i >= 0; i--) {
+            const ring = pv.rings[i];
+            ring.r += 48 * dt;
+            ring.alpha = Math.max(0, 1.0 - (ring.r / ring.maxR));
+            if (ring.r >= ring.maxR) pv.rings.splice(i, 1);
+          }
+        }
+      }
+
+      // 3. Impulsos por el Rizoma Dorado
+      for (let p of goldenPulses) {
+        p.prog += p.speed * state.pyrDrive * dt * 0.8;
+        if (p.prog >= 1.0) {
+          p.prog = 0;
+          p.fromIdx = Math.floor(Math.random() * pyrCells.length);
+          const cell = pyrCells[p.fromIdx];
+          p.branchIdx = cell.branches.length > 0 ? Math.floor(Math.random() * cell.branches.length) : 0;
+        }
+      }
+
+      // 4. Actualizar Textos y Barras del HUD
+      regimeTitle.innerText = state.title;
+      regimeDesc.innerText = state.desc;
+      eegBand.innerText = state.bandName;
+      txtEI.innerText = state.eiRatio.toFixed(2);
+
+      barEI.style.width = Math.min(100, (state.eiRatio / 6.0) * 100) + '%';
+      barSignal.style.width = (state.signalSNR * 100) + '%';
+      barNoise.style.width = (state.noiseEntropy * 100) + '%';
+      barPV.style.width = (state.pvStrength * 100) + '%';
+    }
+
+    /* --------------------------------------------------------------------------
+       GENERADOR DE LA SEÑAL ELECTROENCEFALOGRÁFICA (EEG)
+       -------------------------------------------------------------------------- */
+    let eegPhase = 0;
+    function updateEEGTrace(state, dt) {
+      eegPhase += dt * 30.0;
+      let newSample = 0;
+
+      if (state.index === 1) {
+        // Gamma limpio 40 Hz
+        newSample = Math.sin(eegPhase * 1.8) * 0.7 + Math.sin(eegPhase * 3.6) * 0.25;
+      } else if (state.index === 2) {
+        // Ondas lentas aplanadas (Theta/Delta de bajo voltaje)
+        newSample = Math.sin(eegPhase * 0.3) * 0.22 + (Math.random() - 0.5) * 0.05;
+      } else if (state.index === 3) {
+        // Ruido estocástico asincrónico puro
+        newSample = (Math.random() - 0.5) * 1.5 + Math.sin(eegPhase * 5.0) * 0.3;
+      } else {
+        // Espigas epilépticas paroxísticas
+        const spike = Math.pow(Math.abs(Math.sin(eegPhase * 0.8)), 14);
+        newSample = (spike * 2.2 - 0.5) + (Math.random() - 0.5) * 0.4;
+      }
+
+      // Desplazar buffer hacia la izquierda
+      eegBuffer.shift();
+      eegBuffer.push(newSample);
+
+      // Dibujar en el canvas miniatura del osciloscopio
+      drawEEGOscilloscope();
+    }
+
+    function drawEEGOscilloscope() {
+      eegCtx.clearRect(0, 0, eegWidth, eegHeight);
+
+      // Rejilla de fondo
+      eegCtx.strokeStyle = 'rgba(118, 255, 3, 0.15)';
+      eegCtx.lineWidth = 1;
+      eegCtx.beginPath();
+      for (let x = 0; x < eegWidth; x += 25) {
+        eegCtx.moveTo(x, 0); eegCtx.lineTo(x, eegHeight);
+      }
+      eegCtx.moveTo(0, eegHeight / 2); eegCtx.lineTo(eegWidth, eegHeight / 2);
+      eegCtx.stroke();
+
+      // Trazo de la señal bioeléctrica
+      eegCtx.beginPath();
+      eegCtx.strokeStyle = '#76ff03';
+      eegCtx.lineWidth = 2.0;
+      eegCtx.shadowColor = '#76ff03';
+      eegCtx.shadowBlur = 8;
+
+      const midY = eegHeight / 2;
+      const step = eegWidth / (EEG_POINTS - 1);
+
+      for (let i = 0; i < EEG_POINTS; i++) {
+        const val = eegBuffer[i];
+        const y = midY - val * (eegHeight * 0.38);
+        if (i === 0) eegCtx.moveTo(0, y);
+        else eegCtx.lineTo(i * step, y);
+      }
+      eegCtx.stroke();
+      eegCtx.shadowBlur = 0;
+    }
+
+    /* ==========================================================================
+       RENDERIZADO VECTORIAL EN CANVAS PRINCIPAL
+       ========================================================================== */
+    function render() {
+      ctx.save();
+      ctx.clearRect(0, 0, width, height);
+
+      const cx = width / 2;
+      const cy = height / 2;
+
+      ctx.translate(cx, cy);
+
+      const state = getRegimeState(simTime);
+
+      // 1. Líneas de Proyección Óptica que conectan el lóbulo frontal con la lente
+      drawProjectionBeams(state);
+
+      // 2. Escena Macro: Silueta Cerebral Sagital con Mapa Térmico Prefrontal
+      drawMacroSagittalBrain(state);
+
+      // 3. Escena Micro: La Lente Circular con los Dos Rizomas (Excitatorio e Inhibitorio)
+      drawMicroRhizomeLens(state);
+
+      ctx.restore();
+    }
+
+    /* --------------------------------------------------------------------------
+       DIBUJO DE LÍNEAS DE PROYECCIÓN ÓPTICA
+       -------------------------------------------------------------------------- */
+    function drawProjectionBeams(state) {
+      const pfcPoint = { x: brainCenter.x - 175, y: brainCenter.y - 15 };
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(pfcPoint.x, pfcPoint.y);
+      ctx.lineTo(lensCenter.x + lensCenter.radius * 0.85, lensCenter.y - lensCenter.radius * 0.55);
+      ctx.moveTo(pfcPoint.x, pfcPoint.y);
+      ctx.lineTo(lensCenter.x + lensCenter.radius * 0.85, lensCenter.y + lensCenter.radius * 0.55);
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.35)';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([6, 6]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    /* --------------------------------------------------------------------------
+       DIBUJO DE LA ESCENA MACRO: CORTE SAGITAL Y MAPA TÉRMICO
+       -------------------------------------------------------------------------- */
+    function drawMacroSagittalBrain(state) {
+      ctx.save();
+      ctx.translate(brainCenter.x, brainCenter.y);
+
+      // Silueta sagital de fondo
+      ctx.beginPath();
+      ctx.moveTo(-190, 25);
+      ctx.bezierCurveTo(-205, -90, -135, -165, -20, -165);
+      ctx.bezierCurveTo(90, -165, 190, -110, 195, -25);
+      ctx.bezierCurveTo(200, 45, 150, 85, 110, 80);
+      ctx.bezierCurveTo(125, 135, 55, 155, 20, 125);
+      ctx.lineTo(15, 165);
+      ctx.lineTo(-20, 165);
+      ctx.lineTo(-25, 95);
+      ctx.bezierCurveTo(-70, 90, -140, 95, -190, 25);
+      ctx.closePath();
+
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.5)';
+      ctx.lineWidth = 2.5;
+      ctx.fillStyle = 'rgba(5, 12, 28, 0.7)';
+      ctx.stroke();
+      ctx.fill();
+
+      // Halo Térmico Metabólico en el Lóbulo Prefrontal (PFC)
+      const pfcLocalX = -150;
+      const pfcLocalY = -20;
+      const grad = ctx.createRadialGradient(pfcLocalX, pfcLocalY, 10, pfcLocalX, pfcLocalY, 75);
+      grad.addColorStop(0, state.macroColor);
+      grad.addColorStop(0.5, state.macroColor + '66');
+      grad.addColorStop(1, 'rgba(0,0,0,0)');
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(pfcLocalX, pfcLocalY, 75, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.globalCompositeOperation = 'screen';
+      ctx.fill();
+      ctx.restore();
+
+      // Rótulo Macro
+      ctx.fillStyle = state.macroColor;
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('CORTEZA PREFRONTAL (PFC)', pfcLocalX, pfcLocalY + 70);
+      ctx.font = '9px sans-serif';
+      ctx.fillStyle = '#aaa';
+      ctx.fillText('Resonancia Metabólica fMRI / PET', pfcLocalX, pfcLocalY + 84);
+
+      ctx.restore();
+    }
+
+    /* --------------------------------------------------------------------------
+       DIBUJO DE LA LENTE MICRO: LOS DOS RIZOMAS SUPERPUESTOS
+       -------------------------------------------------------------------------- */
+    function drawMicroRhizomeLens(state) {
+      ctx.save();
+      ctx.translate(lensCenter.x, lensCenter.y);
+
+      // Marco de la Lente Circular
+      ctx.beginPath();
+      ctx.arc(0, 0, lensCenter.radius, 0, Math.PI * 2);
+      ctx.fillStyle = '#030712';
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 3.5;
+      ctx.shadowColor = '#00f0ff';
+      ctx.shadowBlur = 18;
+      ctx.fill();
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Recorte dentro del círculo de la lente
+      ctx.clip();
+
+      // 1. RIZOMA EXCITATORIO (Glutamato / Piramidales) - Enredadera Dorada
+      for (let i = 0; i < pyrCells.length; i++) {
+        const cell = pyrCells[i];
+        for (let b of cell.branches) {
+          const target = pyrCells[b.targetIdx];
+          ctx.beginPath();
+          ctx.moveTo(cell.x, cell.y);
+          ctx.quadraticCurveTo(b.midX, b.midY, target.x, target.y);
+
+          // Grosor y resplandor según la fuerza excitatoria
+          const glowAlpha = Math.min(1.0, 0.35 + state.pyrDrive * 0.35);
+          ctx.strokeStyle = `rgba(255, 179, 0, ${glowAlpha})`;
+          ctx.lineWidth = 2.2 * state.pyrDrive;
+          ctx.stroke();
+        }
+      }
+
+      // Impulsos eléctricos viajando por las ramas doradas
+      for (let p of goldenPulses) {
+        const cell = pyrCells[p.fromIdx];
+        if (cell.branches.length > 0) {
+          const branch = cell.branches[p.branchIdx % cell.branches.length];
+          const target = pyrCells[branch.targetIdx];
+
+          // Posición cuadrática
+          const inv = 1 - p.prog;
+          const px = inv * inv * cell.x + 2 * inv * p.prog * branch.midX + p.prog * p.prog * target.x;
+          const py = inv * inv * cell.y + 2 * inv * p.prog * branch.midY + p.prog * p.prog * target.y;
+
+          ctx.beginPath();
+          ctx.arc(px, py, 3.5 * state.pyrDrive, 0, Math.PI * 2);
+          ctx.fillStyle = state.index === 4 ? '#ffffff' : '#ffea00';
+          ctx.shadowColor = '#ffff00';
+          ctx.shadowBlur = 10;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+      }
+
+      // Somas de las neuronas piramidales (Triangulares dorados)
+      for (let cell of pyrCells) {
+        ctx.save();
+        ctx.translate(cell.x, cell.y);
+        ctx.beginPath();
+        // Forma triangular piramidal
+        ctx.moveTo(0, -9);
+        ctx.lineTo(7, 6);
+        ctx.lineTo(-7, 6);
+        ctx.closePath();
+        ctx.fillStyle = '#ffb300';
+        ctx.shadowColor = '#ffb300';
+        ctx.shadowBlur = 8;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.restore();
+      }
+
+      // 2. RIZOMA INHIBITORIO (GABA / Células PV+ en Cesta) - Red Magenta
+      // Vaina interconectada perisomática
+      const pvAlpha = Math.max(0.12, state.pvStrength);
+      ctx.beginPath();
+      for (let i = 0; i < pvCells.length; i++) {
+        for (let j = i + 1; j < pvCells.length; j++) {
+          ctx.moveTo(pvCells[i].x, pvCells[i].y);
+          ctx.lineTo(pvCells[j].x, pvCells[j].y);
+        }
+      }
+      ctx.strokeStyle = `rgba(255, 0, 127, ${pvAlpha * 0.4})`;
+      ctx.lineWidth = 1.8 * state.pvStrength;
+      ctx.stroke();
+
+      // Anillos de contención GABAérgica pulsantes desde células PV+
+      for (let pv of pvCells) {
+        for (let ring of pv.rings) {
+          ctx.beginPath();
+          ctx.arc(pv.x, pv.y, ring.r, 0, Math.PI * 2);
+          ctx.strokeStyle = `rgba(255, 0, 127, ${ring.alpha * pvAlpha})`;
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
+
+        // Somas de las interneuronas PV+ (Círculos fucsias en cesta)
+        ctx.beginPath();
+        ctx.arc(pv.x, pv.y, 6, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 0, 127, ${pvAlpha})`;
+        ctx.shadowColor = '#ff007f';
+        ctx.shadowBlur = 10 * pvAlpha;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      ctx.restore(); // Fin del clip de la lente
+
+      // Rótulos de la Lente Micro
+      ctx.save();
+      ctx.translate(lensCenter.x, lensCenter.y);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('LENTE DEL MICROCIRCUITO CORTICAL', 0, lensCenter.radius + 18);
+
+      ctx.font = '9.5px sans-serif';
+      ctx.fillStyle = '#ffb300';
+      ctx.fillText('■ Rizoma Excitatorio (Glutamato)', -60, lensCenter.radius + 32);
+      ctx.fillStyle = '#ff007f';
+      ctx.fillText('■ Rizoma PV+ (GABA)', 65, lensCenter.radius + 32);
+      ctx.restore();
+    }
+
+    /* ==========================================================================
+       BUCLE PRINCIPAL DE ANIMACIÓN
+       ========================================================================== */
+    function loop(now) {
+      const dt = Math.min((now - lastFrame) / 1000, 0.1);
+      lastFrame = now;
+
+      if (isPlaying) {
+        simTime += dt * timeScale;
+        if (simTime >= TOTAL_DURATION) {
+          simTime = 0.0;
+        }
+        scrubber.value = simTime;
+      }
+
+      updateSimulation(simTime, dt * timeScale);
+      render();
+
+      requestAnimationFrame(loop);
+    }
+    resize();
+    requestAnimationFrame(loop);
+
+    /* ==========================================================================
+       INTERACTIVIDAD Y CONTROL DE REGÍMENES
+       ========================================================================== */
+    btnPlay.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      btnPlay.innerText = isPlaying ? 'PAUSAR' : 'REANUDAR';
+      btnPlay.classList.toggle('active-btn', !isPlaying);
+    });
+
+    btnReset.addEventListener('click', () => {
+      simTime = 0.0;
+      scrubber.value = 0;
+    });
+
+    scrubber.addEventListener('input', (e) => {
+      simTime = parseFloat(e.target.value);
+      updateSimulation(simTime, 0.01);
+    });
+
+    // Saltos directos a los 4 estados
+    document.getElementById('btn-s1').addEventListener('click', () => { simTime = 0.5; scrubber.value = simTime; });
+    document.getElementById('btn-s2').addEventListener('click', () => { simTime = 8.5; scrubber.value = simTime; });
+    document.getElementById('btn-s3').addEventListener('click', () => { simTime = 16.5; scrubber.value = simTime; });
+    document.getElementById('btn-s4').addEventListener('click', () => { simTime = 24.5; scrubber.value = simTime; });
+
+    // Selector de velocidad
+    const speeds = [0.5, 1.0, 2.0];
+    let spdIdx = 1;
+    btnSpeed.addEventListener('click', () => {
+      spdIdx = (spdIdx + 1) % speeds.length;
+      timeScale = speeds[spdIdx];
+      btnSpeed.innerText = timeScale.toFixed(1) + 'x';
+    });
+
+    // Clic dentro de la lente para inyectar una descarga excitatoria local
+    canvas.addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const mouseX = (e.clientX - rect.left) * dpr;
+      const mouseY = (e.clientY - rect.top) * dpr;
+
+      const cx = width / 2;
+      const cy = height / 2;
+
+      const worldX = (mouseX / dpr - cx);
+      const worldY = (mouseY / dpr - cy);
+
+      const dx = worldX - lensCenter.x;
+      const dy = worldY - lensCenter.y;
+
+      if (Math.hypot(dx, dy) < lensCenter.radius) {
+        // Detonar ráfaga de pulsos dorados desde el punto del clic
+        for (let i = 0; i < 15; i++) {
+          goldenPulses.push({
+            fromIdx: Math.floor(Math.random() * pyrCells.length),
+            branchIdx: 0,
+            prog: 0,
+            speed: 2.0 + Math.random() * 2.0
+          });
+        }
+      }
+    });
+  </script>
+</body>
+</html>

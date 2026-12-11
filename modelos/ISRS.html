@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modelo 6 Definitivo: Neuroadaptación por ISRS, Exocitosis Mecánica y Cascada Nuclear</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+    body {
+      background-color: #000000;
+      color: #ffffff;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+    }
+    #main-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: #000000;
+    }
+    #canvas-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background: #000000;
+      cursor: crosshair;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* HUD Superior de Diagnóstico */
+    #hud-top {
+      position: absolute;
+      top: 10px;
+      left: 15px;
+      right: 15px;
+      display: flex;
+      gap: 12px;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .hud-card {
+      background: rgba(4, 7, 15, 0.95);
+      border: 2px solid #00f0ff;
+      border-radius: 8px;
+      padding: 8px 14px;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+      flex: 1.3;
+    }
+    .hud-title {
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: #00f0ff;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .hud-phase {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: #ffff00;
+      margin: 2px 0;
+    }
+    .hud-desc {
+      font-size: 0.82rem;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+
+    /* Tarjeta de Métricas Bioquímicas */
+    .metrics-card {
+      background: rgba(4, 7, 15, 0.95);
+      border: 2px solid #76ff03;
+      border-radius: 8px;
+      padding: 8px 14px;
+      box-shadow: 0 0 20px rgba(118, 255, 3, 0.3);
+      min-width: 330px;
+    }
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 3px 0;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .metric-bar-bg {
+      width: 95px;
+      height: 9px;
+      background: #111;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-left: 6px;
+      border: 1px solid #555;
+    }
+    .metric-bar-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.15s linear;
+    }
+
+    /* Leyenda de Membrana */
+    #membrane-legend {
+      position: absolute;
+      top: 110px;
+      left: 15px;
+      background: rgba(5, 10, 20, 0.92);
+      border: 1.5px solid #555;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+    }
+
+    /* Panel de Control Inferior */
+    #control-panel {
+      height: 54px;
+      background: rgba(5, 7, 15, 0.98);
+      border-top: 2px solid #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 0 15px;
+      z-index: 10;
+    }
+    button {
+      background: #0f172a;
+      color: #00f0ff;
+      border: 2px solid #00f0ff;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button:hover {
+      background: #00f0ff;
+      color: #000;
+      box-shadow: 0 0 10px #00f0ff;
+    }
+    button.active-btn {
+      background: #ffff00;
+      color: #000;
+      border-color: #ffff00;
+    }
+    input[type="range"] {
+      cursor: pointer;
+      accent-color: #00f0ff;
+      width: 180px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="main-container">
+    <div id="canvas-container">
+      <canvas id="simCanvas"></canvas>
+
+      <!-- HUD Superior -->
+      <div id="hud-top">
+        <div class="hud-card">
+          <div class="hud-title">Psiquiatría Computacional - Modelo 6</div>
+          <div class="hud-phase" id="ui-phase-title">Día 0: Estado Depresivo Basal</div>
+          <div class="hud-desc" id="ui-phase-desc">
+            Déficit serotoninérgico. Espina dendrítica atrófica. Vesículas presinápticas liberan pulsos aislados; SERT recaptura sin interferencia. Red de fondo desconectada.
+          </div>
+        </div>
+
+        <div class="metrics-card">
+          <div style="color: #76ff03; font-weight: 900; margin-bottom: 2px; font-size: 0.8rem;">DINÁMICA MOLECULAR Y CONECTOMA</div>
+          <div class="metric-row">
+            <span>Bloqueo SERT (ISRS):</span>
+            <span id="txt-sert" style="color: #ffff00;">0%</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-sert" style="background: #ffff00;"></div></div>
+          </div>
+          <div class="metric-row">
+            <span>Freno 5-HT1A (Presináptico):</span>
+            <span id="txt-auto" style="color: #ff0055;">100% (Activo)</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-auto" style="background: #ff0055;"></div></div>
+          </div>
+          <div class="metric-row">
+            <span>Cascada Nuclear pCREB / BDNF:</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-bdnf" style="background: #76ff03;"></div></div>
+          </div>
+          <div class="metric-row">
+            <span>Maduración Espina (Hongo) & Red:</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-spine" style="background: #00e5ff;"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Leyenda Molecular -->
+      <div id="membrane-legend">
+        <div class="legend-item">
+          <div class="legend-dot" style="background: #ffff00;"></div>
+          <span>Fármaco ISRS (Bloquea SERT)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background: #00e5ff;"></div>
+          <span>Serotonina (5-HT exocitada)</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background: #76ff03;"></div>
+          <span>Factor Trófico BDNF</span>
+        </div>
+        <div class="legend-item">
+          <div class="legend-dot" style="background: #e040fb;"></div>
+          <span>Astrocito (GLT-1 / EAAT2)</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panel de Control Inferior -->
+    <div id="control-panel">
+      <button id="btn-play">PAUSAR</button>
+      <button id="btn-reset">REINICIAR</button>
+
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <span style="font-size: 0.75rem; font-weight: 800; color: #888;">TIEMPO:</span>
+        <input type="range" id="scrubber" min="0" max="180.0" step="0.2" value="0">
+      </div>
+
+      <div style="display: flex; gap: 5px;">
+        <button id="btn-d0">Día 0: Basal</button>
+        <button id="btn-d2">Día 2: Agudo</button>
+        <button id="btn-w3">Sem 3: pCREB</button>
+        <button id="btn-m3">Mes 3: Hongo</button>
+        <button id="btn-m6">Mes 6: Red Madura</button>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 5px; font-size: 0.78rem;">
+        <span style="color: #aaa; font-weight: bold;">VEL:</span>
+        <button id="btn-speed">1.0x</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       CONFIGURACIÓN DEL CANVAS Y MOTOR VECTORIAL
+       ========================================================================== */
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const uiPhaseTitle = document.getElementById('ui-phase-title');
+    const uiPhaseDesc = document.getElementById('ui-phase-desc');
+    const txtSERT = document.getElementById('txt-sert');
+    const txtAuto = document.getElementById('txt-auto');
+    const barSERT = document.getElementById('bar-sert');
+    const barAuto = document.getElementById('bar-auto');
+    const barBDNF = document.getElementById('bar-bdnf');
+    const barSpine = document.getElementById('bar-spine');
+    const scrubber = document.getElementById('scrubber');
+    const btnPlay = document.getElementById('btn-play');
+    const btnReset = document.getElementById('btn-reset');
+    const btnSpeed = document.getElementById('btn-speed');
+
+    let width = 0, height = 0, dpr = 1;
+
+    function resize() {
+      dpr = window.devicePixelRatio || 1;
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.scale(dpr, dpr);
+    }
+    window.addEventListener('resize', resize);
+
+    const TOTAL_DAYS = 180.0; // 6 meses
+    const CYCLE_REAL_SECONDS = 36.0;
+    let simDays = 0.0;
+    let isPlaying = true;
+    let timeScale = 1.0;
+    let lastFrame = performance.now();
+
+    /* ==========================================================================
+       RED CONSTELACIÓN MACRO HIPER-POBLADA (FONDO: 62 NODOS)
+       ========================================================================== */
+    const macroNodes = [];
+    const macroEdges = [];
+    const NUM_MACRO_NODES = 62;
+
+    function initMacroNetwork() {
+      macroNodes.length = 0;
+      macroEdges.length = 0;
+
+      for (let i = 0; i < NUM_MACRO_NODES; i++) {
+        macroNodes.push({
+          x: (Math.random() - 0.5) * 1050,
+          y: (Math.random() - 0.5) * 620,
+          r: 3 + Math.random() * 3.5,
+          cluster: i % 4
+        });
+      }
+
+      for (let i = 0; i < NUM_MACRO_NODES; i++) {
+        for (let j = i + 1; j < NUM_MACRO_NODES; j++) {
+          const d = Math.hypot(macroNodes[i].x - macroNodes[j].x, macroNodes[i].y - macroNodes[j].y);
+          if (d < 110 && Math.random() > 0.45) {
+            macroEdges.push({ from: i, to: j, isNewSprout: false, activeWeight: 1.0 });
+          } else if (d < 165 && Math.random() < 0.42) {
+            macroEdges.push({ from: i, to: j, isNewSprout: true, activeWeight: 0.0 });
+          }
+        }
+      }
+    }
+    initMacroNetwork();
+
+    /* ==========================================================================
+       ENTIDADES MOLECULARES Y VESICULARES
+       ========================================================================== */
+    // Partículas de Serotonina (5-HT) libres en la hendidura
+    const seroParticles = [];
+    const NUM_SERO = 75;
+    for (let i = 0; i < NUM_SERO; i++) {
+      seroParticles.push({
+        x: (Math.random() - 0.5) * 170,
+        y: -42 + Math.random() * 34,
+        vx: (Math.random() - 0.5) * 35,
+        vy: (Math.random() - 0.5) * 25
+      });
+    }
+
+    // Partículas mensajeras intracelulares (cAMP, PKA, ERK) viajando al núcleo
+    const kinasePulses = [];
+    for (let k = 0; k < 22; k++) {
+      kinasePulses.push({
+        x: (Math.random() - 0.5) * 90,
+        y: 20 + Math.random() * 80,
+        speed: 25 + Math.random() * 30
+      });
+    }
+
+    // Gránulos de secreción de BDNF sintetizado saliendo del núcleo
+    const bdnfGranules = [];
+    for (let b = 0; b < 18; b++) {
+      bdnfGranules.push({
+        x: (Math.random() - 0.5) * 120,
+        y: 60 + Math.random() * 100,
+        vx: (Math.random() - 0.5) * 20,
+        vy: -20 - Math.random() * 20
+      });
+    }
+
+    /* ==========================================================================
+       CINÉTICA Y DINÁMICA DE ESTADOS
+       ========================================================================== */
+    function updateSimulation(days, dt) {
+      // 1. Ocupación de SERT por ISRS (Días 1-2)
+      const sertOcc = days >= 1.0 ? Math.min(1.0, 0.45 + (days / 2.5) * 0.45) : 0.0;
+
+      // 2. Desensibilización e internalización de autorreceptor 5-HT1A (Semanas 2 a 4)
+      const autoSens = Math.max(0.04, 1.0 - Math.min(1.0, Math.max(0, (days - 4.0) / 20.0)));
+
+      // 3. Activación de cascada y transcripción nuclear de BDNF (Semanas 2 a 6)
+      const bdnfGen = Math.min(1.0, Math.max(0, (days - 10.0) / 40.0));
+
+      // 4. Morfogénesis de espina en hongo y reclutamiento de AMPA (Meses 1 a 6)
+      const mushroomProg = Math.min(1.0, Math.max(0, (days - 22.0) / 115.0));
+
+      // 5. Brote de axones de la red constelación
+      for (let e of macroEdges) {
+        if (e.isNewSprout) {
+          e.activeWeight = bdnfGen;
+        }
+      }
+
+      // Dinámica de Serotonina
+      for (let s of seroParticles) {
+        s.x += s.vx * dt;
+        s.y += s.vy * dt;
+        if (s.x < -165 || s.x > 165) s.vx *= -1;
+        if (s.y < -52 || s.y > -8) s.vy *= -1;
+      }
+
+      // Dinámica de kinasas hacia el núcleo
+      for (let kp of kinasePulses) {
+        kp.y += kp.speed * dt * (0.3 + bdnfGen * 0.9);
+        if (kp.y > 175) {
+          kp.y = 20;
+          kp.x = (Math.random() - 0.5) * 80;
+        }
+      }
+
+      // Dinámica de BDNF exocitado
+      for (let bg of bdnfGranules) {
+        if (bdnfGen > 0.2) {
+          bg.x += bg.vx * dt;
+          bg.y += bg.vy * dt;
+          if (bg.y < -35) {
+            bg.y = 150;
+            bg.x = (Math.random() - 0.5) * 60;
+          }
+        }
+      }
+
+      updateHUD(days, sertOcc, autoSens, bdnfGen, mushroomProg);
+    }
+
+    function updateHUD(days, sert, auto, bdnf, spine) {
+      const months = (days / 30.0).toFixed(1);
+
+      txtSERT.innerText = `${Math.round(sert * 85)}%`;
+      txtAuto.innerText = `${Math.round(auto * 100)}% (${auto > 0.35 ? 'Freno Activo' : 'Internalizado'})`;
+
+      barSERT.style.width = (sert * 100) + '%';
+      barAuto.style.width = (auto * 100) + '%';
+      barBDNF.style.width = (bdnf * 100) + '%';
+      barSpine.style.width = (spine * 100) + '%';
+
+      if (days < 1.0) {
+        uiPhaseTitle.innerText = "Día 0: Estado Depresivo Basal";
+        uiPhaseTitle.style.color = "#00f0ff";
+        uiPhaseDesc.innerText = "Déficit de serotonina. Espina dendrítica filiforme y atrófica. La vesícula se fusiona lentamente; SERT recaptura sin resistencia. Red de fondo desconectada y rígida.";
+      } else if (days < 6.0) {
+        uiPhaseTitle.innerText = `Día ${Math.floor(days)}: Bloqueo de SERT y Freno por Autorreceptor`;
+        uiPhaseTitle.style.color = "#ffff00";
+        uiPhaseDesc.innerText = "El ISRS ocluye físicamente el poro de SERT. Paradoja: el exceso somatodendrítico activa a 5-HT1A, frenando el axón. Aparecen efectos secundarios gastrointestinales y de ansiedad, sin beneficio clínico.";
+      } else if (days < 35.0) {
+        uiPhaseTitle.innerText = `Semana ${(days/7).toFixed(0)}: Desensibilización y Cascada Nuclear pCREB`;
+        uiPhaseTitle.style.color = "#76ff03";
+        uiPhaseDesc.innerText = "5-HT1A se desensibiliza e internaliza. La 5-HT inunda la hendidura: en la postsinapsis, la cascada cAMP/PKA/ERK atraviesa los poros nucleares y fosforila a pCREB, iniciando la transcripción de BDNF.";
+      } else if (days < 95.0) {
+        uiPhaseTitle.innerText = `Mes ${months}: Plasticidad Estructural (Espina en Hongo y GLT-1)`;
+        uiPhaseTitle.style.color = "#00e5ff";
+        uiPhaseDesc.innerText = "El BDNF exocitado activa TrkB de forma autocrina: polimerización de actina que ensancha la espina a 'Hongo' (Mushroom) e inserta AMPA. El astrocito eleva GLT-1 para amortiguar glutamato.";
+      } else {
+        uiPhaseTitle.innerText = `Mes ${months}: Remisión Consolidada y Recableado de Red`;
+        uiPhaseTitle.style.color = "#ffff00";
+        uiPhaseDesc.innerText = "La constelación macro florece con decenas de nuevas conexiones. Red densa, integrada y resiliente: remisión sintomática completa y protección contra recaídas.";
+      }
+    }
+
+    /* ==========================================================================
+       RENDERIZADO VISUAL EN CANVAS
+       ========================================================================== */
+    function render() {
+      ctx.save();
+      ctx.clearRect(0, 0, width, height);
+
+      const cx = width / 2;
+      const cy = height / 2 + 10;
+
+      ctx.translate(cx, cy);
+
+      const days = simDays;
+      const sertOcc = days >= 1.0 ? Math.min(1.0, 0.45 + (days / 2.5) * 0.45) : 0.0;
+      const autoSens = Math.max(0.04, 1.0 - Math.min(1.0, Math.max(0, (days - 4.0) / 20.0)));
+      const bdnfGen = Math.min(1.0, Math.max(0, (days - 10.0) / 40.0));
+      const mushroomProg = Math.min(1.0, Math.max(0, (days - 22.0) / 115.0));
+
+      // 1. CAPA DE FONDO: RED CONSTELACIÓN MACRO (62 NODOS)
+      drawMacroConstellation(bdnfGen);
+
+      // 2. CAPA PRINCIPAL: SINAPSIS TRIPARTITA CENTRADA A GRAN ESCALA
+      drawDetailedTripartiteSynapse(sertOcc, autoSens, mushroomProg, bdnfGen);
+
+      ctx.restore();
+    }
+
+    /* --------------------------------------------------------------------------
+       DIBUJO DE LA RED CONSTELACIÓN EN EL FONDO
+       -------------------------------------------------------------------------- */
+    function drawMacroConstellation(bdnf) {
+      ctx.save();
+
+      // Aristas de la red
+      for (let e of macroEdges) {
+        const n1 = macroNodes[e.from];
+        const n2 = macroNodes[e.to];
+
+        ctx.beginPath();
+        ctx.moveTo(n1.x, n1.y);
+        ctx.lineTo(n2.x, n2.y);
+
+        if (!e.isNewSprout) {
+          ctx.strokeStyle = 'rgba(0, 229, 255, 0.18)';
+          ctx.lineWidth = 1.0;
+        } else {
+          ctx.strokeStyle = `rgba(118, 255, 3, ${e.activeWeight * 0.55})`;
+          ctx.lineWidth = 1.8 * e.activeWeight;
+        }
+        ctx.stroke();
+      }
+
+      // Nodos neuronales
+      for (let n of macroNodes) {
+        ctx.beginPath();
+        ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+        ctx.fillStyle = bdnf > 0.5 ? '#76ff03' : '#00b0ff';
+        ctx.globalAlpha = 0.35 + bdnf * 0.55;
+        ctx.shadowColor = bdnf > 0.5 ? '#76ff03' : '#00b0ff';
+        ctx.shadowBlur = 6;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      ctx.globalAlpha = 1.0;
+      ctx.restore();
+    }
+
+    /* --------------------------------------------------------------------------
+       DIBUJO DE LA SINAPSIS TRIPARTITA CENTRADA Y MECÁNICA DE EXOCITOSIS
+       -------------------------------------------------------------------------- */
+    function drawDetailedTripartiteSynapse(sertOcc, autoSens, mushroomProg, bdnfGen) {
+      ctx.save();
+
+      // =========================================================================
+      // A. ASTROCITO TRIPARTITO (PIES PERISINÁPTICOS LATERALES CON GLT-1)
+      // =========================================================================
+      ctx.beginPath();
+      ctx.strokeStyle = '#e040fb';
+      ctx.lineWidth = 4;
+      ctx.fillStyle = 'rgba(156, 39, 176, 0.15)';
+      ctx.moveTo(-190, -180);
+      ctx.bezierCurveTo(-270, -80, -260, 40, -190, 80);
+      ctx.bezierCurveTo(-150, 95, -130, 60, -130, 110);
+      ctx.stroke();
+      ctx.fill();
+
+      // Bombas GLT-1 / EAAT2 embebidas en la bicapa astrocitaria
+      for (let ay = -80; ay <= 40; ay += 35) {
+        ctx.fillStyle = '#e040fb';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        ctx.fillRect(-215, ay, 12, 18);
+        ctx.strokeRect(-215, ay, 12, 18);
+      }
+      ctx.fillStyle = '#e040fb';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.fillText('ASTROCITO (GLT-1 / EAAT2)', -280, -190);
+
+      // =========================================================================
+      // B. BOTÓN PRESINÁPTICO (BICAPA LIPÍDICA Y ZONA ACTIVA)
+      // =========================================================================
+      // Ciclo mecánico continuo de la vesícula que se fusiona en omega (Ω)
+      const exoPhase = (performance.now() / 1400) % 1.0; // 0.0 a 1.0
+
+      ctx.beginPath();
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 4.5;
+      ctx.fillStyle = '#050f1e';
+
+      ctx.moveTo(-80, -230);
+      ctx.lineTo(-80, -170);
+      ctx.bezierCurveTo(-180, -140, -180, -55, -90, -55);
+
+      // ZONA ACTIVA: Si la vesícula está fusionando (fase 0.5 a 0.85), forma el poro en Ω
+      if (exoPhase >= 0.5 && exoPhase <= 0.85) {
+        ctx.lineTo(-24, -55);
+        // Formación geométrica del poro en Omega (Ω)
+        ctx.bezierCurveTo(-22, -55, -20, -78, 0, -78);
+        ctx.bezierCurveTo(20, -78, 22, -55, 24, -55);
+        ctx.lineTo(90, -55);
+      } else {
+        ctx.lineTo(90, -55);
+      }
+
+      ctx.bezierCurveTo(180, -55, 180, -140, 80, -170);
+      ctx.lineTo(80, -230);
+      ctx.stroke();
+      ctx.fill();
+
+      ctx.fillStyle = '#00f0ff';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.fillText('TERMINAL PRESINÁPTICA (Rafe)', -85, -240);
+
+      // 1. Vesículas en Reserva cargadas por VMAT2
+      const resVesicles = [
+        { x: -50, y: -160, r: 13 },
+        { x: 50, y: -160, r: 13 },
+        { x: -25, y: -125, r: 14 },
+        { x: 30, y: -120, r: 14 }
+      ];
+      for (let v of resVesicles) {
+        ctx.beginPath();
+        ctx.arc(v.x, v.y, v.r, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0, 229, 255, 0.25)';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.8;
+        ctx.fill();
+        ctx.stroke();
+
+        // Bomba VMAT2
+        ctx.fillStyle = '#ff0055';
+        ctx.beginPath();
+        ctx.arc(v.x + v.r * 0.7, v.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Serotonina interna
+        ctx.fillStyle = '#00e5ff';
+        ctx.beginPath();
+        ctx.arc(v.x, v.y, 3.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = '#aaa';
+      ctx.font = '9px sans-serif';
+      ctx.fillText('Vesícula + VMAT2', -38, -185);
+
+      // 2. Vesícula Mecánica Activa (Descenso, Anclaje y Fusión en Ω)
+      let curVesY = -150;
+      let curVesR = 14;
+
+      if (exoPhase < 0.5) {
+        // Descenso hacia la membrana activa
+        curVesY = -150 + (exoPhase / 0.5) * 80;
+        ctx.beginPath();
+        ctx.arc(0, curVesY, curVesR, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(0, 229, 255, 0.35)';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 2;
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#00e5ff';
+        ctx.beginPath();
+        ctx.arc(0, curVesY, 4, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (exoPhase >= 0.5 && exoPhase <= 0.85) {
+        // En este instante está fusionada formando el poro en Ω (abierto a la hendidura)
+        // Se dibuja la erupción de moléculas saliendo del poro
+        for (let ep = 0; ep < 6; ep++) {
+          const eAngle = (ep / 6) * Math.PI;
+          const eDist = 8 + (exoPhase - 0.5) * 45;
+          ctx.beginPath();
+          ctx.arc(Math.cos(eAngle) * eDist * 0.7, -65 + Math.sin(eAngle) * eDist, 3, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowColor = '#00e5ff';
+          ctx.shadowBlur = 8;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+      }
+
+      // 3. Transportador SERT Embebido en Membrana Presináptica
+      const sertX = -115;
+      const sertY = -55;
+      // Barril transmembrana atravesando la línea
+      ctx.fillStyle = '#3d5afe';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.fillRect(sertX - 12, sertY - 10, 24, 20);
+      ctx.strokeRect(sertX - 12, sertY - 10, 24, 20);
+      ctx.fillStyle = '#000';
+      ctx.fillRect(sertX - 3, sertY - 10, 6, 20); // Poro central
+
+      ctx.fillStyle = '#3d5afe';
+      ctx.font = 'bold 10px sans-serif';
+      ctx.fillText('SERT', sertX - 14, sertY - 16);
+
+      // Fármaco ISRS Bloqueando el Poro Extracelular de SERT
+      if (sertOcc > 0.05) {
+        ctx.beginPath();
+        ctx.arc(sertX, sertY + 4, 8, 0, Math.PI * 2);
+        ctx.fillStyle = '#ffff00';
+        ctx.shadowColor = '#ffff00';
+        ctx.shadowBlur = 12;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = '#000';
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffff00';
+        ctx.font = 'bold 10px sans-serif';
+        ctx.fillText('ISRS', sertX - 35, sertY + 22);
+      }
+
+      // 4. Autorreceptor 5-HT1A Embebido en Membrana (se desensibiliza e internaliza)
+      if (autoSens > 0.08) {
+        ctx.save();
+        ctx.globalAlpha = autoSens;
+        ctx.fillStyle = '#ff0055';
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.5;
+        // Barril transmembrana de 7 dominios
+        ctx.fillRect(115 - 8, -55 - 8, 16, 16);
+        ctx.strokeRect(115 - 8, -55 - 8, 16, 16);
+        ctx.fillStyle = '#ff0055';
+        ctx.font = 'bold 9px sans-serif';
+        ctx.fillText('5-HT1A', 100, -68);
+        ctx.restore();
+      }
+
+      // =========================================================================
+      // C. HENDIDURA SINÁPTICA Y PARTÍCULAS LIBRES
+      // =========================================================================
+      for (let s of seroParticles) {
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 2.8, 0, Math.PI * 2);
+        ctx.fillStyle = '#00e5ff';
+        ctx.shadowColor = '#00e5ff';
+        ctx.shadowBlur = 6;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      // =========================================================================
+      // D. ESPINA POSTSINÁPTICA: BICAPA EMBEBIDA Y CASACADA MECANICISTA
+      // =========================================================================
+      const headHalfW = 75 + mushroomProg * 85;
+
+      ctx.beginPath();
+      ctx.strokeStyle = '#76ff03';
+      ctx.lineWidth = 4.5;
+      ctx.fillStyle = '#04101e'; // Citoplasma postsináptico
+
+      // Tallo dendrítico descendente
+      ctx.moveTo(-headHalfW * 0.45, 175);
+      ctx.lineTo(-headHalfW * 0.45, 235);
+      ctx.lineTo(headHalfW * 0.45, 235);
+      ctx.lineTo(headHalfW * 0.45, 175);
+
+      // Membrana postsináptica que se ensancha a hongo
+      ctx.bezierCurveTo(headHalfW * 1.15, -5, -headHalfW * 1.15, -5, -headHalfW * 0.45, 175);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.fill();
+
+      ctx.fillStyle = '#76ff03';
+      ctx.font = 'bold 12px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(mushroomProg > 0.6 ? 'ESPINA EN HONGO (MUSHROOM SPINE)' : 'ESPINA FILIFORME / ATRÓFICA', 0, 252);
+
+      // =========================================================================
+      // E. RECEPTORES EMBEBIDOS ESTRICTAMENTE EN LA BICAPA POSTSINÁPTICA
+      // =========================================================================
+      // 1. Receptores 5-HT4/7 (Acoplados a Gs) embebidos a la izquierda
+      const r5htX = -headHalfW * 0.65;
+      const r5htY = -2;
+      ctx.fillStyle = '#ffff00';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(r5htX - 8, r5htY - 6, 16, 14); // Embebido en la línea de membrana
+      ctx.strokeRect(r5htX - 8, r5htY - 6, 16, 14);
+      ctx.fillStyle = '#ffff00';
+      ctx.font = 'bold 8.5px sans-serif';
+      ctx.fillText('5-HT-R', r5htX, r5htY - 10);
+
+      // 2. Dímeros de TrkB (Receptores de BDNF) embebidos a la derecha
+      const rTrkX = headHalfW * 0.65;
+      const rTrkY = -2;
+      ctx.fillStyle = '#76ff03';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(rTrkX - 8, rTrkY - 6, 16, 14);
+      ctx.strokeRect(rTrkX - 8, rTrkY - 6, 16, 14);
+      ctx.fillStyle = '#76ff03';
+      ctx.font = 'bold 8.5px sans-serif';
+      ctx.fillText('TrkB', rTrkX, rTrkY - 10);
+
+      // 3. Canales AMPA (GluA1) embebidos en el centro de la PSD
+      const numAMPA = 4 + Math.floor(mushroomProg * 6);
+      for (let i = 0; i < numAMPA; i++) {
+        const rx = -35 + (i / (numAMPA - 1)) * 70;
+        ctx.fillStyle = '#ffff00';
+        ctx.fillRect(rx - 4, -4, 8, 10); // Embebido atravesando la membrana
+        ctx.strokeStyle = '#ffffff';
+        ctx.strokeRect(rx - 4, -4, 8, 10);
+      }
+      ctx.fillStyle = '#aaa';
+      ctx.font = '8px sans-serif';
+      ctx.fillText('Densidad Postsináptica (AMPA / GluA1)', 0, -10);
+
+      // =========================================================================
+      // F. CASCADA MECANICISTA DE FLECHAS Y KINASAS (DENTRO DEL CITOPLASMA)
+      // =========================================================================
+      // Flecha 1: Desde 5-HT-R hacia Adenilato Ciclasa (AC) y cAMP
+      drawVectorArrow(r5htX, r5htY + 10, -40, 45, '#ffff00');
+      ctx.fillStyle = '#ffff00';
+      ctx.font = 'bold 9px monospace';
+      ctx.fillText('Gs ──> AC', -45, 38);
+
+      // Flecha 2: Desde TrkB hacia MAPK/ERK
+      drawVectorArrow(rTrkX, rTrkY + 10, 40, 45, '#76ff03');
+      ctx.fillStyle = '#76ff03';
+      ctx.font = 'bold 9px monospace';
+      ctx.fillText('MAPK/ERK', 45, 38);
+
+      // Flecha 3: Kinasas convergiendo hacia los poros nucleares
+      drawVectorArrow(-30, 52, -15, 88, '#00e5ff');
+      drawVectorArrow(30, 52, 15, 88, '#76ff03');
+      ctx.fillStyle = '#00e5ff';
+      ctx.font = 'bold 8.5px monospace';
+      ctx.fillText('cAMP/PKA', -35, 75);
+
+      // Kinasas activas moviéndose físicamente hacia el núcleo
+      for (let kp of kinasePulses) {
+        ctx.beginPath();
+        ctx.arc(kp.x, kp.y, 2.5, 0, Math.PI * 2);
+        ctx.fillStyle = '#00e5ff';
+        ctx.fill();
+      }
+
+      // =========================================================================
+      // G. EL NÚCLEO POSTSINÁPTICO (INTERNO CON ADN, pCREB Y TRANSCRIPCIÓN)
+      // =========================================================================
+      ctx.beginPath();
+      ctx.arc(0, 136, 46, 0, Math.PI * 2);
+      ctx.fillStyle = '#020914';
+      ctx.strokeStyle = '#ffff00';
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+      ctx.fill();
+
+      // Poros nucleares (interrupciones en la membrana nuclear)
+      ctx.fillStyle = '#00f0ff';
+      ctx.fillRect(-6, 88, 12, 4); // Poro superior
+      ctx.fillRect(-48, 134, 4, 8); // Poro lateral
+
+      ctx.fillStyle = '#888';
+      ctx.font = '8px sans-serif';
+      ctx.fillText('NÚCLEO POSTSINÁPTICO', 0, 105);
+
+      // Cadena de ADN cromatínico
+      ctx.beginPath();
+      ctx.moveTo(-30, 134);
+      ctx.bezierCurveTo(-15, 146, 15, 122, 30, 134);
+      ctx.strokeStyle = '#00e5ff';
+      ctx.lineWidth = 2.8;
+      ctx.stroke();
+
+      // Factor de Transcripción pCREB unido al promotor del gen BDNF
+      const crebActive = bdnfGen > 0.15;
+      ctx.beginPath();
+      ctx.arc(0, 130, 9, 0, Math.PI * 2);
+      ctx.fillStyle = crebActive ? '#ffff00' : '#444';
+      if (crebActive) {
+        ctx.shadowColor = '#ffff00';
+        ctx.shadowBlur = 14;
+      }
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      ctx.fillStyle = crebActive ? '#000' : '#888';
+      ctx.font = 'bold 8.5px sans-serif';
+      ctx.fillText('pCREB', 0, 133);
+
+      // Transcripción activa de ARNm de BDNF y salida hacia el citosol
+      if (bdnfGen > 0.25) {
+        ctx.fillStyle = '#76ff03';
+        ctx.font = 'bold 8.5px sans-serif';
+        ctx.fillText('GEN BDNF ACTIVO', 0, 156);
+
+        // Hilo de ARNm saliendo por el poro nuclear superior
+        ctx.beginPath();
+        ctx.moveTo(0, 120);
+        ctx.lineTo(0, 88);
+        ctx.strokeStyle = '#76ff03';
+        ctx.lineWidth = 2.2;
+        ctx.setLineDash([3, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#76ff03';
+        ctx.font = '8px monospace';
+        ctx.fillText('ARNm BDNF', 26, 96);
+
+        // Gránulos de BDNF sintetizado ascendiendo para exocitosis retrógrada
+        for (let bg of bdnfGranules) {
+          ctx.beginPath();
+          ctx.arc(bg.x, bg.y, 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#76ff03';
+          ctx.shadowColor = '#76ff03';
+          ctx.shadowBlur = 8;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+      } else {
+        ctx.fillStyle = '#666';
+        ctx.font = '8px sans-serif';
+        ctx.fillText('Transcripción basal silenciada', 0, 156);
+      }
+
+      ctx.restore();
+    }
+
+    function drawVectorArrow(fromx, fromy, tox, toy, color) {
+      ctx.beginPath();
+      ctx.moveTo(fromx, fromy);
+      ctx.lineTo(tox, toy);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.0;
+      ctx.stroke();
+
+      // Punta de flecha
+      const angle = Math.atan2(toy - fromy, tox - fromx);
+      ctx.beginPath();
+      ctx.moveTo(tox, toy);
+      ctx.lineTo(tox - 7 * Math.cos(angle - Math.PI / 6), toy - 7 * Math.sin(angle - Math.PI / 6));
+      ctx.lineTo(tox - 7 * Math.cos(angle + Math.PI / 6), toy - 7 * Math.sin(angle + Math.PI / 6));
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+
+    /* ==========================================================================
+       BUCLE PRINCIPAL DE ANIMACIÓN
+       ========================================================================== */
+    function loop(now) {
+      const dt = Math.min((now - lastFrame) / 1000, 0.1);
+      lastFrame = now;
+
+      if (isPlaying) {
+        simDays += (dt * timeScale / CYCLE_REAL_SECONDS) * TOTAL_DAYS;
+        if (simDays >= TOTAL_DAYS) {
+          simDays = 0.0;
+        }
+        scrubber.value = simDays;
+      }
+
+      updateSimulation(simDays, dt);
+      render();
+
+      requestAnimationFrame(loop);
+    }
+    resize();
+    requestAnimationFrame(loop);
+
+    /* ==========================================================================
+       INTERACTIVIDAD Y EVENTOS
+       ========================================================================== */
+    btnPlay.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      btnPlay.innerText = isPlaying ? 'PAUSAR' : 'REANUDAR';
+      btnPlay.classList.toggle('active-btn', !isPlaying);
+    });
+
+    btnReset.addEventListener('click', () => {
+      simDays = 0.0;
+      scrubber.value = 0;
+      initMacroNetwork();
+    });
+
+    scrubber.addEventListener('input', (e) => {
+      simDays = parseFloat(e.target.value);
+      updateSimulation(simDays, 0.01);
+    });
+
+    document.getElementById('btn-d0').addEventListener('click', () => { simDays = 0.0; scrubber.value = simDays; });
+    document.getElementById('btn-d2').addEventListener('click', () => { simDays = 2.0; scrubber.value = simDays; });
+    document.getElementById('btn-w3').addEventListener('click', () => { simDays = 21.0; scrubber.value = simDays; });
+    document.getElementById('btn-m3').addEventListener('click', () => { simDays = 90.0; scrubber.value = simDays; });
+    document.getElementById('btn-m6').addEventListener('click', () => { simDays = 175.0; scrubber.value = simDays; });
+
+    const speeds = [0.5, 1.0, 2.0];
+    let spdIdx = 1;
+    btnSpeed.addEventListener('click', () => {
+      spdIdx = (spdIdx + 1) % speeds.length;
+      timeScale = speeds[spdIdx];
+      btnSpeed.innerText = timeScale.toFixed(1) + 'x';
+    });
+  </script>
+</body>
+</html>

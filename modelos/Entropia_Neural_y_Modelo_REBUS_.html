@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modelo 12: Entropía Neural, Modelo REBUS y Dinámica de 5-HT2A</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+    body {
+      background-color: #000000;
+      color: #ffffff;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+    }
+    #main-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: #000000;
+    }
+    #canvas-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background: #000000;
+      cursor: crosshair;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* HUD Superior de Diagnóstico */
+    #hud-top {
+      position: absolute;
+      top: 10px;
+      left: 15px;
+      right: 15px;
+      display: flex;
+      gap: 12px;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .hud-card {
+      background: rgba(4, 6, 18, 0.96);
+      border: 2px solid #00f0ff;
+      border-radius: 8px;
+      padding: 8px 14px;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.3);
+      flex: 1.3;
+    }
+    .hud-title {
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: #00f0ff;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .hud-desc {
+      font-size: 0.84rem;
+      color: #ffffff;
+      line-height: 1.35;
+      margin-top: 4px;
+    }
+
+    /* Gran Cartel Central de Fase Activa */
+    #phase-banner {
+      position: absolute;
+      top: 85px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(5, 10, 25, 0.96);
+      border: 3.5px solid #00f0ff;
+      border-radius: 30px;
+      padding: 6px 26px;
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: #00f0ff;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      box-shadow: 0 0 30px rgba(0, 240, 255, 0.45);
+      pointer-events: none;
+      z-index: 6;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    /* Tarjeta de Métricas de Entropía y REBUS */
+    .metrics-card {
+      background: rgba(4, 6, 18, 0.96);
+      border: 2px solid #d500f9;
+      border-radius: 8px;
+      padding: 8px 14px;
+      box-shadow: 0 0 20px rgba(213, 0, 249, 0.35);
+      min-width: 320px;
+    }
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 2px 0;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .metric-bar-bg {
+      width: 90px;
+      height: 8px;
+      background: #111;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-left: 6px;
+      border: 1px solid #555;
+    }
+    .metric-bar-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.15s linear;
+    }
+
+    /* Consola Fenomenológica Subjetiva (Vivencia Psicoactiva) */
+    #phenom-panel {
+      position: absolute;
+      bottom: 64px;
+      left: 20px;
+      right: 20px;
+      background: rgba(5, 7, 20, 0.96);
+      border: 2.5px solid #ffff00;
+      border-radius: 8px;
+      padding: 10px 18px;
+      box-shadow: 0 0 25px rgba(255, 255, 0, 0.35);
+      z-index: 5;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      pointer-events: none;
+    }
+    .phenom-tag {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #000;
+      background: #ffff00;
+      padding: 3px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+    .phenom-text {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.35;
+      letter-spacing: 0.4px;
+      text-shadow: 0 0 8px #ffff00;
+      flex: 1;
+    }
+
+    /* Panel de Control Inferior */
+    #control-panel {
+      height: 52px;
+      background: rgba(5, 7, 15, 0.98);
+      border-top: 2px solid #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 0 15px;
+      z-index: 10;
+    }
+    button {
+      background: #0f172a;
+      color: #00f0ff;
+      border: 2px solid #00f0ff;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button:hover {
+      background: #00f0ff;
+      color: #000;
+      box-shadow: 0 0 10px #00f0ff;
+    }
+    button.active-btn {
+      background: #ffff00;
+      color: #000;
+      border-color: #ffff00;
+    }
+    input[type="range"] {
+      cursor: pointer;
+      accent-color: #00f0ff;
+      width: 170px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="main-container">
+    <div id="canvas-container">
+      <canvas id="simCanvas"></canvas>
+
+      <!-- HUD Superior -->
+      <div id="hud-top">
+        <div class="hud-card">
+          <div class="hud-title">Psiquiatría Computacional - Modelo 12</div>
+          <div class="hud-desc" id="ui-phase-desc">
+            Mente Rígida / Baja Entropía. La Red por Defecto (DMN) ejerce una censura Top-Down severa; el pensamiento está atrapado en un pozo de atractor depresivo profundo sin margen para la flexibilidad cognitiva.
+          </div>
+        </div>
+
+        <!-- Métricas Computacionales de Entropía y REBUS -->
+        <div class="metrics-card">
+          <div style="color: #d500f9; font-weight: 900; font-size: 0.78rem; text-transform: uppercase; margin-bottom: 3px;">
+            PARÁMETROS REBUS (CARHART-HARRIS / FRISTON)
+          </div>
+          <div class="metric-row">
+            <span>Entropía Neural (Lempel-Ziv):</span>
+            <span id="txt-entropy" style="color: #00e5ff;">Baja (1.2 bits)</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-entropy" style="background: #00e5ff;"></div></div>
+          </div>
+          <div class="metric-row">
+            <span>Integridad de la DMN (Ego):</span>
+            <span id="txt-dmn" style="color: #3d5afe;">100% (Rígido)</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-dmn" style="background: #3d5afe;"></div></div>
+          </div>
+          <div class="metric-row">
+            <span>Rigidez de Priors (Top-Down):</span>
+            <span id="txt-priors" style="color: #ff0055;">100%</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-priors" style="background: #ff0055;"></div></div>
+          </div>
+          <div class="metric-row">
+            <span>Aplanamiento del Paisaje (ΔU):</span>
+            <span id="txt-landscape" style="color: #76ff03;">0% (Pozo Profundo)</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-landscape" style="background: #76ff03;"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gran Cartel Central de Fase -->
+      <div id="phase-banner">FASE 1: MENTE RÍGIDA / BAJA ENTROPÍA (ATRACTOR PATOLÓGICO)</div>
+
+      <!-- Consola Fenomenológica Subjetiva -->
+      <div id="phenom-panel">
+        <div class="phenom-tag" id="phenom-badge">VIVENCIA CONSCIENTE</div>
+        <div class="phenom-text" id="phenom-content">"..."</div>
+      </div>
+    </div>
+
+    <!-- Panel de Control Inferior -->
+    <div id="control-panel">
+      <button id="btn-play">PAUSAR</button>
+      <button id="btn-reset">REINICIAR</button>
+
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <span style="font-size: 0.75rem; font-weight: 800; color: #888;">PROGRESIÓN:</span>
+        <input type="range" id="scrubber" min="0" max="40.0" step="0.05" value="0">
+      </div>
+
+      <div style="display: flex; gap: 5px;">
+        <button id="btn-f1">1: Mente Rígida</button>
+        <button id="btn-f2">2: Agonismo 5-HT2A</button>
+        <button id="btn-f3">3: REBUS / Alta Entropía</button>
+        <button id="btn-f4">4: Ventana Neuroplástica</button>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 5px; font-size: 0.78rem;">
+        <span style="color: #aaa; font-weight: bold;">VEL:</span>
+        <button id="btn-speed">1.0x</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       CONFIGURACIÓN DEL CANVAS Y MOTOR VECTORIAL
+       ========================================================================== */
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const uiPhaseDesc = document.getElementById('ui-phase-desc');
+    const phaseBanner = document.getElementById('phase-banner');
+    const txtEntropy = document.getElementById('txt-entropy');
+    const txtDMN = document.getElementById('txt-dmn');
+    const txtPriors = document.getElementById('txt-priors');
+    const txtLandscape = document.getElementById('txt-landscape');
+    const barEntropy = document.getElementById('bar-entropy');
+    const barDMN = document.getElementById('bar-dmn');
+    const barPriors = document.getElementById('bar-priors');
+    const barLandscape = document.getElementById('bar-landscape');
+    const phenomBadge = document.getElementById('phenom-badge');
+    const phenomContent = document.getElementById('phenom-content');
+
+    const scrubber = document.getElementById('scrubber');
+    const btnPlay = document.getElementById('btn-play');
+    const btnReset = document.getElementById('btn-reset');
+    const btnSpeed = document.getElementById('btn-speed');
+
+    let width = 0, height = 0, dpr = 1;
+
+    function resize() {
+      dpr = window.devicePixelRatio || 1;
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.scale(dpr, dpr);
+    }
+    window.addEventListener('resize', resize);
+
+    const CYCLE_DURATION = 40.0;
+    let simTime = 0.0;
+    let isPlaying = true;
+    let timeScale = 1.0;
+    let lastFrame = performance.now();
+
+    /* ==========================================================================
+       ESTRUCTURAS DE LOS TRES PLANOS INTEGRADOS
+       ========================================================================== */
+    // Dimensiones y centros relativos
+    let layout = {
+      microX: 0,
+      macroX: 0,
+      landX: 0,
+      midY: 0
+    };
+
+    function updateLayoutCoords() {
+      layout.microX = width * 0.16;
+      layout.macroX = width * 0.50;
+      layout.landX = width * 0.84;
+      layout.midY = height * 0.32;
+    }
+
+    // 1. Moléculas de Psilocina / LSD (Plano Micro)
+    const psychedelicMols = [];
+    for (let m = 0; m < 35; m++) {
+      psychedelicMols.push({
+        x: (Math.random() - 0.5) * 160,
+        y: -140 + Math.random() * 120,
+        vx: (Math.random() - 0.5) * 25,
+        vy: (Math.random() - 0.5) * 25,
+        docked: false
+      });
+    }
+
+    // 2. Nodos del Conectoma Circular (Rueda de Petri et al. 2014)
+    const connectomeNodes = [];
+    const NUM_CONN_NODES = 24;
+    for (let i = 0; i < NUM_CONN_NODES; i++) {
+      const ang = (i / NUM_CONN_NODES) * Math.PI * 2;
+      let module = 'DMN';
+      let col = '#3d5afe';
+
+      if (i >= 6 && i < 12) {
+        module = 'VIS';
+        col = '#ff1744'; // Visual (Rojo)
+      } else if (i >= 12 && i < 18) {
+        module = 'AUD';
+        col = '#ffea00'; // Auditiva / Somatosensorial (Amarillo)
+      } else if (i >= 18) {
+        module = 'EXE';
+        col = '#76ff03'; // Ejecutiva / Límbica (Verde)
+      }
+
+      connectomeNodes.push({
+        id: i,
+        angle: ang,
+        module,
+        color: col
+      });
+    }
+
+    // Estado de la canica en el Paisaje de Energía (Derecha)
+    let ballState = {
+      x: -1.8,
+      vx: 0.0
+    };
+
+    /* ==========================================================================
+       CINÉTICA Y DINÁMICA DE LA SIMULACIÓN
+       ========================================================================== */
+    function updateSimulation(t, dt) {
+      updateLayoutCoords();
+
+      let entropyLZ = 1.2;
+      let dmnIntegrity = 1.0;
+      let priorsRigidity = 1.0;
+      let landscapeFlattening = 0.0;
+
+      /* -------------------------------------------------------------
+         FASE 1: MENTE RÍGIDA / BAJA ENTROPÍA (0s - 10s)
+         ------------------------------------------------------------- */
+      if (t < 10.0) {
+        entropyLZ = 1.2;
+        dmnIntegrity = 1.0;
+        priorsRigidity = 1.0;
+        landscapeFlattening = 0.0;
+
+        // Psilocina en sangre sin llegar al penacho
+        for (let m of psychedelicMols) m.docked = false;
+
+        // La canica está atrapada vibrando en el fondo del pozo profundo
+        ballState.vx += (-1.8 - ballState.x) * 18 * dt + (Math.random() - 0.5) * 1.5;
+        ballState.vx *= 0.85;
+        ballState.x += ballState.vx * dt;
+      }
+
+      /* -------------------------------------------------------------
+         FASE 2: AGONISMO 5-HT2A Y DESINCRONIZACIÓN (10s - 20s)
+         ------------------------------------------------------------- */
+      else if (t >= 10.0 && t < 20.0) {
+        const p2 = (t - 10.0) / 10.0;
+        entropyLZ = 1.2 + p2 * 1.8;
+        dmnIntegrity = Math.max(0.4, 1.0 - p2 * 0.6);
+        priorsRigidity = Math.max(0.35, 1.0 - p2 * 0.65);
+        landscapeFlattening = p2 * 0.55;
+
+        // Psilocina acoplándose a los receptores apicales
+        for (let m of psychedelicMols) {
+          if (Math.random() < p2 * 0.08) m.docked = true;
+        }
+
+        // La canica empieza a ascender por las laderas del pozo
+        ballState.vx += (-1.8 - ballState.x) * (18 * (1.0 - landscapeFlattening)) * dt + (Math.random() - 0.5) * 4.0;
+        ballState.vx *= 0.90;
+        ballState.x += ballState.vx * dt;
+      }
+
+      /* -------------------------------------------------------------
+         FASE 3: ESTADO REBUS / ALTA ENTROPÍA (20s - 30s)
+         ------------------------------------------------------------- */
+      else if (t >= 20.0 && t < 30.0) {
+        const p3 = (t - 20.0) / 10.0;
+        entropyLZ = 3.0 + Math.sin(t * 8) * 0.4; // Entropía en valor crítico
+        dmnIntegrity = 0.08; // Colapso / Disolución del Ego
+        priorsRigidity = 0.05; // Relaxed beliefs totales
+        landscapeFlattening = 0.95; // Aplanamiento completo
+
+        for (let m of psychedelicMols) m.docked = true;
+
+        // La canica rueda libremente por toda la llanura mental
+        ballState.vx += (Math.random() - 0.5) * 7.5;
+        ballState.vx *= 0.96;
+        ballState.x += ballState.vx * dt;
+        if (ballState.x < -3.0) { ballState.x = -3.0; ballState.vx *= -1; }
+        if (ballState.x > 3.0)  { ballState.x = 3.0;  ballState.vx *= -1; }
+      }
+
+      /* -------------------------------------------------------------
+         FASE 4: VENTANA NEUROPLÁSTICA Y RESET (30s - 40s)
+         ------------------------------------------------------------- */
+      else {
+        const p4 = (t - 30.0) / 10.0;
+        entropyLZ = Math.max(1.8, 3.0 - p4 * 1.2);
+        dmnIntegrity = Math.min(0.75, 0.08 + p4 * 0.67);
+        priorsRigidity = Math.min(0.55, 0.05 + p4 * 0.50);
+        landscapeFlattening = Math.max(0.40, 0.95 - p4 * 0.55);
+
+        for (let m of psychedelicMols) {
+          if (Math.random() < p4 * 0.05) m.docked = false;
+        }
+
+        // La canica se estabiliza en un nuevo pozo saludable y abierto
+        ballState.vx += (0.5 - ballState.x) * 12 * dt + (Math.random() - 0.5) * 1.2;
+        ballState.vx *= 0.90;
+        ballState.x += ballState.vx * dt;
+      }
+
+      // Movimiento de moléculas no acopladas
+      for (let m of psychedelicMols) {
+        if (!m.docked) {
+          m.x += m.vx * dt;
+          m.y += m.vy * dt;
+          if (Math.abs(m.x) > 75) m.vx *= -1;
+          if (m.y < -140 || m.y > 40) m.vy *= -1;
+        }
+      }
+
+      updateHUD(t, entropyLZ, dmnIntegrity, priorsRigidity, landscapeFlattening);
+    }
+
+    function updateHUD(t, entropy, dmn, priors, landscape) {
+      txtEntropy.innerText = `${entropy.toFixed(2)} bits (${entropy > 2.2 ? 'Máxima Crítica' : 'Baja'})`;
+      txtDMN.innerText = `${Math.round(dmn * 100)}% (${dmn > 0.5 ? 'Ego Rígido' : 'Disolución'})`;
+      txtPriors.innerText = `${Math.round(priors * 100)}% (${priors < 0.3 ? 'Relaxed' : 'Filtro Severo'})`;
+      txtLandscape.innerText = `${Math.round(landscape * 100)}% (${landscape > 0.6 ? 'Llanura Plana' : 'Pozo Profundo'})`;
+
+      barEntropy.style.width = Math.min(100, (entropy / 3.4) * 100) + '%';
+      barDMN.style.width = (dmn * 100) + '%';
+      barPriors.style.width = (priors * 100) + '%';
+      barLandscape.style.width = (landscape * 100) + '%';
+
+      if (t < 10.0) {
+        phaseBanner.innerText = "FASE 1: MENTE RÍGIDA / BAJA ENTROPÍA (ATRACTOR PATOLÓGICO)";
+        phaseBanner.style.borderColor = "#00f0ff";
+        phaseBanner.style.color = "#00f0ff";
+        phaseBanner.style.boxShadow = "0 0 30px rgba(0, 240, 255, 0.45)";
+
+        uiPhaseDesc.innerText = "Baja entropía. La Red por Defecto (DMN) censura la novedad y mantiene la mente atrapada en el surco de la rumiación depresiva. Neuronas de Capa V disparan a ritmo Alfa (10 Hz) regular.";
+
+        phenomBadge.innerText = "ESTADO BASAL / DEPRESIÓN";
+        phenomBadge.style.background = "#00f0ff";
+        phenomContent.innerText = '"Pensamiento repetitivo y cerrado. La misma narrativa obsesiva de siempre: \'No valgo nada, nada cambiará\'. El Ego está acorazado y la percepción sensorial es opaca y predecible."';
+      } else if (t < 20.0) {
+        phaseBanner.innerText = "FASE 2: AGONISMO 5-HT2A (DESINCRONIZACIÓN DE CAPA V)";
+        phaseBanner.style.borderColor = "#76ff03";
+        phaseBanner.style.color = "#76ff03";
+        phaseBanner.style.boxShadow = "0 0 30px rgba(118, 255, 3, 0.45)";
+
+        uiPhaseDesc.innerText = "La psilocina se acopla a los receptores 5-HT2A en el penacho apical de Capa V. Colapso del ritmo Alfa: las neuronas entran en despolarización asincrónica y la DMN comienza a fragmentarse.";
+
+        phenomBadge.innerText = "INICIO DE EFECTOS / VIBRACIÓN";
+        phenomBadge.style.background = "#76ff03";
+        phenomContent.innerText = '"Los objetos comienzan a respirar y ondular. Una sensación de temblor interno y desorientación del control consciente. La voz interna del juicio crítico empieza a tartamudear."';
+      } else if (t < 30.0) {
+        phaseBanner.innerText = "FASE 3: ESTADO REBUS / ALTA ENTROPÍA (DISOLUCIÓN DEL EGO)";
+        phaseBanner.style.borderColor = "#d500f9";
+        phaseBanner.style.color = "#d500f9";
+        phaseBanner.style.boxShadow = "0 0 30px rgba(213, 0, 249, 0.45)";
+
+        uiPhaseDesc.innerText = "REBUS Pleno: Disolución del Ego por desintegración de la DMN. Colapso de los Priors Top-Down (Πprior -> 0). Explosión de hiperconectividad cruzada global y aplanamiento total del paisaje de energía.";
+
+        phenomBadge.innerText = "PICO MÍSTICO / OCEAN BOUNDLESSNESS";
+        phenomBadge.style.background = "#d500f9";
+        phenomContent.innerText = '"¡Disolución total del Yo! Ya no sé dónde termina mi cuerpo y dónde empieza el universo. Veo los sonidos como geometrías doradas (sinestesia). Una compasión infinita y catarsis emocional profunda."';
+      } else {
+        phaseBanner.innerText = "FASE 4: VENTANA NEUROPLÁSTICA (RESET Y NIEVE FRESCA)";
+        phaseBanner.style.borderColor = "#ffff00";
+        phaseBanner.style.color = "#ffff00";
+        phaseBanner.style.boxShadow = "0 0 30px rgba(255, 255, 0, 0.45)";
+
+        uiPhaseDesc.innerText = "La nieve fresca se asienta: la mente se reorganiza sin los surcos patológicos previos, consolidando nuevos atractores abiertos y saludables. Ventana neuroplástica crítica para la integración psicoterapéutica.";
+
+        phenomBadge.innerText = "INTEGRACIÓN / AFTERGLOW";
+        phenomBadge.style.background = "#ffff00";
+        phenomContent.innerText = '"Paz mental lúcida. El peso de la depresión se ha evaporado. Siento que tengo una mente limpia para elegir nuevos hábitos y propósitos de vida con flexibilidad renovada."';
+      }
+    }
+
+    /* ==========================================================================
+       RENDERIZADO VISUAL EN CANVAS (TRES PLANOS INTEGRADOS)
+       ========================================================================== */
+    function render() {
+      ctx.save();
+      ctx.clearRect(0, 0, width, height);
+
+      const splitY = height * 0.62;
+
+      // 1. PLANO IZQUIERDO: MICRO / NEURONA PIRAMIDAL CAPA V Y 5-HT2A
+      drawMicroLayerVNeuron(simTime);
+
+      // 2. PLANO CENTRAL: MESO / RUEDA DEL CONECTOMA GLOBAL (PETRI ET AL.)
+      drawConnectomeWheel(simTime);
+
+      // 3. PLANO DERECHO: MACRO / PAISAJE DE POTENCIAL Y ATRACTORES
+      drawAttractorEnergyLandscape(simTime);
+
+      // 4. LÍNEA DIVISORIA INFERIOR
+      ctx.beginPath();
+      ctx.moveTo(20, splitY);
+      ctx.lineTo(width - 20, splitY);
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.35)';
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([8, 6]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.restore();
+    }
+
+    /* --------------------------------------------------------------------------
+       PLANO IZQUIERDO: NEURONA PIRAMIDAL DE CAPA V Y RECEPTORES 5-HT2A
+       -------------------------------------------------------------------------- */
+    function drawMicroLayerVNeuron(t) {
+      ctx.save();
+      const mx = layout.microX;
+      const my = layout.midY;
+
+      // Marco de fondo
+      ctx.beginPath();
+      ctx.roundRect(mx - 95, my - 150, 190, 290, 10);
+      ctx.fillStyle = 'rgba(3, 7, 16, 0.92)';
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.3)';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.fill();
+
+      drawPillBadge(mx, my - 130, "CAPA V: 5-HT2A & ALFA", "#00f0ff", "rgba(2, 6, 18, 0.95)");
+
+      ctx.save();
+      ctx.translate(mx, my + 30);
+
+      const isPsycho = t >= 10.0;
+      const desync = t >= 20.0;
+
+      // 1. Penacho dendrítico apical ramificado (Capa I)
+      ctx.beginPath();
+      ctx.moveTo(0, -40);
+      ctx.lineTo(0, -90); // Tronco principal
+      ctx.lineTo(-35, -135);
+      ctx.moveTo(0, -90);
+      ctx.lineTo(35, -135);
+      ctx.moveTo(-15, -110);
+      ctx.lineTo(-45, -150);
+      ctx.moveTo(15, -110);
+      ctx.lineTo(45, -150);
+
+      ctx.strokeStyle = desync ? '#d500f9' : (isPsycho ? '#76ff03' : '#00f0ff');
+      ctx.lineWidth = desync ? 2.8 : 2.0;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+
+      // 2. Receptores 5-HT2A (Barriles en el penacho apical)
+      const receptorSites = [
+        { x: -35, y: -135 }, { x: 35, y: -135 },
+        { x: -45, y: -150 }, { x: 45, y: -150 },
+        { x: -15, y: -110 }, { x: 15, y: -110 }
+      ];
+      for (let rs of receptorSites) {
+        ctx.beginPath();
+        ctx.arc(rs.x, rs.y, 4, 0, Math.PI * 2);
+        ctx.fillStyle = isPsycho ? '#76ff03' : '#ffff00';
+        ctx.shadowColor = isPsycho ? '#76ff03' : '#ffff00';
+        ctx.shadowBlur = isPsycho ? 10 : 4;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      // 3. Moléculas de Psilocina acoplándose
+      for (let mol of psychedelicMols) {
+        ctx.beginPath();
+        ctx.arc(mol.x, mol.y, 3.2, 0, Math.PI * 2);
+        ctx.fillStyle = mol.docked ? '#76ff03' : '#00e5ff';
+        if (mol.docked) {
+          ctx.shadowColor = '#76ff03';
+          ctx.shadowBlur = 8;
+        }
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+
+      // 4. Soma Piramidal en Capa V
+      ctx.beginPath();
+      ctx.moveTo(0, -40);
+      ctx.lineTo(16, -10);
+      ctx.lineTo(-16, -10);
+      ctx.closePath();
+      ctx.fillStyle = desync ? '#4a044e' : '#031f2d';
+      ctx.strokeStyle = desync ? '#d500f9' : '#00f0ff';
+      ctx.lineWidth = 3.0;
+      if (desync) {
+        ctx.shadowColor = '#d500f9';
+        ctx.shadowBlur = 14;
+      }
+      ctx.fill();
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // Dendritas basales y axón
+      ctx.beginPath();
+      ctx.moveTo(-10, -10); ctx.lineTo(-25, 15);
+      ctx.moveTo(10, -10); ctx.lineTo(25, 15);
+      ctx.moveTo(0, -10); ctx.lineTo(0, 35); // Axón
+      ctx.strokeStyle = '#00f0ff';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+
+      // Registro del Ritmo Oscilatorio Alfa (10 Hz vs Desincronización)
+      ctx.beginPath();
+      for (let ox = -60; ox <= 60; ox += 4) {
+        let oy = 0;
+        if (desync) {
+          oy = (Math.sin(ox * 0.4 + t * 24) + (Math.random() - 0.5) * 1.5) * 8; // Desincronizado
+        } else {
+          oy = Math.sin(ox * 0.25 + t * 10) * 10; // Alfa limpio 10 Hz
+        }
+        if (ox === -60) ctx.moveTo(ox, 60 + oy);
+        else ctx.lineTo(ox, 60 + oy);
+      }
+      ctx.strokeStyle = desync ? '#d500f9' : '#00f0ff';
+      ctx.lineWidth = 2.0;
+      ctx.stroke();
+
+      drawPillBadge(0, 85, desync ? "Ritmo Alfa Colapsado" : "Ritmo Alfa (10 Hz Gating)", desync ? "#d500f9" : "#00f0ff", "rgba(0,0,0,0.85)");
+
+      ctx.restore();
+      ctx.restore();
+    }
+
+    /* --------------------------------------------------------------------------
+       PLANO CENTRAL: LA RUEDA DEL CONECTOMA GLOBAL (PETRI ET AL. 2014)
+       -------------------------------------------------------------------------- */
+    function drawConnectomeWheel(t) {
+      ctx.save();
+      const cx = layout.macroX;
+      const cy = layout.midY;
+      const rad = 110;
+
+      // Sombreado de fondo
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad + 24, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(3, 7, 16, 0.92)';
+      ctx.strokeStyle = 'rgba(213, 0, 249, 0.35)';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.fill();
+
+      drawPillBadge(cx, cy - rad - 38, "CONECTOMA GLOBAL (REGLA DE PETRI)", "#d500f9", "rgba(2, 6, 18, 0.95)");
+
+      const isRebus = t >= 20.0 && t < 30.0;
+      const isTransition = t >= 10.0 && t < 20.0;
+
+      // 1. CHORDAS / CONEXIONES DENTRO DEL CÍRCULO
+      if (!isRebus && !isTransition && t < 10.0) {
+        // FASE 1: BAJA ENTROPÍA (Solo conexiones internas modulares cerradas)
+        ctx.strokeStyle = 'rgba(61, 90, 254, 0.65)'; // DMN rígida
+        ctx.lineWidth = 2.5;
+        for (let i = 0; i < 6; i++) {
+          for (let j = i + 1; j < 6; j++) {
+            drawChord(cx, cy, connectomeNodes[i].angle, connectomeNodes[j].angle, rad);
+          }
+        }
+      } else if (isTransition) {
+        // FASE 2: Transición
+        ctx.strokeStyle = 'rgba(61, 90, 254, 0.3)';
+        ctx.lineWidth = 1.5;
+        for (let i = 0; i < 6; i++) {
+          for (let j = i + 1; j < 6; j++) {
+            drawChord(cx, cy, connectomeNodes[i].angle, connectomeNodes[j].angle, rad);
+          }
+        }
+        // Primeros chispazos cruzados
+        ctx.strokeStyle = 'rgba(118, 255, 3, 0.5)';
+        ctx.lineWidth = 2.0;
+        drawChord(cx, cy, connectomeNodes[2].angle, connectomeNodes[8].angle, rad);
+        drawChord(cx, cy, connectomeNodes[4].angle, connectomeNodes[14].angle, rad);
+      } else if (isRebus) {
+        // FASE 3: EXPLOSIÓN DE HIPERCONECTIVIDAD GLOBAL (ARCOÍRIS FRACTAL)
+        const rainbowColors = ['#00e5ff', '#ffff00', '#ff0055', '#76ff03', '#d500f9', '#ff9100'];
+        for (let i = 0; i < NUM_CONN_NODES; i++) {
+          const target = (i + 7 + Math.floor(Math.sin(t * 4 + i) * 3)) % NUM_CONN_NODES;
+          const col = rainbowColors[i % rainbowColors.length];
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 2.2;
+          ctx.shadowColor = col;
+          ctx.shadowBlur = 8;
+          drawChord(cx, cy, connectomeNodes[i].angle, connectomeNodes[target].angle, rad);
+          ctx.shadowBlur = 0;
+        }
+      } else {
+        // FASE 4: Ventana Neuroplástica post-reset (Conexiones abiertas y flexibles)
+        ctx.strokeStyle = 'rgba(0, 229, 255, 0.45)';
+        ctx.lineWidth = 2.0;
+        for (let i = 0; i < NUM_CONN_NODES; i += 2) {
+          const target = (i + 6) % NUM_CONN_NODES;
+          drawChord(cx, cy, connectomeNodes[i].angle, connectomeNodes[target].angle, rad);
+        }
+      }
+
+      // 2. NODOS EN LA CIRCUNFERENCIA DE LA RUEDA
+      for (let n of connectomeNodes) {
+        const nx = cx + Math.cos(n.angle) * rad;
+        const ny = cy + Math.sin(n.angle) * rad;
+
+        ctx.beginPath();
+        ctx.arc(nx, ny, 6, 0, Math.PI * 2);
+        ctx.fillStyle = isRebus ? '#ffffff' : n.color;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 1.8;
+        if (isRebus) {
+          ctx.shadowColor = '#ffff00';
+          ctx.shadowBlur = 10;
+        }
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+
+      // Rótulos de Módulos
+      drawPillBadge(cx - rad - 20, cy - 35, "DMN (Ego)", "#3d5afe", "rgba(0,0,0,0.85)");
+      drawPillBadge(cx + rad + 20, cy - 35, "Visual", "#ff1744", "rgba(0,0,0,0.85)");
+      drawPillBadge(cx + rad + 25, cy + 45, "Auditiva", "#ffea00", "rgba(0,0,0,0.85)");
+      drawPillBadge(cx - rad - 25, cy + 45, "Límbica", "#76ff03", "rgba(0,0,0,0.85)");
+
+      ctx.restore();
+    }
+
+    function drawChord(cx, cy, a1, a2, rad) {
+      const x1 = cx + Math.cos(a1) * rad;
+      const y1 = cy + Math.sin(a1) * rad;
+      const x2 = cx + Math.cos(a2) * rad;
+      const y2 = cy + Math.sin(a2) * rad;
+
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.quadraticCurveTo(cx, cy, x2, y2);
+      ctx.stroke();
+    }
+
+    /* --------------------------------------------------------------------------
+       PLANO DERECHO: PAISAJE DE ENERGÍA Y ATRACTORES (WADDINGTON FLATTENING)
+       -------------------------------------------------------------------------- */
+    function drawAttractorEnergyLandscape(t) {
+      ctx.save();
+      const lx = layout.landX;
+      const ly = layout.midY;
+      const totalW = width * 0.28;
+      const totalH = 290;
+
+      // Marco
+      ctx.beginPath();
+      ctx.roundRect(lx - totalW/2, ly - totalH/2, totalW, totalH, 10);
+      ctx.fillStyle = 'rgba(3, 7, 16, 0.92)';
+      ctx.strokeStyle = 'rgba(118, 255, 3, 0.35)';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.fill();
+
+      drawPillBadge(lx, ly - totalH/2 + 20, "PAISAJE DE POTENCIAL U(x)", "#76ff03", "rgba(2, 6, 18, 0.95)");
+
+      const isFlat = t >= 20.0 && t < 30.0;
+      const flattenFactor = t < 10.0 ? 0.0 : (t < 20.0 ? ((t - 10.0)/10.0) * 0.55 : (t < 30.0 ? 0.92 : 0.45));
+
+      const baselineY = ly + 45;
+
+      // DIBUJAR LA CURVA DE POTENCIAL U(x)
+      ctx.beginPath();
+      ctx.strokeStyle = isFlat ? '#d500f9' : '#76ff03';
+      ctx.lineWidth = 3.2;
+
+      for (let px = -totalW * 0.42; px <= totalW * 0.42; px += 4) {
+        const nx = px / (totalW * 0.18); // Coordenada x normalizada [-2.3 a 2.3]
+
+        // Fórmula del pozo de potencial: Pozo profundo en x = -1.8 que se derrite con flattenFactor
+        const deepWell = -110 * Math.exp(-Math.pow(nx + 1.8, 2) / 0.4);
+        const secondWell = -40 * Math.exp(-Math.pow(nx - 1.2, 2) / 0.6);
+        const wavyPlain = 12 * Math.sin(nx * 3.5);
+
+        // Interpolación de aplanamiento REBUS
+        const py = baselineY + (deepWell + secondWell) * (1.0 - flattenFactor) + wavyPlain * flattenFactor;
+
+        if (px === -totalW * 0.42) ctx.moveTo(lx + px, py);
+        else ctx.lineTo(lx + px, py);
+      }
+      ctx.stroke();
+
+      // DIBUJAR LA CANICA DEL PENSAMIENTO CONSCIENTE
+      const ballNormX = ballState.x;
+      const ballPx = ballNormX * (totalW * 0.18);
+
+      const deepW = -110 * Math.exp(-Math.pow(ballNormX + 1.8, 2) / 0.4);
+      const secW = -40 * Math.exp(-Math.pow(ballNormX - 1.2, 2) / 0.6);
+      const wavP = 12 * Math.sin(ballNormX * 3.5);
+      const ballPy = baselineY + (deepW + secW) * (1.0 - flattenFactor) + wavP * flattenFactor - 8;
+
+      ctx.beginPath();
+      ctx.arc(lx + ballPx, ballPy, 8, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffffff';
+      ctx.shadowColor = '#ffff00';
+      ctx.shadowBlur = 14;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = '#000';
+      ctx.lineWidth = 2.0;
+      ctx.stroke();
+
+      // Rótulos explicativos
+      if (t < 10.0) {
+        drawPillBadge(lx - 55, baselineY - 120, "Pozo Depresivo Rígido", "#ff0055", "rgba(0,0,0,0.85)");
+      } else if (isFlat) {
+        drawPillBadge(lx, baselineY - 120, "¡Paisaje Aplanado (REBUS)!", "#d500f9", "rgba(0,0,0,0.85)");
+        drawPillBadge(lx, baselineY + 65, "Libertad de Exploración Mental", "#ffffff", "rgba(0,0,0,0.85)");
+      } else {
+        drawPillBadge(lx, baselineY - 120, "Atractores Flexibles Abiertos", "#76ff03", "rgba(0,0,0,0.85)");
+      }
+
+      ctx.restore();
+    }
+
+    function drawPillBadge(x, y, text, textColor, bgColor) {
+      ctx.save();
+      ctx.font = 'bold 11px sans-serif';
+      const textW = ctx.measureText(text).width;
+      const pillW = textW + 18;
+      const pillH = 24;
+
+      ctx.beginPath();
+      ctx.roundRect(x - pillW/2, y - pillH/2, pillW, pillH, 6);
+      ctx.fillStyle = bgColor;
+      ctx.strokeStyle = textColor;
+      ctx.lineWidth = 1.4;
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x, y);
+      ctx.restore();
+    }
+
+    /* ==========================================================================
+       BUCLE PRINCIPAL DE ANIMACIÓN
+       ========================================================================== */
+    function loop(now) {
+      const dt = Math.min((now - lastFrame) / 1000, 0.1);
+      lastFrame = now;
+
+      if (isPlaying) {
+        simTime += dt * timeScale;
+        if (simTime >= CYCLE_DURATION) {
+          simTime = 0.0;
+        }
+        scrubber.value = simTime;
+      }
+
+      updateSimulation(simTime, dt * timeScale);
+      render();
+
+      requestAnimationFrame(loop);
+    }
+    resize();
+    requestAnimationFrame(loop);
+
+    /* ==========================================================================
+       INTERACTIVIDAD Y EVENTOS
+       ========================================================================== */
+    btnPlay.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      btnPlay.innerText = isPlaying ? 'PAUSAR' : 'REANUDAR';
+      btnPlay.classList.toggle('active-btn', !isPlaying);
+    });
+
+    btnReset.addEventListener('click', () => {
+      simTime = 0.0;
+      scrubber.value = 0;
+      ballState.x = -1.8;
+      ballState.vx = 0;
+    });
+
+    scrubber.addEventListener('input', (e) => {
+      simTime = parseFloat(e.target.value);
+      updateSimulation(simTime, 0.01);
+    });
+
+    document.getElementById('btn-f1').addEventListener('click', () => { simTime = 0.5; scrubber.value = simTime; });
+    document.getElementById('btn-f2').addEventListener('click', () => { simTime = 12.0; scrubber.value = simTime; });
+    document.getElementById('btn-f3').addEventListener('click', () => { simTime = 22.0; scrubber.value = simTime; });
+    document.getElementById('btn-f4').addEventListener('click', () => { simTime = 32.0; scrubber.value = simTime; });
+
+    const speeds = [0.5, 1.0, 2.0];
+    let spdIdx = 1;
+    btnSpeed.addEventListener('click', () => {
+      spdIdx = (spdIdx + 1) % speeds.length;
+      timeScale = speeds[spdIdx];
+      btnSpeed.innerText = timeScale.toFixed(1) + 'x';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modelo 11: Saliencia Aberrante, Red de Saliencia e Inferencia Bayesiana</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+    body {
+      background-color: #000000;
+      color: #ffffff;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      display: flex;
+      flex-direction: column;
+    }
+    #main-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      background: #000000;
+    }
+    #canvas-container {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      background: #000000;
+      cursor: crosshair;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* HUD Superior de Diagnóstico */
+    #hud-top {
+      position: absolute;
+      top: 10px;
+      left: 15px;
+      right: 15px;
+      display: flex;
+      gap: 12px;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .hud-card {
+      background: rgba(4, 6, 18, 0.96);
+      border: 2.5px solid #00f0ff;
+      border-radius: 8px;
+      padding: 8px 14px;
+      box-shadow: 0 0 20px rgba(0, 240, 255, 0.35);
+      flex: 1.3;
+    }
+    .hud-title {
+      font-size: 0.95rem;
+      font-weight: 900;
+      color: #00f0ff;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .hud-desc {
+      font-size: 0.84rem;
+      color: #ffffff;
+      line-height: 1.35;
+      margin-top: 4px;
+    }
+
+    /* Gran Cartel Central de Fase Activa */
+    #phase-banner {
+      position: absolute;
+      top: 85px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(5, 10, 25, 0.96);
+      border: 3.5px solid #00f0ff;
+      border-radius: 30px;
+      padding: 6px 26px;
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #00f0ff;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      box-shadow: 0 0 30px rgba(0, 240, 255, 0.45);
+      pointer-events: none;
+      z-index: 6;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    /* Métricas Computacionales */
+    .metrics-card {
+      background: rgba(4, 6, 18, 0.96);
+      border: 2.5px solid #ff0055;
+      border-radius: 8px;
+      padding: 8px 14px;
+      box-shadow: 0 0 20px rgba(255, 0, 85, 0.35);
+      min-width: 320px;
+    }
+    .metric-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 2px 0;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .metric-bar-bg {
+      width: 95px;
+      height: 9px;
+      background: #111;
+      border-radius: 4px;
+      overflow: hidden;
+      margin-left: 6px;
+      border: 1px solid #555;
+    }
+    .metric-bar-fill {
+      height: 100%;
+      width: 0%;
+      transition: width 0.15s linear;
+    }
+
+    /* Consola Fenomenológica Subjetiva (Klaus Conrad) */
+    #phenom-panel {
+      position: absolute;
+      bottom: 64px;
+      left: 20px;
+      right: 20px;
+      background: rgba(5, 7, 20, 0.96);
+      border: 2.5px solid #ffff00;
+      border-radius: 8px;
+      padding: 10px 18px;
+      box-shadow: 0 0 25px rgba(255, 255, 0, 0.35);
+      z-index: 5;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      pointer-events: none;
+    }
+    .phenom-tag {
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: #000;
+      background: #ffff00;
+      padding: 3px 8px;
+      border-radius: 4px;
+      letter-spacing: 0.5px;
+      white-space: nowrap;
+      margin-top: 2px;
+    }
+    .phenom-text {
+      font-size: 1.0rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.35;
+      letter-spacing: 0.4px;
+      text-shadow: 0 0 8px #ffff00;
+      flex: 1;
+    }
+
+    /* Panel de Control Inferior */
+    #control-panel {
+      height: 52px;
+      background: rgba(5, 7, 15, 0.98);
+      border-top: 2px solid #333;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 0 15px;
+      z-index: 10;
+    }
+    button {
+      background: #0f172a;
+      color: #00f0ff;
+      border: 2px solid #00f0ff;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    button:hover {
+      background: #00f0ff;
+      color: #000;
+      box-shadow: 0 0 10px #00f0ff;
+    }
+    button.active-btn {
+      background: #ffff00;
+      color: #000;
+      border-color: #ffff00;
+    }
+    button.antipsy-btn {
+      background: #76ff03;
+      color: #000;
+      border-color: #76ff03;
+    }
+    input[type="range"] {
+      cursor: pointer;
+      accent-color: #00f0ff;
+      width: 170px;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="main-container">
+    <div id="canvas-container">
+      <canvas id="simCanvas"></canvas>
+
+      <!-- HUD Superior -->
+      <div id="hud-top">
+        <div class="hud-card">
+          <div class="hud-title">Psiquiatría Computacional - Modelo 11</div>
+          <div class="hud-desc" id="ui-phase-desc">
+            Trema: Tensión y perplejidad prodrómica. La VTA libera dopamina tónica irregular. El paciente siente una atmósfera ominosa inexplicable, pero los estímulos cotidianos aún no tienen sentido cifrado.
+          </div>
+        </div>
+
+        <!-- Métricas Computacionales -->
+        <div class="metrics-card">
+          <div style="color: #ff0055; font-weight: 900; font-size: 0.78rem; text-transform: uppercase; margin-bottom: 3px;">
+            PARÁMETROS BAYESIANOS (FRISTON / KAPUR)
+          </div>
+          <div class="metric-row">
+            <span>Volumen Dopamina (Precisión Π):</span>
+            <span id="txt-precision" style="color: #ffff00;">1.0x (Normal)</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-precision" style="background: #ffff00;"></div></div>
+          </div>
+          <div class="metric-row">
+            <span>Contradicción / Error Predicción:</span>
+            <span id="txt-pe" style="color: #ff0055;">Bajo</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-pe" style="background: #ff0055;"></div></div>
+          </div>
+          <div class="metric-row">
+            <span>Fuerza del Prior Delirante:</span>
+            <span id="txt-delusion" style="color: #d500f9;">0% (Eutimia)</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-delusion" style="background: #d500f9;"></div></div>
+          </div>
+          <div class="metric-row">
+            <span>Alivio Cognitivo ("¡Ajá! Eureka"):</span>
+            <span id="txt-relief" style="color: #00e5ff;">0%</span>
+            <div class="metric-bar-bg"><div class="metric-bar-fill" id="bar-relief" style="background: #00e5ff;"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Gran Cartel Central de Fase -->
+      <div id="phase-banner">FASE 1: TREMA (TENSIÓN Y PERPLEJIDAD PRODRÓMICA)</div>
+
+      <!-- Consola Fenomenológica Subjetiva (Klaus Conrad) -->
+      <div id="phenom-panel">
+        <div class="phenom-tag" id="phenom-badge">ETAPA DE CONRAD</div>
+        <div class="phenom-text" id="phenom-content">"..."</div>
+      </div>
+    </div>
+
+    <!-- Panel de Control Inferior -->
+    <div id="control-panel">
+      <button id="btn-play">PAUSAR</button>
+      <button id="btn-reset">REINICIAR</button>
+
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <span style="font-size: 0.75rem; font-weight: 800; color: #888;">CRONOLOGÍA:</span>
+        <input type="range" id="scrubber" min="0" max="40.0" step="0.05" value="0">
+      </div>
+
+      <div style="display: flex; gap: 5px;">
+        <button id="btn-f1">1: Trema</button>
+        <button id="btn-f2">2: Apofenia (Saliencia)</button>
+        <button id="btn-f3">3: Apoteosis (¡Eureka!)</button>
+        <button id="btn-f4">4: Atractor Rígido</button>
+      </div>
+
+      <div style="display: flex; gap: 5px; margin-left: 8px; border-left: 1px solid #555; padding-left: 8px;">
+        <button id="btn-antipsy">Bloqueo D2 (Antipsicótico: OFF)</button>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 5px; font-size: 0.78rem;">
+        <span style="color: #aaa; font-weight: bold;">VEL:</span>
+        <button id="btn-speed">1.0x</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       CONFIGURACIÓN DEL CANVAS Y MOTOR VECTORIAL
+       ========================================================================== */
+    const canvas = document.getElementById('simCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const uiPhaseDesc = document.getElementById('ui-phase-desc');
+    const phaseBanner = document.getElementById('phase-banner');
+    const txtPrecision = document.getElementById('txt-precision');
+    const txtPE = document.getElementById('txt-pe');
+    const txtDelusion = document.getElementById('txt-delusion');
+    const txtRelief = document.getElementById('txt-relief');
+    const barPrecision = document.getElementById('bar-precision');
+    const barPE = document.getElementById('bar-pe');
+    const barDelusion = document.getElementById('bar-delusion');
+    const barRelief = document.getElementById('bar-relief');
+    const phenomBadge = document.getElementById('phenom-badge');
+    const phenomContent = document.getElementById('phenom-content');
+
+    const scrubber = document.getElementById('scrubber');
+    const btnPlay = document.getElementById('btn-play');
+    const btnReset = document.getElementById('btn-reset');
+    const btnSpeed = document.getElementById('btn-speed');
+    const btnAntipsy = document.getElementById('btn-antipsy');
+
+    let width = 0, height = 0, dpr = 1;
+
+    function resize() {
+      dpr = window.devicePixelRatio || 1;
+      width = canvas.clientWidth;
+      height = canvas.clientHeight;
+      canvas.width = width * dpr;
+      canvas.height = height * dpr;
+      ctx.scale(dpr, dpr);
+    }
+    window.addEventListener('resize', resize);
+
+    const CYCLE_DURATION = 40.0;
+    let simTime = 0.0;
+    let isPlaying = true;
+    let timeScale = 1.0;
+    let lastFrame = performance.now();
+    let isAntipsychoticActive = false;
+
+    /* ==========================================================================
+       SISTEMA DE COORDENADAS UNIFICADO Y LUMINANCIA
+       ========================================================================== */
+    let layout = {
+      worldX: 0,
+      brainX: 0,
+      bayesX: 0,
+      midY: 0
+    };
+
+    function updateLayoutCoords() {
+      layout.worldX = width * 0.16;
+      layout.brainX = width * 0.49;
+      layout.bayesX = width * 0.83;
+      layout.midY = height * 0.32;
+    }
+
+    // Partículas eléctricas de plasma con estela comatosa
+    const plasmaPulses = [];
+    const impactRipples = [];
+
+    function sendPlasmaBolt(pathPoints, color, speed) {
+      plasmaPulses.push({
+        points: pathPoints,
+        segIdx: 0,
+        t: 0.0,
+        speed: speed || 2.2,
+        color: color || '#00e5ff',
+        trail: [] // Historial de posiciones para estela luminosa
+      });
+    }
+
+    function addImpactRipple(x, y, color) {
+      impactRipples.push({
+        x, y,
+        r: 4,
+        maxR: 24,
+        color,
+        alpha: 1.0
+      });
+    }
+
+    /* ==========================================================================
+       CINÉTICA Y DINÁMICA DE LA SIMULACIÓN
+       ========================================================================== */
+    function updateSimulation(t, dt) {
+      updateLayoutCoords();
+
+      let precisionPi = 1.0;
+      let predictionError = 0.1;
+      let delusionStrength = 0.0;
+      let reliefScore = 0.0;
+
+      const antipsyFactor = isAntipsychoticActive ? 0.15 : 1.0;
+
+      /* -------------------------------------------------------------
+         FASE 1: TREMA (0s - 10s)
+         ------------------------------------------------------------- */
+      if (t < 10.0) {
+        const p1 = t / 10.0;
+        precisionPi = (1.0 + p1 * 1.5) * antipsyFactor;
+        predictionError = 0.15 + p1 * 0.2;
+        delusionStrength = 0.0;
+        reliefScore = 0.0;
+
+        if (Math.random() < 0.25) {
+          const vta = getBrainNodePos('vta');
+          const str = getBrainNodePos('striatum');
+          sendPlasmaBolt([vta, str], '#ff0055', 2.2);
+        }
+      }
+
+      /* -------------------------------------------------------------
+         FASE 2: APOFENIA / SALIENCIA ABERRANTE (10s - 20s)
+         ------------------------------------------------------------- */
+      else if (t >= 10.0 && t < 20.0) {
+        const p2 = (t - 10.0) / 10.0;
+        precisionPi = (2.5 + p2 * 14.0) * antipsyFactor; // Ponderador se dispara
+        predictionError = Math.min(1.0, 0.35 + p2 * 0.65);
+        delusionStrength = p2 * 0.25;
+        reliefScore = 0.0;
+
+        // RUTA VECTORIAL EXACTA: Semáforo -> Tálamo -> Ínsula -> dlPFC
+        if (Math.random() < 0.4) {
+          const lightPos = { x: layout.worldX, y: layout.midY - 55 };
+          const thal = getBrainNodePos('thalamus');
+          const ins = getBrainNodePos('insula');
+          const dlpfc = getBrainNodePos('dlpfc');
+
+          sendPlasmaBolt([lightPos, thal, ins, dlpfc], '#ffff00', 3.0);
+
+          const vta = getBrainNodePos('vta');
+          const str = getBrainNodePos('striatum');
+          sendPlasmaBolt([vta, str, ins], '#ff0055', 3.5);
+        }
+      }
+
+      /* -------------------------------------------------------------
+         FASE 3: APOTEOSIS / CRISTALIZACIÓN DELIRANTE (20s - 30s)
+         ------------------------------------------------------------- */
+      else if (t >= 20.0 && t < 30.0) {
+        const p3 = (t - 20.0) / 10.0;
+        precisionPi = Math.max(1.5, 16.5 - p3 * 8.0) * antipsyFactor;
+        // El error de predicción colapsa a cero (Alivio Eureka)
+        predictionError = Math.max(0.02, 1.0 - p3 * 0.98);
+        delusionStrength = Math.min(1.0, 0.25 + p3 * 0.75);
+        reliefScore = Math.min(1.0, p3 * 1.2);
+
+        // Haces Top-Down descendentes desde dlPFC hacia el mundo real
+        if (Math.random() < 0.38) {
+          const dlpfc = getBrainNodePos('dlpfc');
+          const str = getBrainNodePos('striatum');
+          const lightPos = { x: layout.worldX, y: layout.midY - 55 };
+          sendPlasmaBolt([dlpfc, str, lightPos], '#d500f9', 2.8);
+        }
+      }
+
+      /* -------------------------------------------------------------
+         FASE 4: ATRACTOR DELIRANTE RÍGIDO (30s - 40s)
+         ------------------------------------------------------------- */
+      else {
+        precisionPi = 8.0 * antipsyFactor;
+        predictionError = 0.04;
+        delusionStrength = 1.0;
+        reliefScore = 1.0;
+
+        if (Math.random() < 0.3) {
+          const dlpfc = getBrainNodePos('dlpfc');
+          const lightPos = { x: layout.worldX, y: layout.midY - 55 };
+          sendPlasmaBolt([dlpfc, lightPos], '#d500f9', 2.4);
+        }
+      }
+
+      // Actualizar partículas de plasma con estela
+      for (let i = plasmaPulses.length - 1; i >= 0; i--) {
+        const p = plasmaPulses[i];
+        p.t += p.speed * dt;
+
+        // Calcular posición actual
+        const p1 = p.points[p.segIdx];
+        const p2 = p.points[p.segIdx + 1];
+        const midX = (p1.x + p2.x) / 2;
+        const midY = (p1.y + p2.y) / 2 - 12;
+
+        const inv = 1 - p.t;
+        const curX = inv * inv * p1.x + 2 * inv * p.t * midX + p.t * p.t * p2.x;
+        const curY = inv * inv * p1.y + 2 * inv * p.t * midY + p.t * p.t * p2.y;
+
+        // Guardar estela
+        p.trail.unshift({ x: curX, y: curY });
+        if (p.trail.length > 5) p.trail.pop();
+
+        if (p.t >= 1.0) {
+          p.t = 0.0;
+          p.segIdx++;
+          addImpactRipple(p2.x, p2.y, p.color);
+
+          if (p.segIdx >= p.points.length - 1) {
+            plasmaPulses.splice(i, 1);
+          }
+        }
+      }
+
+      // Actualizar ondas de choque de impacto
+      for (let i = impactRipples.length - 1; i >= 0; i--) {
+        const r = impactRipples[i];
+        r.r += 35 * dt;
+        r.alpha -= 2.0 * dt;
+        if (r.alpha <= 0) impactRipples.splice(i, 1);
+      }
+
+      updateHUD(t, precisionPi, predictionError, delusionStrength, reliefScore);
+    }
+
+    function getBrainNodePos(id) {
+      const bx = layout.brainX;
+      const by = layout.midY;
+      switch(id) {
+        case 'dlpfc':    return { x: bx - 75, y: by - 75 };
+        case 'dacc':     return { x: bx - 10, y: by - 55 };
+        case 'insula':   return { x: bx - 30, y: by - 5 };
+        case 'thalamus': return { x: bx + 35, y: by + 10 };
+        case 'striatum': return { x: bx - 60, y: by + 35 };
+        case 'vta':      return { x: bx + 15, y: by + 85 };
+      }
+      return { x: bx, y: by };
+    }
+
+    function updateHUD(t, precision, pe, delusion, relief) {
+      txtPrecision.innerText = `${precision.toFixed(1)}x (${precision > 4.0 ? 'Hiper-amplificado' : 'Normal'})`;
+      txtPE.innerText = `${Math.round(pe * 100)}% (${pe > 0.5 ? 'Catastrófico' : 'Silenciado'})`;
+      txtDelusion.innerText = `${Math.round(delusion * 100)}% (${delusion > 0.6 ? 'Cristalizado' : 'Nulo'})`;
+      txtRelief.innerText = `${Math.round(relief * 100)}% (${relief > 0.5 ? '¡Eureka!' : 'Tensión'})`;
+
+      barPrecision.style.width = Math.min(100, (precision / 16.5) * 100) + '%';
+      barPE.style.width = (pe * 100) + '%';
+      barDelusion.style.width = (delusion * 100) + '%';
+      barRelief.style.width = (relief * 100) + '%';
+
+      if (t < 10.0) {
+        phaseBanner.innerText = "FASE 1: TREMA (TENSIÓN Y PERPLEJIDAD PRODRÓMICA)";
+        phaseBanner.style.borderColor = "#00f0ff";
+        phaseBanner.style.color = "#00f0ff";
+        phaseBanner.style.boxShadow = "0 0 30px rgba(0, 240, 255, 0.45)";
+
+        uiPhaseDesc.innerText = "Trema: Tensión y perplejidad prodrómica. La VTA libera dopamina tónica irregular. El paciente siente una atmósfera ominosa inexplicable, pero los estímulos cotidianos aún no tienen sentido cifrado.";
+
+        phenomBadge.innerText = "KLAUS CONRAD: TREMA";
+        phenomBadge.style.background = "#00f0ff";
+        phenomContent.innerText = '"Hay algo siniestro en el aire... Una atmósfera pesada, como si se preparara una trampa que solo yo presiento. La gente camina diferente. No sé qué pasa, pero algo se gesta a mis espaldas."';
+      } else if (t < 20.0) {
+        phaseBanner.innerText = "FASE 2: APOFENIA (SALIENCIA ABERRANTE / PRECISIÓN Π ↑↑)";
+        phaseBanner.style.borderColor = "#ffff00";
+        phaseBanner.style.color = "#ffff00";
+        phaseBanner.style.boxShadow = "0 0 30px rgba(255, 255, 0, 0.45)";
+
+        uiPhaseDesc.innerText = "Apofenia (Kapur): La dopamina subcortical eleva el ponderador de precisión (Π >> 1). El semáforo y los transeúntes emiten una carga masiva de significado cósmico. La corteza recibe un error de predicción intolerable.";
+
+        phenomBadge.innerText = "KLAUS CONRAD: APOFENIA";
+        phenomBadge.style.background = "#ffff00";
+        phenomContent.innerText = '"¿Por qué ese semáforo se puso en rojo exactamente cuando miré? ¿Por qué ese hombre se tocó la oreja en ese mismo instante? ¡No es coincidencia! ¡Todo está sincronizado con un mensaje oculto que me aterroriza!"';
+      } else if (t < 30.0) {
+        phaseBanner.innerText = "FASE 3: APOTEOSIS / CRISTALIZACIÓN DELIRANTE (¡EUREKA!)";
+        phaseBanner.style.borderColor = "#ff0055";
+        phaseBanner.style.color = "#ff0055";
+        phaseBanner.style.boxShadow = "0 0 30px rgba(255, 0, 85, 0.45)";
+
+        uiPhaseDesc.innerText = "Apoteosis: Para anular el error de predicción infinito, la dlPFC destruye su creencia previa y sintetiza un Nuevo Prior Delirante ('La CIA me vigila'). El error cae a CERO y sobreviene un inmenso alivio cognitivo.";
+
+        phenomBadge.innerText = "KLAUS CONRAD: APOTEOSIS";
+        phenomBadge.style.background = "#ff0055";
+        phenomContent.innerText = '"¡YA LO ENTIENDO TODO! ¡Las piezas encajaron! El semáforo era la orden para que el hombre de gris avisara al coche blanco: ¡La CIA me vigila! Todo tiene sentido... (Sensación de alivio y paz profunda tras días de angustia)."';
+      } else {
+        phaseBanner.innerText = "FASE 4: ATRACTOR DELIRANTE RÍGIDO (INMUNIDAD AL CONTRASTE)";
+        phaseBanner.style.borderColor = "#d500f9";
+        phaseBanner.style.color = "#d500f9";
+        phaseBanner.style.boxShadow = "0 0 30px rgba(213, 0, 249, 0.45)";
+
+        uiPhaseDesc.innerText = "Consolidación (Friston): El delirio se convierte en un Prior bayesiano impenetrable. Toda contraevidencia es desestimada o absorbida por la conspiración. El circuito funciona en modo Top-Down absoluto.";
+
+        phenomBadge.innerText = "KLAUS CONRAD: CONSOLIDACIÓN";
+        phenomBadge.style.background = "#d500f9";
+        phenomContent.innerText = '"¿Me dices que no me espían? ¡Qué ingenuo eres! O peor aún... ¡tú también eres un agente encubierto intentando confundirme para que baje la guardia!"';
+      }
+
+      if (isAntipsychoticActive) {
+        btnAntipsy.innerText = "Bloqueo D2 (Antipsicótico: ON)";
+        btnAntipsy.classList.add('antipsy-btn');
+      } else {
+        btnAntipsy.innerText = "Bloqueo D2 (Antipsicótico: OFF)";
+        btnAntipsy.classList.remove('antipsy-btn');
+      }
+    }
+
+    /* ==========================================================================
+       RENDERIZADO VISUAL EN CANVAS (ALTA LUMINANCIA)
+       ========================================================================== */
+    function render() {
+      ctx.save();
+      ctx.clearRect(0, 0, width, height);
+
+      const splitY = height * 0.62;
+
+      // 1. TRACTOS AXÓNICOS DE NEÓN BRILLANTES
+      drawAxonalTractsBetweenZones(simTime);
+
+      // 2. ORBES DE PLASMA CON ESTELA COMETARIA Y ONDAS DE CHOQUE
+      drawPlasmaPulsesAndRipples();
+
+      // 3. PLANO IZQUIERDO: EL ENTORNO COTIDIANO MUNDANO (HALOS SOLARES)
+      drawMundaneWorld(simTime);
+
+      // 4. PLANO CENTRAL: RED DE SALIENCIA Y CORTE SAGITAL
+      drawBrainSalienceNetwork(simTime);
+
+      // 5. PLANO DERECHO: BALANZA BAYESIANA DIDÁCTICA Y AUTO-EXPLICADA
+      drawBayesianGaussianCurves(simTime, splitY);
+
+      // 6. LÍNEA DIVISORIA INFERIOR
+      ctx.beginPath();
+      ctx.moveTo(20, splitY);
+      ctx.lineTo(width - 20, splitY);
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.35)';
+      ctx.lineWidth = 1.8;
+      ctx.setLineDash([8, 6]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.restore();
+    }
+
+    /* --------------------------------------------------------------------------
+       TRACTOS AXÓNICOS VECTORIALES BRILLANTES (NEÓN DOBLE CAPA)
+       -------------------------------------------------------------------------- */
+    function drawAxonalTractsBetweenZones(t) {
+      ctx.save();
+
+      const lightPos = { x: layout.worldX, y: layout.midY - 55 };
+      const thal = getBrainNodePos('thalamus');
+      const ins = getBrainNodePos('insula');
+      const dacc = getBrainNodePos('dacc');
+      const dlpfc = getBrainNodePos('dlpfc');
+      const vta = getBrainNodePos('vta');
+      const str = getBrainNodePos('striatum');
+
+      // Semáforo -> Tálamo
+      drawGlowingTract(lightPos, thal, '#00f0ff', 2.8);
+
+      // Tálamo -> Ínsula
+      drawGlowingTract(thal, ins, '#ffff00', 3.0);
+
+      // VTA -> Estriado -> Ínsula (Dopamina)
+      drawGlowingTract(vta, str, '#ff0055', 3.6);
+      drawGlowingTract(str, ins, '#ff0055', 3.6);
+
+      // Ínsula -> dACC -> dlPFC (Red de Saliencia)
+      drawGlowingTract(ins, dacc, '#ffff00', 3.0);
+      drawGlowingTract(dacc, dlpfc, '#00f0ff', 3.2);
+
+      // Haz Top-Down si el delirio cristalizó
+      if (t >= 20.0) {
+        drawGlowingTract(dlpfc, str, '#d500f9', 4.0);
+        drawGlowingTract(dlpfc, lightPos, '#d500f9', 3.2);
+      }
+
+      ctx.restore();
+    }
+
+    function drawGlowingTract(p1, p2, color, thick) {
+      const midX = (p1.x + p2.x) / 2;
+      const midY = (p1.y + p2.y) / 2 - 14;
+
+      // Halo exterior brillante
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.quadraticCurveTo(midX, midY, p2.x, p2.y);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = thick + 5;
+      ctx.globalAlpha = 0.22;
+      ctx.stroke();
+
+      // Núcleo nítido de alta luminancia
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.quadraticCurveTo(midX, midY, p2.x, p2.y);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = thick;
+      ctx.globalAlpha = 0.95;
+      ctx.stroke();
+
+      ctx.globalAlpha = 1.0;
+    }
+
+    function drawPlasmaPulsesAndRipples() {
+      ctx.save();
+
+      // 1. Ondas de choque de impacto
+      for (let r of impactRipples) {
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
+        ctx.strokeStyle = r.color;
+        ctx.lineWidth = 2.5;
+        ctx.globalAlpha = r.alpha;
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1.0;
+
+      // 2. Orbes de plasma con estela comatosa
+      for (let p of plasmaPulses) {
+        // Dibujar estela
+        for (let s = 0; s < p.trail.length; s++) {
+          const pt = p.trail[s];
+          const fade = 1.0 - (s / p.trail.length);
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 4.0 * fade, 0, Math.PI * 2);
+          ctx.fillStyle = p.color;
+          ctx.globalAlpha = fade * 0.6;
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1.0;
+
+        // Cabeza del pulso: Orbe blanco con halo
+        if (p.trail.length > 0) {
+          const head = p.trail[0];
+          ctx.beginPath();
+          ctx.arc(head.x, head.y, 7.5, 0, Math.PI * 2);
+          ctx.fillStyle = '#ffffff';
+          ctx.shadowColor = p.color;
+          ctx.shadowBlur = 18;
+          ctx.fill();
+          ctx.shadowBlur = 0;
+
+          ctx.beginPath();
+          ctx.arc(head.x, head.y, 11, 0, Math.PI * 2);
+          ctx.strokeStyle = p.color;
+          ctx.lineWidth = 2.0;
+          ctx.stroke();
+        }
+      }
+
+      ctx.restore();
+    }
+
+    /* --------------------------------------------------------------------------
+       PLANO IZQUIERDO: EL ENTORNO COTIDIANO MUNDANO (HALOS SOLARES)
+       -------------------------------------------------------------------------- */
+    function drawMundaneWorld(t) {
+      ctx.save();
+      const wx = layout.worldX;
+      const wy = layout.midY;
+
+      const antipsyGlow = isAntipsychoticActive ? 0.2 : 1.0;
+      const haloVal = (t >= 10.0 && t < 20.0 ? ((t - 10.0) / 10.0) : (t >= 20.0 ? 0.8 : 0.0)) * antipsyGlow;
+
+      // Caja de fondo
+      ctx.beginPath();
+      ctx.roundRect(wx - 100, wy - 150, 200, 290, 10);
+      ctx.fillStyle = 'rgba(3, 7, 16, 0.92)';
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.25)';
+      ctx.lineWidth = 1.8;
+      ctx.stroke();
+      ctx.fill();
+
+      drawPillBadge(wx, wy - 130, "ENTORNO REAL (ESTÍMULOS MUNDANOS)", "#94a3b8", "rgba(255, 255, 255, 0.15)");
+
+      // 1. SEMÁFORO EN ROJO (ESTÍMULO SALIENTE)
+      ctx.save();
+      ctx.translate(wx, wy - 55);
+
+      // Halos solares pulsantes de saliencia aberrante
+      if (haloVal > 0.05) {
+        ctx.beginPath();
+        ctx.arc(0, 0, 32 + haloVal * 28, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(255, 234, 0, ${haloVal * 0.4})`;
+        ctx.shadowColor = '#ffea00';
+        ctx.shadowBlur = 28 * haloVal;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+
+        // Ráfagas radiales
+        for (let b = 0; b < 8; b++) {
+          const bAng = (b / 8) * Math.PI * 2 + t * 2;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(bAng) * (45 * haloVal), Math.sin(bAng) * (45 * haloVal));
+          ctx.strokeStyle = '#ffff00';
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+        }
+      }
+
+      ctx.fillStyle = '#0a0f1a';
+      ctx.strokeStyle = haloVal > 0.3 ? '#ffff00' : '#64748b';
+      ctx.lineWidth = 2.8;
+      ctx.strokeRect(-14, -25, 28, 50);
+      ctx.fillRect(-14, -25, 28, 50);
+
+      // Luz Roja Incandescente
+      ctx.beginPath();
+      ctx.arc(0, -12, 9, 0, Math.PI * 2);
+      ctx.fillStyle = '#ff1744';
+      ctx.shadowColor = '#ff1744';
+      ctx.shadowBlur = 18;
+      ctx.fill();
+      ctx.shadowBlur = 0;
+
+      // Luz Ámbar y Verde apagadas
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath(); ctx.arc(0, 9, 7, 0, Math.PI * 2); ctx.fill();
+
+      drawPillBadge(0, 42, "Semáforo en Rojo", haloVal > 0.4 ? "#ffff00" : "#ffffff", haloVal > 0.4 ? "rgba(255, 234, 0, 0.25)" : "rgba(0,0,0,0.85)");
+      ctx.restore();
+
+      // 2. TRANSEÚNTE CON GESTO
+      ctx.save();
+      ctx.translate(wx - 48, wy + 65);
+      const isConspire = t >= 20.0;
+
+      ctx.beginPath();
+      ctx.arc(0, -12, 9.5, 0, Math.PI * 2);
+      ctx.moveTo(0, -2); ctx.lineTo(0, 24);
+      ctx.moveTo(0, 7); ctx.lineTo(-10, 19);
+      ctx.moveTo(0, 7); ctx.lineTo(8, -8); // Toca oreja
+      ctx.strokeStyle = isConspire ? '#ff0055' : '#94a3b8';
+      ctx.lineWidth = 2.8;
+      ctx.stroke();
+
+      drawPillBadge(0, 36, "Gesto: Oreja", isConspire ? "#ff0055" : "#cbd5e1", "rgba(0,0,0,0.85)");
+      ctx.restore();
+
+      // 3. COCHE BLANCO
+      ctx.save();
+      ctx.translate(wx + 48, wy + 65);
+      ctx.fillStyle = '#0f172a';
+      ctx.strokeStyle = isConspire ? '#00e5ff' : '#94a3b8';
+      ctx.lineWidth = 2.4;
+      ctx.strokeRect(-22, -9, 44, 20);
+      ctx.fillRect(-22, -9, 44, 20);
+
+      ctx.fillStyle = '#475569';
+      ctx.beginPath(); ctx.arc(-13, 12, 5, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(13, 12, 5, 0, Math.PI * 2); ctx.fill();
+
+      drawPillBadge(0, 36, "Coche Blanco", isConspire ? "#00e5ff" : "#cbd5e1", "rgba(0,0,0,0.85)");
+      ctx.restore();
+
+      // Láseres conspiratorios en Fase 3 y 4
+      if (isConspire) {
+        ctx.beginPath();
+        ctx.moveTo(wx, wy - 55);
+        ctx.lineTo(wx - 48, wy + 65);
+        ctx.lineTo(wx + 48, wy + 65);
+        ctx.closePath();
+        ctx.strokeStyle = 'rgba(255, 0, 85, 0.8)';
+        ctx.lineWidth = 2.4;
+        ctx.setLineDash([5, 5]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      ctx.restore();
+    }
+
+    /* --------------------------------------------------------------------------
+       PLANO CENTRAL: CORTE SAGITAL Y RED DE SALIENCIA
+       -------------------------------------------------------------------------- */
+    function drawBrainSalienceNetwork(t) {
+      ctx.save();
+      const bx = layout.brainX;
+      const by = layout.midY;
+
+      // Silueta sagital del hemisferio
+      ctx.beginPath();
+      ctx.moveTo(bx - 170, by + 30);
+      ctx.bezierCurveTo(bx - 180, by - 90, bx - 120, by - 165, bx - 15, by - 165);
+      ctx.bezierCurveTo(bx + 95, by - 165, bx + 180, by - 100, bx + 185, by - 15);
+      ctx.bezierCurveTo(bx + 190, by + 55, bx + 145, by + 95, bx + 110, by + 90);
+      ctx.bezierCurveTo(bx + 120, by + 140, bx + 50, by + 165, bx + 25, by + 135);
+      ctx.lineTo(bx + 20, by + 170);
+      ctx.lineTo(bx - 15, by + 170);
+      ctx.lineTo(bx - 20, by + 100);
+      ctx.bezierCurveTo(bx - 65, by + 95, bx - 135, by + 100, bx - 170, by + 30);
+      ctx.closePath();
+
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.4)';
+      ctx.lineWidth = 2.5;
+      ctx.fillStyle = 'rgba(4, 9, 22, 0.75)';
+      ctx.stroke();
+      ctx.fill();
+
+      drawPillBadge(bx, by - 145, "RED DE SALIENCIA Y BUCLE DELIRANTE", "#00f0ff", "rgba(2, 6, 18, 0.95)");
+
+      // Nodos cerebrales
+      const nodesToDraw = [
+        { id: 'thalamus', name: 'Tálamo (Pulvinar)', color: '#00e5ff' },
+        { id: 'vta',      name: 'VTA (Dopamina)',     color: '#ff0055' },
+        { id: 'striatum', name: 'Estriado Ventral',   color: '#00e5ff' },
+        { id: 'insula',   name: 'Ínsula Anterior (SN)', color: '#ffea00' },
+        { id: 'dacc',     name: 'dACC (Saliencia)',   color: '#ffea00' },
+        { id: 'dlpfc',    name: 'dlPFC (Prior Top-Down)', color: '#d500f9' }
+      ];
+
+      for (let n of nodesToDraw) {
+        const pos = getBrainNodePos(n.id);
+        ctx.save();
+        ctx.translate(pos.x, pos.y);
+
+        const isFired = (t >= 10.0 && t < 20.0 && (n.id === 'vta' || n.id === 'striatum' || n.id === 'insula')) ||
+                        (t >= 20.0 && n.id === 'dlpfc');
+        if (isFired) {
+          const pulse = (Math.sin(t * 8) + 1) / 2;
+          ctx.beginPath();
+          ctx.arc(0, 0, 18 + pulse * 14, 0, Math.PI * 2);
+          ctx.strokeStyle = n.color;
+          ctx.lineWidth = 2.8;
+          ctx.stroke();
+        }
+
+        ctx.beginPath();
+        ctx.arc(0, 0, 14, 0, Math.PI * 2);
+        ctx.fillStyle = isFired ? n.color : '#040d1a';
+        ctx.strokeStyle = n.color;
+        ctx.lineWidth = 2.8;
+        ctx.stroke();
+        ctx.fill();
+
+        drawPillBadge(0, pos.y < by ? -24 : 24, n.name, isFired ? '#ffffff' : '#cbd5e1', 'rgba(2, 6, 18, 0.95)');
+
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function drawPillBadge(x, y, text, textColor, bgColor) {
+      ctx.save();
+      ctx.font = 'bold 11.5px sans-serif';
+      const textW = ctx.measureText(text).width;
+      const pillW = textW + 18;
+      const pillH = 24;
+
+      ctx.beginPath();
+      ctx.roundRect(x - pillW/2, y - pillH/2, pillW, pillH, 6);
+      ctx.fillStyle = bgColor;
+      ctx.strokeStyle = textColor;
+      ctx.lineWidth = 1.4;
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, x, y);
+      ctx.restore();
+    }
+
+    /* --------------------------------------------------------------------------
+       PLANO DERECHO: LA BALANZA BAYESIANA AUTO-EXPLICADA (CAMPANAS DE GAUSS)
+       -------------------------------------------------------------------------- */
+    function drawBayesianGaussianCurves(t, maxH) {
+      ctx.save();
+      const leftX = width * 0.69;
+      const topY = maxH * 0.10;
+      const totalW = width * 0.29;
+      const totalH = maxH * 0.85;
+
+      // Fondo
+      ctx.fillStyle = 'rgba(2, 6, 16, 0.95)';
+      ctx.fillRect(leftX, topY, totalW, totalH);
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.35)';
+      ctx.lineWidth = 1.8;
+      ctx.strokeRect(leftX, topY, totalW, totalH);
+
+      // Título Didáctico
+      ctx.fillStyle = '#00f0ff';
+      ctx.font = 'bold 12.5px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('LA BALANZA BAYESIANA DE CREENCIA', leftX + totalW / 2, topY + 20);
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = 'bold 9.5px monospace';
+      ctx.fillText('Posterior ∝ Prior · [Verosimilitud]^Precisión', leftX + totalW / 2, topY + 36);
+
+      const baselineY = topY + totalH - 55;
+
+      // Eje X de Hipótesis
+      ctx.beginPath();
+      ctx.moveTo(leftX + 20, baselineY);
+      ctx.lineTo(leftX + totalW - 20, baselineY);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+      ctx.lineWidth = 2.0;
+      ctx.stroke();
+
+      ctx.fillStyle = '#76ff03';
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('θ₁: "Es Normal"', leftX + 20, baselineY + 20);
+
+      ctx.fillStyle = '#ff0055';
+      ctx.textAlign = 'right';
+      ctx.fillText('θ₂: "Es la CIA" (Delirio)', leftX + totalW - 20, baselineY + 20);
+
+      // =========================================================================
+      // MATEMÁTICAS GAUSSIANAS DIDÁCTICAS
+      // =========================================================================
+      const antipsyFactor = isAntipsychoticActive ? 0.18 : 1.0;
+      let priorMean = -1.8;
+      let priorWidth = 42;
+
+      let sensoryMean = 1.8;
+      let precisionPi = 1.0;
+
+      if (t < 10.0) {
+        precisionPi = (1.0 + (t / 10.0) * 1.5) * antipsyFactor;
+      } else if (t < 20.0) {
+        const u = (t - 10.0) / 10.0;
+        precisionPi = (2.5 + u * 14.0) * antipsyFactor;
+      } else {
+        precisionPi = 8.0 * antipsyFactor;
+        // El Prior claudica y se traslada hacia el delirio
+        priorMean = -1.8 + Math.min(1.0, (t - 20.0) / 8.0) * 3.6;
+      }
+
+      const sensoryWidth = Math.max(8, 44 / Math.sqrt(precisionPi));
+      const sensoryHeight = Math.min(160, 40 * Math.sqrt(precisionPi));
+
+      // 1. CURVA VERDE: PRIOR (LO QUE CREÍAS ANTES)
+      drawGaussian(leftX + totalW/2 + priorMean * (totalW * 0.2), baselineY, priorWidth, 55, '#76ff03', '1. Prior: Lo que creías');
+
+      // 2. CURVA AZUL: EVIDENCIA SENSORIAL MULTIPLICADA POR DOPAMINA
+      drawGaussian(leftX + totalW/2 + sensoryMean * (totalW * 0.2), baselineY, sensoryWidth, sensoryHeight, '#00e5ff', '2. Evidencia + Dopamina');
+
+      // 3. CURVA MAGENTA: POSTERIOR (LA CONCLUSIÓN FORZADA)
+      const postMean = (priorMean / (priorWidth * priorWidth) + (sensoryMean * precisionPi) / (sensoryWidth * sensoryWidth)) /
+                       (1 / (priorWidth * priorWidth) + precisionPi / (sensoryWidth * sensoryWidth));
+      const postX = leftX + totalW/2 + postMean * (totalW * 0.2);
+      drawGaussian(postX, baselineY, 24, 90, '#d500f9', '3. Conclusión: Delirio');
+
+      // Cuadro explicativo didáctico al fondo de la tarjeta
+      if (t >= 20.0) {
+        ctx.fillStyle = '#ffff00';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('¡ALIVIO COGNITIVO: Error = 0!', leftX + totalW / 2, topY + 56);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '9px sans-serif';
+        ctx.fillText('El delirio explica la evidencia y apaga la tensión', leftX + totalW / 2, topY + 70);
+      } else if (t >= 10.0) {
+        ctx.fillStyle = '#ff0055';
+        ctx.font = 'bold 11px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('¡TENSIÓN MÁXIMA: Contradicción!', leftX + totalW / 2, topY + 56);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '9px sans-serif';
+        ctx.fillText('La aguja azul de dopamina aplasta al Prior verde', leftX + totalW / 2, topY + 70);
+      }
+
+      ctx.restore();
+    }
+
+    function drawGaussian(meanX, baseY, widthSigma, amplitude, color, label) {
+      ctx.beginPath();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 3.2;
+
+      const numPoints = 60;
+      for (let i = 0; i <= numPoints; i++) {
+        const x = meanX - widthSigma * 2.6 + (i / numPoints) * (widthSigma * 5.2);
+        const z = (x - meanX) / widthSigma;
+        const y = baseY - Math.exp(-0.5 * z * z) * amplitude;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = color;
+      ctx.font = 'bold 11px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, meanX, baseY - amplitude - 8);
+    }
+
+    /* ==========================================================================
+       BUCLE PRINCIPAL DE ANIMACIÓN
+       ========================================================================== */
+    function loop(now) {
+      const dt = Math.min((now - lastFrame) / 1000, 0.1);
+      lastFrame = now;
+
+      if (isPlaying) {
+        simTime += dt * timeScale;
+        if (simTime >= CYCLE_DURATION) {
+          simTime = 0.0;
+        }
+        scrubber.value = simTime;
+      }
+
+      updateSimulation(simTime, dt * timeScale);
+      render();
+
+      requestAnimationFrame(loop);
+    }
+    resize();
+    requestAnimationFrame(loop);
+
+    /* ==========================================================================
+       INTERACTIVIDAD Y CONTROL
+       ========================================================================== */
+    btnPlay.addEventListener('click', () => {
+      isPlaying = !isPlaying;
+      btnPlay.innerText = isPlaying ? 'PAUSAR' : 'REANUDAR';
+      btnPlay.classList.toggle('active-btn', !isPlaying);
+    });
+
+    btnReset.addEventListener('click', () => {
+      simTime = 0.0;
+      scrubber.value = 0;
+      isAntipsychoticActive = false;
+      plasmaPulses.length = 0;
+      impactRipples.length = 0;
+    });
+
+    scrubber.addEventListener('input', (e) => {
+      simTime = parseFloat(e.target.value);
+      updateSimulation(simTime, 0.01);
+    });
+
+    document.getElementById('btn-f1').addEventListener('click', () => { simTime = 0.5; scrubber.value = simTime; });
+    document.getElementById('btn-f2').addEventListener('click', () => { simTime = 12.0; scrubber.value = simTime; });
+    document.getElementById('btn-f3').addEventListener('click', () => { simTime = 22.0; scrubber.value = simTime; });
+    document.getElementById('btn-f4').addEventListener('click', () => { simTime = 32.0; scrubber.value = simTime; });
+
+    btnAntipsy.addEventListener('click', () => {
+      isAntipsychoticActive = !isAntipsychoticActive;
+    });
+
+    const speeds = [0.5, 1.0, 2.0];
+    let spdIdx = 1;
+    btnSpeed.addEventListener('click', () => {
+      spdIdx = (spdIdx + 1) % speeds.length;
+      timeScale = speeds[spdIdx];
+      btnSpeed.innerText = timeScale.toFixed(1) + 'x';
+    });
+  </script>
+</body>
+</html>
